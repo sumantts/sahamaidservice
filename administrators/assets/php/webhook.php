@@ -144,6 +144,76 @@
         //return true; // For testing purposes, return true to indicate success
     }//end if
 
+    
+    
+    # Send Button URL parameter
+    function sendWhatsAppButtonParameter($to, $template_name, $transaction_reference){
+        $api_username = '1350182688181368';
+        $apikey = '20fb1863-c6e8-11f1-afb3-02c8a5e042bd';
+        
+
+        $post_fields = '{
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "to": "'.$to.'",
+            "type": "template",
+            "template": {
+                "language": {
+                    "code": "en"
+                },
+                "name": "'.$template_name.'",
+                "components": [
+                    {
+                        "type": "button",
+                        "sub_type": "url",
+                        "index": "0",
+                        "parameters": [
+                            {
+                                "type": "text",
+                                "text": "'.$transaction_reference.'"
+                            }
+                        ]
+                    }
+                ]
+            }
+        }';
+        
+        $curl = curl_init();
+    
+        curl_setopt_array($curl, array(
+        CURLOPT_URL => 'https://partnersv1.pinbot.ai/v3/'.$api_username.'/messages',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_ENCODING => '',
+        CURLOPT_MAXREDIRS => 10,
+        CURLOPT_TIMEOUT => 0,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        CURLOPT_CUSTOMREQUEST => 'POST',
+        CURLOPT_POSTFIELDS => $post_fields,
+        CURLOPT_HTTPHEADER => array(
+            'apikey: '.$apikey,
+            'Content-Type: application/json'
+        ),
+        ));
+        
+        echo $response = curl_exec($curl);
+        
+        curl_close($curl);
+        return $response;
+        // return true; // For testing purposes, return true to indicate success
+    }//end if
+
+    function generateTransactionReference($length = 8){
+        $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        $reference = '';
+
+        for($i = 0; $i < $length; $i++){
+            $reference .= $characters[random_int(0, strlen($characters) - 1)];
+        }
+
+        return $reference;
+    }
+
     $sl_array = ["0️⃣", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟", "1️⃣1️⃣", "1️⃣2️⃣", "1️⃣3️⃣", "1️⃣4️⃣", "1️⃣5️⃣", "1️⃣6️⃣", "1️⃣7️⃣", "1️⃣8️⃣", "1️⃣9️⃣", "2️⃣0️⃣", "2️⃣1️⃣", "2️⃣2️⃣", "2️⃣3️⃣", "2️⃣4️⃣", "2️⃣5️⃣", "2️⃣6️⃣", "2️⃣7️⃣", "2️⃣8️⃣", "2️⃣9️⃣", "3️⃣0️⃣"];
 
     // 2. RECEIVING INBOUND MESSAGES (Executed whenever a user messages your number)
@@ -159,7 +229,7 @@
         $data = json_decode($raw_input, true);
     
         // Optional: Log the payload for debugging/inspection
-        file_put_contents('webhook_log.txt', $raw_input . PHP_EOL, FILE_APPEND);
+        //file_put_contents('webhook_log.txt', $raw_input . PHP_EOL, FILE_APPEND);
     
         // Extract message data safely from Meta's payload structure
         if (isset($data['entry'][0]['changes'][0]['value']['messages'][0])) {
@@ -266,6 +336,7 @@
                 $context_data->proceed_to_pay = '';
                 $context_data->booking_id = '';
                 $context_data->upi_payment = '';
+                $context_data->transaction_reference = '';
             }//end context if
 
             # Exit Comment
@@ -586,6 +657,7 @@
                 }else if($context_data->proceed_to_pay == ''){
                     if($message_text == '1'){
                         $context_data->proceed_to_pay = $message_text;
+
                     }
                 }else if($context_data->upi_payment == ''){
                     if($message_text == '1'){
@@ -892,7 +964,7 @@
                     $response_msg .= 'Payment is required to confirm your booking. Enter 1 to proceed with the payment, or type **Exit** to cancel the booking.';
                         
                     # WhatsApp
-                    $template_name = 'proceed_to_pay';
+                    $template_name = 'proceed_to_pay_new';
                     $parameters = array();
                     $param1 = $context_data->area_location_name; // Service Location
                     $param2 = $context_data->building_name; // Building Name
@@ -903,7 +975,7 @@
                     $param7 = (string) $context_data->sgst_amount; //SGST 
                     $param8 = (string) $context_data->total_amount_with_tax; // Total Payable Amount
                     $param9 = $context_data->worker_name; // Worker Name
-                    $param10 = (string) $context_data->worker_mobile; // Worker Mobile
+                    //$param10 = (string) $context_data->worker_mobile; // Worker Mobile
 
                     array_push($parameters, $param1);
                     array_push($parameters, $param2);
@@ -914,21 +986,36 @@
                     array_push($parameters, $param7);
                     array_push($parameters, $param8);
                     array_push($parameters, $param9);
-                    array_push($parameters, $param10);
+                    //array_push($parameters, $param10);
 
                     $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
-                }else if($context_data->upi_payment == ''){ 
+
                     $total_amount_with_tax = $context_data->total_amount_with_tax;
+                    $response_msg .= 'Please complete your payment of ₹' . $total_amount_with_tax . ' securely by Clicking on the RazorPay button. Once the payment is successful, you will receive a payment confirmation. Thank you for choosing our service!';
 
-                    $response_msg .= 'Please complete your payment of ₹' . $total_amount_with_tax . ' securely through WhatsApp by following the payment instructions provided below. Once the payment is successful, you will receive a payment confirmation. Thank you for choosing our service!';
+                    
 
+                    # Display payment button with a random transaction reference
+                    $template_name = 'proceed_to_pay_button';
+                    $transaction_reference = $user_id .''. generateTransactionReference(8);
+
+                    $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);
+
+
+                    $update_sql3 = "UPDATE whatsapp_context SET transaction_reference = '" . $transaction_reference . "' WHERE id = '" . $id . "'";
+                    mysqli_query($con, $update_sql3);
+
+                }/*else if($context_data->upi_payment == ''){ 
+                    $total_amount_with_tax = $context_data->total_amount_with_tax;
+                    $response_msg .= 'Please complete your payment of ₹' . $total_amount_with_tax . ' securely by Clicking on the RazorPay button. Once the payment is successful, you will receive a payment confirmation. Thank you for choosing our service!';
+                    
                     # WhatsApp
                     $template_name = 'complete_your_payment_securely';
                     $parameters = array();
                     $param1 = (string) $total_amount_with_tax; 
                     array_push($parameters, $param1); 
-                    $whatsapp_response = sendWhatsAppImageMessage($to, $template_name, $parameters);                    
-                }else{}
+                    $whatsapp_response = sendWhatsAppImageMessage($to, $template_name, $parameters);                   
+                }*/else{}
 
 
                 ### Call API as per needs
