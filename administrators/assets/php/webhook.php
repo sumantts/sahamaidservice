@@ -961,6 +961,7 @@
                     array_push($parameters, $param4);
                     $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
                 }else if($context_data->proceed_to_pay == ''){
+                    $context_data->proceed_to_pay = '1';
                     $response_msg .= 'Payment is required to confirm your booking. Enter 1 to proceed with the payment, or type **Exit** to cancel the booking.';
                         
                     # WhatsApp
@@ -996,14 +997,17 @@
                     
 
                     # Display payment button with a random transaction reference
-                    $template_name = 'proceed_to_pay_button';
+                    $template_name = 'proceed_to_pay_button_new';                    
+                    //$template_name = 'proceed_to_pay_link';
                     $transaction_reference = $user_id .''. generateTransactionReference(8);
-
+                    //$parameters = array();
+                    //array_push($parameters, $transaction_reference);
                     $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);
 
 
-                    $update_sql3 = "UPDATE whatsapp_context SET transaction_reference = '" . $transaction_reference . "' WHERE id = '" . $id . "'";
+                    $update_sql3 = "UPDATE whatsapp_context SET total_amount_with_tax = '" . $total_amount_with_tax . "', transaction_reference = '" . $transaction_reference . "' WHERE id = '" . $id . "'";
                     mysqli_query($con, $update_sql3);
+
 
                 }/*else if($context_data->upi_payment == ''){ 
                     $total_amount_with_tax = $context_data->total_amount_with_tax;

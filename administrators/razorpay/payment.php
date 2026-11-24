@@ -1,6 +1,6 @@
 <?php
 $transaction_reference = $_GET['transaction_reference'] ?? '';
-if (!is_string($transaction_reference) || !preg_match('/\A[0-9]+_[A-Za-z0-9]{8}\z/', $transaction_reference)) {
+if (!is_string($transaction_reference) || !preg_match('/\A[0-9]+[A-Za-z0-9]{8}\z/', $transaction_reference)) {
     $transaction_reference = '';
 } else {
     $transaction_reference = strtoupper($transaction_reference);
@@ -10,23 +10,40 @@ if (!is_string($transaction_reference) || !preg_match('/\A[0-9]+_[A-Za-z0-9]{8}\
 <html>
 <head>
     <title>Razorpay Payment - Saha Enterprise</title>
+    <style>
+        .payment-instruction {
+            max-width: 520px;
+            margin: 12px 0 18px;
+            padding: 12px 16px;
+            border-left: 4px solid #3399cc;
+            border-radius: 4px;
+            background-color: #eef7fc;
+            color: #1f4e6d;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+    </style>
 </head>
 <body>
 
 <h2>Saha Enterprise - RazorPay Payment</h2>
 
-<p>Transaction Reference: <?= htmlspecialchars($transaction_reference, ENT_QUOTES, 'UTF-8') ?></p>
+<div class="payment-instruction" role="alert">
+    <strong>Payment instruction:</strong> Please review the payment details carefully, then click <strong>Pay Now</strong> to complete the payment securely through Razorpay.
+</div>
 
 <!-- <input type="number" name="pay_amount" id="pay_amount" min="1" max="21474836" step="1" > -->
-<label for="transaction_reference">Transaction reference (A-Z, 0-9)</label>
-<input type="text" name="transaction_reference" id="transaction_reference" pattern="[0-9]+_[A-Z0-9]{8}" maxlength="40" required autocomplete="off" value="<?= htmlspecialchars($transaction_reference, ENT_QUOTES, 'UTF-8') ?>">
+
+
+<input type="hidden" name="transaction_reference" id="transaction_reference" pattern="[0-9]+[A-Z0-9]{8}" maxlength="40" required autocomplete="off" value="<?= htmlspecialchars($transaction_reference, ENT_QUOTES, 'UTF-8') ?>">
 <button id="payButton">Pay Now</button>
 
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
 <script>
 document.getElementById('transaction_reference').addEventListener('input', function () {
-    this.value = this.value.toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 40);
+    this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 40);
 });
 
 document.getElementById('payButton').onclick = async function () {

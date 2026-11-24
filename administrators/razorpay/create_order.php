@@ -8,7 +8,7 @@ header('Content-Type: application/json');
 $transactionReference = $_GET['transaction_reference'] ?? '';
 if (
     !is_string($transactionReference) ||
-    !preg_match('/\A[0-9]+_[A-Z0-9]{8}\z/', $transactionReference)
+    !preg_match('/\A[0-9]+[A-Z0-9]{8}\z/', $transactionReference)
 ) {
     http_response_code(400);
     echo json_encode(["error" => "Invalid transaction reference"]);
@@ -34,7 +34,16 @@ $transaction_reference = generateTransactionReference(8);
 $update_sql3 = "UPDATE whatsapp_context SET transaction_reference = '" . $transaction_reference . "' WHERE user_id = '" . $user_id . "'";
 mysqli_query($con, $update_sql3);
 
-$payAmount = 299;
+$find_sql2 = "SELECT * FROM whatsapp_context WHERE user_id = '" . $user_id . "'";
+$result2 = mysqli_query($con, $find_sql2);
+
+$payAmount = 0;
+if(mysqli_num_rows($result2) > 0){
+    // Number exists, update context
+    $row2 = mysqli_fetch_array($result2);
+    $payAmount = $row2['total_amount_with_tax'];
+}
+
 
 $amount = $payAmount * 100;
 
