@@ -17,7 +17,7 @@ if ($fn !== 'getContacts') {
 }
 
 try {
-	$result = $mysqli->query("SELECT cs_id, name, phone, message, ticket_log_date FROM customer_support WHERE phone <> '' ORDER BY cs_id ASC");
+	$result = $mysqli->query("SELECT id, user_id, full_name, phone_number, context_data, started_at FROM whatsapp_context WHERE phone_number <> '' ORDER BY started_at DESC");
 	if (!$result) {
 		http_response_code(500);
 		echo json_encode(array('status' => false, 'message' => 'Unable to load conversations right now.'));
@@ -27,33 +27,29 @@ try {
 	$contacts = array();
 
 	while ($row = $result->fetch_assoc()) {
-		$phone = trim($row['phone']);
-		$contact_id = preg_replace('/\D+/', '', $phone);
-		if ($contact_id === '') {
+		$phone = trim($row['phone_number']);
+		if ($phone === '') {
 			continue;
 		}
 
-		if (!isset($contacts[$contact_id])) {
-			$contacts[$contact_id] = array(
-				'id' => $contact_id,
-				'name' => trim($row['name']) !== '' ? trim($row['name']) : 'Unknown contact',
-				'phone' => $phone,
-				'messages' => array()
+		$messages = array();
+		$context_data = json_decode($row['context_data']);
+		if (is_object($context_data) && isset($context_data->first_message) && trim((string) $context_data->first_message) !== '') {
+			$messages[] = array(
+				'text' => (string) $context_data->first_message,
+				'time' => $row['started_at']
 			);
-		} else if (trim($row['name']) !== '') {
-			$contacts[$contact_id]['name'] = trim($row['name']);
-			$contacts[$contact_id]['phone'] = $phone;
 		}
 
-		if (trim($row['message']) !== '') {
-			$contacts[$contact_id]['messages'][] = array(
-				'text' => $row['message'],
-				'time' => $row['ticket_log_date']
-			);
-		}
+		$contacts[] = array(
+			'id' => (string) $row['id'],
+			'name' => trim($row['full_name']) !== '' ? trim($row['full_name']) : 'Unknown contact',
+			'phone' => $phone,
+			'messages' => $messages
+		);
 	}
 
-	echo json_encode(array('status' => true, 'data' => array_values($contacts)));
+	echo json_encode(array('status' => true, 'data' => $contacts));
 } catch (mysqli_sql_exception $e) {
 	http_response_code(500);
 	echo json_encode(array('status' => false, 'message' => 'Unable to load conversations right now.'));
