@@ -5,6 +5,14 @@ if (empty($_SESSION["user_type"])) {
 }
 
 $sess_user_type = $_SESSION["user_type"];
+$chat_unread_count = 0;
+if (in_array((string) $sess_user_type, array('1', '2', '3'), true)) {
+	$chat_unread_result = $mysqli->query("SELECT COUNT(*) AS unread_count FROM whatsapp_context WHERE read_unread = '0'");
+	if ($chat_unread_result) {
+		$chat_unread_row = $chat_unread_result->fetch_assoc();
+		$chat_unread_count = (int) $chat_unread_row['unread_count'];
+	}
+}
 
 ?>
 <nav class="pcoded-navbar ">
@@ -79,7 +87,7 @@ $sess_user_type = $_SESSION["user_type"];
 
 					<?php if($sess_user_type == '1' || $sess_user_type == '2' || $sess_user_type == '3'){?>
 					<li class="nav-item <?php if($p == 'chat'){ ?> active <?php } ?>">
-					    <a href="?p=chat&gr=setup" class="nav-link "><span class="pcoded-micon"><i class="feather icon-file-text"></i></span><span class="pcoded-mtext">Chat</span></a>
+					    <a href="?p=chat&gr=setup" class="nav-link "><span class="pcoded-micon"><i class="feather icon-file-text"></i></span><span class="pcoded-mtext">Chat</span><span id="chatUnreadBadge" role="status" aria-label="<?=$chat_unread_count?> unread chats" style="display:<?=$chat_unread_count > 0 ? 'inline-block' : 'none'?>; margin-left:8px; padding:2px 6px; border-radius:10px; background:#dc3545; color:#fff; font-size:11px; line-height:1.2;"><?=$chat_unread_count > 99 ? '99+' : $chat_unread_count?></span></a>
 					</li>
 					<?php } ?>
 

@@ -34,6 +34,38 @@
         return Array.isArray(replies[contactId]) ? replies[contactId] : [];
     }
 
+    function updateUnreadBadge(count) {
+        var unreadCount = parseInt(count, 10) || 0;
+        $('#chatUnreadBadge')
+            .text(unreadCount > 99 ? '99+' : unreadCount)
+            .attr('aria-label', unreadCount + ' unread chats')
+            .toggle(unreadCount > 0);
+    }
+
+    function markContactRead(contact) {
+        if (!contact.unread) {
+            return;
+        }
+
+        $.ajax({
+            method: 'POST',
+            url: 'chat/function.php',
+            data: { fn: 'markRead', contact_id: contact.id },
+            dataType: 'json'
+        }).done(function (response) {
+            if (!response.status) {
+                $('#chatMessageStatus').text(response.message || 'Unable to update chat read status.');
+                return;
+            }
+
+            contact.unread = false;
+            updateUnreadBadge(response.unread_count);
+            renderContacts($('#chatContactSearch').val());
+        }).fail(function () {
+            $('#chatMessageStatus').text('Unable to update chat read status. Please try again.');
+        });
+    }
+
     function getInitials(name) {
         var words = name.trim().split(/\s+/);
         return words.length > 1
@@ -122,6 +154,7 @@
         $('#chatMessages').scrollTop($('#chatMessages')[0].scrollHeight);
         $('#chatMessageInput').trigger('focus');
         renderContacts($('#chatContactSearch').val());
+        markContactRead(contact);
     }
 
     function loadContacts() {

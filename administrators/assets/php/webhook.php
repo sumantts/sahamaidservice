@@ -1031,10 +1031,10 @@
                 #### Update the context data in the database
                 $context_data_json = json_encode($context_data);
                 if($id == 0){
-                    $insert_sql = "INSERT INTO whatsapp_context (user_id, full_name, phone_number, context_data) VALUES ('" . $user_id . "', '" . $full_name . "', '" . $from_number . "', '" . $context_data_json . "')";
+                    $insert_sql = "INSERT INTO whatsapp_context (user_id, full_name, phone_number, context_data, read_unread) VALUES ('" . $user_id . "', '" . $full_name . "', '" . $from_number . "', '" . $context_data_json . "', '0')";
                     mysqli_query($con, $insert_sql);
                 }else{
-                    $update_sql = "UPDATE whatsapp_context SET context_data = '" . $context_data_json . "' WHERE id = '" . $id . "'";
+                    $update_sql = "UPDATE whatsapp_context SET context_data = '" . $context_data_json . "', read_unread = '0' WHERE id = '" . $id . "'";
                     mysqli_query($con, $update_sql);
                 }
             }//emnd do_exit check

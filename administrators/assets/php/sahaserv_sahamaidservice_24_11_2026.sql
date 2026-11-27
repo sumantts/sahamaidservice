@@ -4355,6 +4355,7 @@ CREATE TABLE `whatsapp_context` (
   `context_data` text COLLATE utf8mb4_general_ci NOT NULL,
   `temp_data` text COLLATE utf8mb4_general_ci NOT NULL,
   `started_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `read_unread` enum('0','1') COLLATE utf8mb4_general_ci NOT NULL DEFAULT '1',
   `total_amount_with_tax` decimal(10,2) NOT NULL,
   `transaction_reference` varchar(255) COLLATE utf8mb4_general_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
