@@ -77,6 +77,10 @@ $sess_user_type = $_SESSION["user_type"];
 						</ul>
 					</li>
 
+					<li class="nav-item <?php if($p == 'chat'){ ?> active <?php } ?>">
+					    <a href="?p=chat&gr=setup" class="nav-link "><span class="pcoded-micon"><i class="feather icon-file-text"></i></span><span class="pcoded-mtext">Chat</span></a>
+					</li>
+
 					<!-- <li class="nav-item pcoded-hasmenu <?php if($p == 'deposit' || $p == 'loan'){ ?> active pcoded-trigger <?php } ?>">
 					    <a href="#!" class="nav-link "><span class="pcoded-micon"><i class="feather icon-layout"></i></span><span class="pcoded-mtext">Product</span></a>
 					    <ul class="pcoded-submenu">

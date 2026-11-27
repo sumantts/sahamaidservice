@@ -103,6 +103,11 @@
 			$title = "Customer Support";
 			include('customer_support/customer_support.php');		
 		break;
+		
+		case 'chat':
+			$title = "Chat";
+			include('chat/chat.php');		
+		break;
 						
 		default:
 		if(isset($_SESSION["user_id"]) && $_SESSION["user_id"] != ''){
