@@ -1,273 +1,198 @@
-$('#onMyModal').on('click', function(){
-    $('#myForm')[0].reset(); 
-    $('#l_id').val('0'); 
-    $('#exampleModalLong').modal('show');
-})
+(function ($) {
+    'use strict';
 
+    var contacts = [];
+    var activeContact = null;
+    var storageKey = 'sahamaidservice-chat-replies';
+    var storageWarning = false;
+    var replies = loadReplies();
 
-$('#submitForm').click(function(){ 
-    $l_id = $('#l_id').val();
-    $user_type = $('#user_type').val();
-    $user_id = $('#user_id').val(); 
-    $from_date = $('#from_date').val();
-    $to_date = $('#to_date').val();
-    $leave_subject = $('#leave_subject').val();
-    $leave_message = $('#leave_message').val();
-    $lsm_id = $('#lsm_id').val(); 
-
-    if($from_date == ''){
-        alert('Please Choose From Date');
-    }else if($to_date == ''){
-        alert('Please Choose To Date');
-    }else if($leave_subject == ''){
-        alert('Please enter Subject');
-    }else if($leave_message == ''){
-        alert('Please enter Message');
-    }else{
-        $('#submitForm_spinner').show();
-        $('#submitForm_spinner_text').show();
-        $('#submitForm_text').hide();
-
-        $.ajax({
-            method: "POST",
-            url: "chat/function.php",
-            data: { fn: "saveFormData", l_id: $l_id, user_type: $user_type, user_id: $user_id, from_date: $from_date, to_date: $to_date, leave_subject: $leave_subject, leave_message: $leave_message, lsm_id: $lsm_id }
-        })
-        .done(function( res ) {
-            //console.log(res);
-            $res1 = JSON.parse(res);
-            if($res1.status == true){
-                $('#orgFormAlert1').show();
-                $('#myForm')[0].reset();
-                $('#exampleModalLong').modal('hide');
-                populateDataTable();
+    function loadReplies() {
+        try {
+            var storedReplies = window.localStorage.getItem(storageKey);
+            var parsedReplies = storedReplies ? JSON.parse(storedReplies) : {};
+            if (parsedReplies && typeof parsedReplies === 'object' && !Array.isArray(parsedReplies)) {
+                return parsedReplies;
             }
-                            
-            $('#submitForm_spinner').hide();
-            $('#submitForm_spinner_text').hide();
-            $('#submitForm_text').show();
-        });//end ajax
-    }  
-})
-
-function editTableData($l_id){
-    $('#myForm')[0].reset(); 
-
-    $.ajax({
-        method: "POST",
-        url: "chat/function.php",
-        data: { fn: "getFormEditData", l_id: $l_id }
-    })
-    .done(function( res ) {
-        //console.log(res);
-        $res1 = JSON.parse(res);
-        if($res1.status == true){   
-            $('#l_id').val($res1.l_id);   
-            //$('#full_name').val($res1.full_name);   
-            //$('#user_type_text').val($res1.user_type_text);   
-            $('#from_date').val($res1.from_date);   
-            $('#to_date').val($res1.to_date);   
-            $('#leave_subject').val($res1.leave_subject);
-            $('#leave_message').val($res1.leave_message); 
-            $('#lsm_id').val($res1.lsm_id).trigger('change'); 
-
-            $user_type = $res1.user_type;
-            $user_id = $res1.user_id;
-             
-            $('#user_type').val($user_type).trigger('change'); 
-            setTimeout(function(){
-                $('#user_id').val($user_id).trigger('change'); 
-            },300);
-
-            $('#exampleModalLong').modal('show');
+        } catch (error) {
+            storageWarning = true;
         }
-    });//end ajax
+        storageWarning = true;
+        return {};
+    }
 
-}
+    function saveReplies() {
+        try {
+            window.localStorage.setItem(storageKey, JSON.stringify(replies));
+            return true;
+        } catch (error) {
+            return false;
+        }
+    }
 
-//Delete function	
-function deleteTableData($l_id){
-    if (confirm('Are you sure to delete the data?')) {
+    function getContactReplies(contactId) {
+        return Array.isArray(replies[contactId]) ? replies[contactId] : [];
+    }
+
+    function getInitials(name) {
+        var words = name.trim().split(/\s+/);
+        return words.length > 1
+            ? (words[0].charAt(0) + words[1].charAt(0)).toUpperCase()
+            : name.substring(0, 2).toUpperCase();
+    }
+
+    function formatTime(value) {
+        var date = value ? new Date(value.replace(' ', 'T')) : new Date();
+        if (isNaN(date.getTime())) {
+            return '';
+        }
+        return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+
+    function renderContacts(searchTerm) {
+        var $list = $('#chatContactList');
+        var query = (searchTerm || '').toLowerCase();
+        $list.empty();
+
+        var matchingContacts = contacts.filter(function (contact) {
+            return (contact.name + ' ' + contact.phone).toLowerCase().indexOf(query) !== -1;
+        });
+
+        if (!matchingContacts.length) {
+            $list.append($('<div>', {
+                'class': 'chat-empty-state',
+                text: contacts.length ? 'No contacts match your search.' : 'No contacts found.'
+            }));
+            return;
+        }
+
+        matchingContacts.forEach(function (contact) {
+            var allMessages = contact.messages.concat(getContactReplies(contact.id));
+            var latestMessage = allMessages.length ? allMessages[allMessages.length - 1].text : 'Start a conversation';
+            var $button = $('<button>', {
+                type: 'button',
+                'class': 'chat-contact' + (activeContact && activeContact.id === contact.id ? ' active' : ''),
+                'aria-label': contact.name + ', ' + contact.phone
+            }).data('contact-id', contact.id);
+            var $copy = $('<span>', { 'class': 'chat-contact-copy' });
+
+            $button.append($('<span>', { 'class': 'chat-avatar', text: getInitials(contact.name) }));
+            $copy.append($('<span>', { 'class': 'chat-contact-name', text: contact.name }));
+            $copy.append($('<span>', { 'class': 'chat-contact-phone', text: contact.phone }));
+            $copy.append($('<span>', { 'class': 'chat-contact-preview', text: latestMessage }));
+            $button.append($copy);
+            $list.append($button);
+        });
+    }
+
+    function appendMessage(message, isOutgoing) {
+        var $message = $('<div>', {
+            'class': 'chat-message ' + (isOutgoing ? 'outgoing' : 'incoming')
+        });
+        $message.append($('<p>', {
+            'class': 'chat-message-text',
+            text: message.text
+        }));
+        if (message.time) {
+            $message.append($('<span>', {
+                'class': 'chat-message-time',
+                text: formatTime(message.time)
+            }));
+        }
+        $('#chatMessages').append($message);
+    }
+
+    function openConversation(contact) {
+        activeContact = contact;
+        $('#chatWelcome').prop('hidden', true);
+        $('#chatActiveConversation').prop('hidden', false);
+        $('#chatHeaderAvatar').text(getInitials(contact.name));
+        $('#chatHeaderName').text(contact.name);
+        $('#chatHeaderPhone').text(contact.phone);
+        $('#chatMessageStatus').text(storageWarning ? 'Browser storage is unavailable; replies may not be retained.' : '');
+        $('#chatMessages').empty();
+
+        contact.messages.forEach(function (message) {
+            appendMessage(message, false);
+        });
+        getContactReplies(contact.id).forEach(function (message) {
+            appendMessage(message, true);
+        });
+
+        $('#chatMessages').scrollTop($('#chatMessages')[0].scrollHeight);
+        $('#chatMessageInput').trigger('focus');
+        renderContacts($('#chatContactSearch').val());
+    }
+
+    function loadContacts() {
         $.ajax({
-            method: "POST",
-            url: "chat/function.php",
-            data: { fn: "deleteTableData", l_id: $l_id }
-        })
-        .done(function( res ) {
-            //console.log(res);
-            $res1 = JSON.parse(res);
-            if($res1.status == true){
-                $('#orgFormAlert').show();
-                populateDataTable();
+            method: 'GET',
+            url: 'chat/function.php',
+            data: { fn: 'getContacts' },
+            dataType: 'json'
+        }).done(function (response) {
+            if (!response.status || !Array.isArray(response.data)) {
+                $('#chatContactList').empty().append($('<div>', {
+                    'class': 'chat-empty-state',
+                    text: response.message || 'Unable to load contacts.'
+                }));
+                return;
             }
-        });//end ajax
-    }		
-}//end delete
 
+            contacts = response.data;
+            renderContacts('');
+        }).fail(function () {
+            $('#chatContactList').empty().append($('<div>', {
+                'class': 'chat-empty-state',
+                text: 'Unable to load contacts. Please refresh the page.'
+            }));
+        });
+    }
 
-
-function populateDataTable(){
-    $('#example').dataTable().fnClearTable();
-    $('#example').dataTable().fnDestroy();
-
-    $('#example').DataTable({ 
-        responsive: true,
-        serverMethod: 'GET',
-        ajax: {'url': 'chat/function.php?fn=getTableData' },
-        dom: 'Bfrtip',
-        buttons: [
-            {
-                extend:    'copyHtml5',
-                text:      '<i class="fa fa-files-o"></i>',
-                titleAttr: 'Copy'
-            },
-            {
-                extend:    'excelHtml5',
-                text:      '<i class="fa fa-file-excel-o"></i>',
-                titleAttr: 'Excel'
-            },
-            {
-                extend:    'csvHtml5',
-                text:      '<i class="fa fa-file-text-o"></i>',
-                titleAttr: 'CSV'
-            },
-            {
-                extend:    'pdfHtml5',
-                text:      '<i class="fa fa-file-pdf-o"></i>',
-                titleAttr: 'PDF'
-            },
-            {
-                extend: 'print',
-                text: '<i class="fa fa-print"></i>',
-                titleAttr: 'Print'
-            },
-        ],
-
+    $(document).on('click', '.chat-contact', function () {
+        var contactId = $(this).data('contact-id');
+        var contact = contacts.find(function (item) {
+            return item.id === contactId;
+        });
+        if (contact) {
+            openConversation(contact);
+        }
     });
-}//end fun
 
-function configureCategoryDropDown(){
-    $.ajax({
-        method: "POST",
-        url: "chat/function.php",
-        data: { fn: "getAllCategoryName" }
-    })
-    .done(function( res ) {
-        $res1 = JSON.parse(res);
-        //console.log(JSON.stringify($res1));
-        if($res1.status == true){
-            $rows = $res1.data;
+    $('#chatContactSearch').on('input', function () {
+        renderContacts($(this).val());
+    });
 
-            if($rows.length > 0){
-                $('#l_id').html('');
-                $option_l_id = "<option value='0'>Select</option>";
+    $('#chatMessageForm').on('submit', function (event) {
+        event.preventDefault();
+        if (!activeContact) {
+            return;
+        }
 
-                for($i = 0; $i < $rows.length; $i++){
-                    $option_l_id += "<option value='"+$rows[$i].l_id+"'>"+$rows[$i].almari_name+"</option>";                    
-                }//end for
-                
-                $('#l_id').html($option_l_id);
-            }//end if
-        }        
-    });//end ajax
-}//end
+        var text = $('#chatMessageInput').val().trim();
+        if (!text) {
+            return;
+        }
 
-function configureLeaveStatDD(){
-    $.ajax({
-        method: "POST",
-        url: "chat/function.php",
-        data: { fn: "configureLeaveStatDD" }
-    })
-    .done(function( res ) {
-        $res1 = JSON.parse(res);
-        //console.log(JSON.stringify($res1));
-        if($res1.status == true){
-            $rows = $res1.data;
+        var message = { text: text, time: new Date().toISOString() };
+        if (!Array.isArray(replies[activeContact.id])) {
+            replies[activeContact.id] = [];
+        }
+        replies[activeContact.id].push(message);
+        var saved = saveReplies();
+        appendMessage(message, true);
+        $('#chatMessageInput').val().trigger('focus');
+        $('#chatMessages').scrollTop($('#chatMessages')[0].scrollHeight);
+        $('#chatMessageStatus').text(saved ? 'Reply saved in this browser.' : 'Reply added, but could not be saved in this browser.');
+        renderContacts($('#chatContactSearch').val());
+    });
 
-            if($rows.length > 0){
-                $('#lsm_id').html('');
-                $html = "";
+    $('#chatMessageInput').on('keydown', function (event) {
+        if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            $('#chatMessageForm').trigger('submit');
+        }
+    });
 
-                for($i = 0; $i < $rows.length; $i++){
-                    $html += "<option value='"+$rows[$i].lsm_id+"'>"+$rows[$i].l_stat_name+"</option>";                    
-                }//end for
-                
-                $('#lsm_id').html($html);
-            }//end if
-        }        
-    });//end ajax
-}//end
-
-
-
-
-// user type 
-function configureUserTypeDd(){
-    $.ajax({
-        method: "POST",
-        url: "attendance/function.php",
-        data: { fn: "configureUserTypeDd" }
-    })
-    .done(function( res ) {
-        $res1 = JSON.parse(res); 
-        if($res1.status == true){
-            $rows = $res1.data;
-
-            if($rows.length > 0){
-                $('#user_type').html('');
-                $html = "<option value=''>Select</option>";
-                for($i = 0; $i < $rows.length; $i++){
-                    $html += "<option value='"+$rows[$i].id+"'>"+$rows[$i].name+"</option>";                    
-                }//end for                
-                $('#user_type').html($html);
-            }else{
-                $('#user_type').html('');
-                $html = "<option value=''>Select</option>";
-                $('#user_type').html($html);
-            }//end if
-        }        
-    });//end ajax
-}//end 
-
-$('#user_type').on('change', function(){
-    configureUsersDd();    
-});
-
-
-// User 
-function configureUsersDd(){
-    $user_type = $('#user_type').val();
-    if(parseInt($user_type) > 0){
-        $.ajax({
-            method: "POST",
-            url: "attendance/function.php",
-            data: { fn: "configureUsersDd", user_type: $user_type }
-        })
-        .done(function( res ) {
-            $res1 = JSON.parse(res); 
-            if($res1.status == true){
-                $rows = $res1.data;
-
-                if($rows.length > 0){
-                    $('#user_id').html('');
-                    $html = "<option value=''>Select</option>";
-                    for($i = 0; $i < $rows.length; $i++){
-                        $html += "<option value='"+$rows[$i].id+"'>"+$rows[$i].name+"</option>";                    
-                    }//end for                
-                    $('#user_id').html($html);
-                }else{
-                    $('#user_id').html('');
-                    $html = "<option value=''>Select</option>";
-                    $('#user_id').html($html);
-                }//end if
-            }        
-        });//end ajax
-    }//end if
-}//end 
-
-$(document).ready(function () {
-    populateDataTable();
-    configureLeaveStatDD();
-    configureUserTypeDd();
-    //configureCategoryDropDown();
-});
+    $(loadContacts);
+})(jQuery);

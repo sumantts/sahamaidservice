@@ -27,23 +27,8 @@ $sess_user_type = $_SESSION["user_type"];
 
 <!-- [ Main Content ] start -->
 <div class="pcoded-main-container">
-    <div class="pcoded-content">
-        <!-- [ breadcrumb ] start -->
-        <div class="page-header">
-            <div class="page-block">
-                <div class="row align-items-center">
-                    <div class="col-md-12">
-                        <div class="page-header-title">
-                            <h5 class="m-b-10"><?=$title?></h5>
-                        </div>
-                        <ul class="breadcrumb">
-                            <li class="breadcrumb-item"><a href="#!"><i class="feather icon-home"></i></a></li>
-                            <li class="breadcrumb-item"><a href="#!"><?=$title?></a></li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <div class="pcoded-content">       
+        
         <!-- [ breadcrumb ] end -->
         <!-- [ Main Content ] start -->
         <div class="row">
@@ -54,130 +39,47 @@ $sess_user_type = $_SESSION["user_type"];
                     <div class="card-header">
                         <h5> <?=$title?> </h5>
                     </div>
-                    <div class="card-body">
-                        <div class="alert alert-success alert-dismissible fade show" role="alert" style="display: none;" id="orgFormAlert">
-							<strong>Success!</strong> Your Data Deleted successfully.
-							<button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-						</div>
-                        <div class="alert alert-success alert-dismissible fade show" role="alert" style="display: none;" id="orgFormAlert1">
-							<strong>Success!</strong> Your Data saved successfully.
-							<button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-						</div>
-                        <button type="button" class="btn btn-primary mb-2 float-right" id="onMyModal">Request a Leave</button>
-                        
-                        <div class="table-responsive">
-                            <table id="example" class="table table-striped" style="width:100%">
-                                <thead>
-                                    <tr>
-                                        <th>Sl.No.</th>
-                                        <th>User (Type)</th>
-                                        <th>From Date</th>
-                                        <th>To Date</th>
-                                        <th>Subject</th>
-                                        <th>Status</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tfoot>
-                                    <tr>
-                                        <th>Sl.No.</th>
-                                        <th>User (Type)</th>
-                                        <th>From Date</th>
-                                        <th>To Date</th>
-                                        <th>Subject</th>
-                                        <th>Status</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>                       
-
-                    </div>
-                </div>
-            </div>
-
-            <!-- Modal start -->
-            <div id="exampleModalLong" class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
-                <div class="modal-dialog modal-lg" role="document">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLongTitle"><?=$title?></h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="$('#exampleModalLong').modal('hide')"><span aria-hidden="true">&times;</span></button>
-                        </div>
-                        <div class="modal-body">
-                            <form class="needs-validation" novalidate id="myForm" name="myForm">
-                                <div class="form-row">                                      
-                                    <?php if($sess_user_type == '1' || $sess_user_type == '2' || $sess_user_type == '3'){?>
-                                    <div class="col-md-3 mb-2">
-                                        <label for="user_type" class="form-label">User Type</label>
-                                        <select class="form-control" id="user_type" name="user_type">
-                                            <option value="">Select</option> 
-                                        </select>
-                                    </div>
-                                    
-                                    <div class="col-md-3 mb-2">
-                                        <label for="user_id" class="form-label">User</label>
-                                        <select class="form-control" id="user_id" name="user_id">
-                                            <option value="">Select</option> 
-                                        </select>
-                                    </div>  
-                                    <?php } ?>
-                                    
-                                    <!-- <div class="col-md-3 mb-3">
-                                        <label for="full_name">User Name</label>
-                                        <input type="text" class="form-control" name="full_name" id="full_name"> 
-                                    </div>                                    
-                                    <div class="col-md-3 mb-3">
-                                        <label for="user_type_text">User Type</label>
-                                        <input type="text" class="form-control" name="user_type_text" id="user_type_text"> 
-                                    </div>  -->
-                                                                    
-                                    <div class="col-md-3 mb-3">
-                                        <label for="from_date" class="text-danger">From Date*</label>
-                                        <input type="date" class="form-control" name="from_date" id="from_date"> 
-                                    </div>                                   
-                                    <div class="col-md-3 mb-3">
-                                        <label for="to_date" class="text-danger">To Date*</label>
-                                        <input type="date" class="form-control" name="to_date" id="to_date"> 
-                                    </div> 
-                                </div> 
-                                <div class="form-row">                                    
-                                    <div class="col-md-12 mb-3">
-                                        <label for="leave_subject" class="text-danger">Subject*</label>
-                                        <input type="text" class="form-control" name="leave_subject" id="leave_subject" > 
-                                    </div> 
-                                </div> 
-                                <div class="form-row">                                    
-                                    <div class="col-md-12 mb-3">
-                                        <label for="leave_message" class="text-danger">Message*</label>
-                                        <textarea class="form-control" name="leave_message" id="leave_message"></textarea>
-                                    </div>
-                                </div> 
-                                <?php if($sess_user_type == '1' || $sess_user_type == '2'){?>
-                                <div class="form-row"> 
-                                    <div class="col-md-4 mb-3">
-                                        <label for="lsm_id">Leave Status</label>
-                                        <select class="form-control" name="lsm_id" id="lsm_id">
-                                        </select>
-                                        <input type="hidden" name="l_id" id="l_id" value="0">
-                                    </div> 
+                    <div class="card-body chat-card-body">
+                        <div class="whatsapp-chat">
+                            <aside class="chat-sidebar" aria-label="Contacts">
+                                <div class="chat-sidebar-heading">
+                                    <h6>Conversations</h6>
+                                    <input type="search" id="chatContactSearch" class="form-control" placeholder="Search name or phone" aria-label="Search contacts">
                                 </div>
-                                <?php } ?> 
-                            </form>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="$('#exampleModalLong').modal('hide')">Close</button>
-                            <!-- <button type="button" class="btn btn-primary">Save changes</button> -->
-                            <button class="btn  btn-primary" type="button" id="submitForm">
-                                <span class="spinner-border spinner-border-sm" role="status" style="display: none;" id="submitForm_spinner"></span>
-                                <span class="load-text" style="display: none;" id="submitForm_spinner_text">Loading...</span>
-                                <span class="btn-text" id="submitForm_text">Save</span>
-                            </button>
+                                <div id="chatContactList" class="chat-contact-list" aria-live="polite">
+                                    <div class="chat-empty-state">Loading contacts...</div>
+                                </div>
+                            </aside>
+                            <section class="chat-conversation" aria-label="Chat conversation">
+                                <div id="chatWelcome" class="chat-welcome">
+                                    <div class="chat-welcome-icon"><i class="feather icon-message-circle"></i></div>
+                                    <h4>Your conversations</h4>
+                                    <p>Select a contact to view their conversation.</p>
+                                </div>
+                                <div id="chatActiveConversation" class="chat-active-conversation" hidden>
+                                    <header class="chat-conversation-header">
+                                        <div class="chat-avatar" id="chatHeaderAvatar"></div>
+                                        <div class="chat-contact-details">
+                                            <h6 id="chatHeaderName"></h6>
+                                            <span id="chatHeaderPhone"></span>
+                                        </div>
+                                    </header>
+                                    <div id="chatMessages" class="chat-messages" role="log" aria-live="polite" aria-label="Messages"></div>
+                                    <form id="chatMessageForm" class="chat-composer">
+                                        <label class="sr-only" for="chatMessageInput">Type a message</label>
+                                        <textarea id="chatMessageInput" class="form-control" rows="1" placeholder="Type a message" maxlength="2000" required></textarea>
+                                        <button type="submit" class="btn btn-primary chat-send-button">
+                                            <i class="feather icon-send" aria-hidden="true"></i>
+                                            <span>Send</span>
+                                        </button>
+                                    </form>
+                                    <div id="chatMessageStatus" class="chat-message-status" role="status" aria-live="polite"></div>
+                                </div>
+                            </section>
                         </div>
                     </div>
                 </div>
             </div>
-            <!-- Modal end -->
 
             <!-- [ sample-page ] end -->
         </div>
@@ -188,3 +90,49 @@ $sess_user_type = $_SESSION["user_type"];
 	<?php include('common/footer.php'); ?>
     
     <script src="chat/function.js?d=<?=date('YmdHis')?>"></script>
+    <style>
+        .chat-card-body { padding: 0 !important; }
+        .whatsapp-chat { display: flex; min-height: 610px; height: min(72vh, 760px); background: #fff; }
+        .chat-sidebar { display: flex; flex: 0 0 320px; flex-direction: column; border-right: 1px solid #e8e8e8; }
+        .chat-sidebar-heading { padding: 20px 18px 14px; border-bottom: 1px solid #eee; }
+        .chat-sidebar-heading h6 { margin-bottom: 14px; font-size: 16px; }
+        .chat-sidebar-heading input { border-radius: 20px; background: #f5f6f7; }
+        .chat-contact-list { flex: 1; overflow-y: auto; }
+        .chat-contact { display: flex; width: 100%; align-items: center; padding: 13px 16px; border: 0; border-bottom: 1px solid #f1f1f1; background: #fff; text-align: left; cursor: pointer; }
+        .chat-contact:hover, .chat-contact.active { background: #f2f7f6; }
+        .chat-avatar { display: flex; width: 44px; height: 44px; flex: 0 0 44px; align-items: center; justify-content: center; border-radius: 50%; background: #dcefe9; color: #16846b; font-size: 16px; font-weight: 600; }
+        .chat-contact-copy { min-width: 0; flex: 1; margin-left: 12px; }
+        .chat-contact-name, .chat-contact-phone, .chat-contact-preview { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .chat-contact-name { color: #222; font-weight: 600; }
+        .chat-contact-phone, .chat-contact-preview { margin-top: 3px; color: #777; font-size: 12px; }
+        .chat-contact-preview { color: #909090; }
+        .chat-conversation { position: relative; display: flex; min-width: 0; flex: 1; flex-direction: column; background-color: #f6f4ee; }
+        .chat-welcome { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; padding: 24px; color: #777; text-align: center; }
+        .chat-welcome-icon { display: flex; width: 68px; height: 68px; align-items: center; justify-content: center; margin-bottom: 16px; border-radius: 50%; background: #e4efec; color: #16846b; font-size: 28px; }
+        .chat-welcome h4 { color: #333; }
+        .chat-active-conversation { display: flex; min-height: 0; flex: 1; flex-direction: column; }
+        #chatWelcome[hidden], #chatActiveConversation[hidden] { display: none !important; }
+        .chat-conversation-header { display: flex; min-height: 72px; align-items: center; padding: 12px 20px; background: #fff; border-bottom: 1px solid #eee; }
+        .chat-contact-details { margin-left: 12px; }
+        .chat-contact-details h6 { margin: 0 0 3px; color: #222; }
+        .chat-contact-details span { color: #777; font-size: 12px; }
+        .chat-messages { display: flex; flex: 1; flex-direction: column; gap: 10px; overflow-y: auto; padding: 22px; }
+        .chat-message { max-width: min(78%, 560px); padding: 10px 13px 6px; border-radius: 8px; box-shadow: 0 1px 1px rgba(0,0,0,.08); overflow-wrap: anywhere; }
+        .chat-message.incoming { align-self: flex-start; background: #fff; border-top-left-radius: 2px; }
+        .chat-message.outgoing { align-self: flex-end; background: #d9fdd3; border-top-right-radius: 2px; }
+        .chat-message-text { margin: 0; color: #252525; white-space: pre-wrap; }
+        .chat-message-time { display: block; margin-top: 5px; color: #888; font-size: 10px; text-align: right; }
+        .chat-composer { display: flex; align-items: flex-end; gap: 10px; padding: 12px 16px; background: #f4f4f4; }
+        .chat-composer textarea { max-height: 120px; resize: vertical; border: 0; border-radius: 8px; background: #fff; }
+        .chat-send-button { display: inline-flex; min-height: 38px; align-items: center; gap: 7px; border-radius: 20px; }
+        .chat-message-status { min-height: 20px; padding: 0 17px 5px; background: #f4f4f4; color: #777; font-size: 11px; }
+        .chat-empty-state { padding: 24px 16px; color: #777; text-align: center; font-size: 13px; }
+        @media (max-width: 767px) {
+            .whatsapp-chat { height: auto; min-height: 70vh; flex-direction: column; }
+            .chat-sidebar { flex: 0 0 240px; max-height: 34vh; border-right: 0; border-bottom: 1px solid #e8e8e8; }
+            .chat-contact-list { min-height: 0; }
+            .chat-conversation { min-height: 420px; }
+            .chat-messages { padding: 16px 12px; }
+            .chat-message { max-width: 88%; }
+        }
+    </style>
