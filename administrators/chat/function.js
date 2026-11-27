@@ -181,7 +181,7 @@
         replies[activeContact.id].push(message);
         var saved = saveReplies();
         appendMessage(message, true);
-        $('#chatMessageInput').val().trigger('focus');
+        $('#chatMessageInput').val('').trigger('focus');
         $('#chatMessages').scrollTop($('#chatMessages')[0].scrollHeight);
         $('#chatMessageStatus').text(saved ? 'Reply saved in this browser.' : 'Reply added, but could not be saved in this browser.');
         renderContacts($('#chatContactSearch').val());

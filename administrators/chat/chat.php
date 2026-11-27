@@ -37,7 +37,7 @@ $sess_user_type = $_SESSION["user_type"];
                 <div class="card">
 
                     <div class="card-header">
-                        <h5> <?=$title?> </h5>
+                        <h5>WhatsApp Chat</h5>
                     </div>
                     <div class="card-body chat-card-body">
                         <div class="whatsapp-chat">
