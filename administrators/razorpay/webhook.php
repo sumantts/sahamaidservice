@@ -7,6 +7,17 @@ include('../assets/php/sql_conn.php');
 
 # Webhook secret from Razorpay Dashboard
 $webhook_secret = 'WV7HsV1MGtryEm8U9siDq26Y';
+
+function generateTransactionReference($length = 6){
+    $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    $reference = '';
+
+    for($i = 0; $i < $length; $i++){
+        $reference .= $characters[random_int(0, strlen($characters) - 1)];
+    }
+
+    return $reference;
+}
     
 # Send Text Message
 function sendWhatsAppMessage($to, $template_name, $parameters){
@@ -225,8 +236,8 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $worker_id = $context_data->worker_id;
             $worker_name = $context_data->worker_name;
             $worker_mobile = $context_data->worker_mobile;
-            $order_status = '1';
-            $bill_status_name = 'Pending';
+            $order_status = '7';
+            $bill_status_name = 'Payment Received';
             $order_placed_date = date('Y-m-d');
             $order_placed_time = date('H:i:s');
             $order_placed_by = $context_data->user_id;
@@ -234,14 +245,19 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $order_channel_name = $context_data->order_channel_name;
             $paid_date = date('Y-m-d');
             $payment_mode = $context_data->payment_mode;
-            $transaction_id = $context_data->transaction_id;                        
+            $context_data->transaction_id = $transaction_reference;                        
 
 
-            $sql = "INSERT INTO schedule_log (client_id, client_name, client_mobile, area_location_id, area_location_name, building_id, building_name, service_id, service_name, service_rate_per_hour, booking_date_f, booking_date_t, from_time, to_time, total_hours, total_amount, bill_type, cgst_percent, cgst_amount, sgst_percent, sgst_amount, total_amount_with_tax, amount_paid, amount_due, worker_id, worker_name, worker_mobile, bill_status, bill_status_name, order_placed_date, order_placed_time, order_placed_by, order_placed_by_name, order_channel_name, paid_date, payment_mode, transaction_id) VALUES ('" .$client_id. "', '" .$client_name."', '" .$client_mobile."', '" .$area_location_id."', '" .$area_location_name."', '" .$building_id."', '" .$building_name."', '" .$service_id."', '" .$service_name."', '" .$service_rate_per_hour."', '" .$booking_date_f."', '" .$booking_date_t."', '" .$from_time."', '" .$to_time."', '" .$total_hours."', '" .$total_amount."', '" .$bill_type."', '" .$cgst_percent."', '" .$cgst_amount."', '" .$sgst_percent."', '" .$sgst_amount."', '" .$total_amount_with_tax."', '" .$amount_paid."', '" .$amount_due."', '" .$worker_id."', '" .$worker_name."', '" .$worker_mobile."', '" .$order_status."', '" .$bill_status_name."', '" .$order_placed_date."', '" .$order_placed_time. "', '" .$order_placed_by. "', '" .$order_placed_by_name. "', '" .$order_channel_name. "', '" .$paid_date. "', '" .$payment_mode. "', '" .$transaction_id. "')";
+            $sql = "INSERT INTO schedule_log (client_id, client_name, client_mobile, area_location_id, area_location_name, building_id, building_name, service_id, service_name, service_rate_per_hour, booking_date_f, booking_date_t, from_time, to_time, total_hours, total_amount, bill_type, cgst_percent, cgst_amount, sgst_percent, sgst_amount, total_amount_with_tax, amount_paid, amount_due, worker_id, worker_name, worker_mobile, bill_status, bill_status_name, order_placed_date, order_placed_time, order_placed_by, order_placed_by_name, order_channel_name, paid_date, payment_mode, transaction_id) VALUES ('" .$client_id. "', '" .$client_name."', '" .$client_mobile."', '" .$area_location_id."', '" .$area_location_name."', '" .$building_id."', '" .$building_name."', '" .$service_id."', '" .$service_name."', '" .$service_rate_per_hour."', '" .$booking_date_f."', '" .$booking_date_t."', '" .$from_time."', '" .$to_time."', '" .$total_hours."', '" .$total_amount."', '" .$bill_type."', '" .$cgst_percent."', '" .$cgst_amount."', '" .$sgst_percent."', '" .$sgst_amount."', '" .$total_amount_with_tax."', '" .$amount_paid."', '" .$amount_due."', '" .$worker_id."', '" .$worker_name."', '" .$worker_mobile."', '" .$order_status."', '" .$bill_status_name."', '" .$order_placed_date."', '" .$order_placed_time. "', '" .$order_placed_by. "', '" .$order_placed_by_name. "', '" .$order_channel_name. "', '" .$paid_date. "', '" .$payment_mode. "', '" .$transaction_reference. "')";
             $result = $con->query($sql);
             $booking_insert_id = mysqli_insert_id($con);
             $booking_id = str_pad($booking_insert_id, 4, '0', STR_PAD_LEFT);
             $context_data->booking_id = $booking_id;
+
+            $wrkr_strt_otp = generateTransactionReference(6);
+            $clint_strt_otp = '';//generateTransactionReference(6);
+            $context_data->wrkr_strt_otp = $wrkr_strt_otp;
+            $context_data->clint_strt_otp = $clint_strt_otp;
 
             # Update context data         
             $context_data_json = json_encode($context_data);   
@@ -251,11 +267,80 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             //$response_msg .= 'Your booking has been confirmed successfully! Your Booking ID is: #'.$booking_id.'. Thank you for booking with us!';
 
             # WhatsApp
+            # MSG to Client
             $template_name = 'booking_confirmed_successfully';
             $parameters = array();
             $param1 = $booking_id; 
             array_push($parameters, $param1); 
             $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+
+            # MSG to Worker
+            $worker_name = $context_data->worker_name;
+            $worker_mobile = $context_data->worker_mobile;
+            $service_name = $context_data->service_name;
+            $full_name = $context_data->full_name;
+            $area_location_name = $context_data->area_location_name;
+            $building_name = $context_data->building_name;
+            $booking_date_f = $context_data->booking_date_f;
+            $from_time = $context_data->from_time;
+            $to_time = $context_data->to_time;
+
+            /*
+            🔔 New Work Assigned
+
+            Dear {{1}} $worker_name,
+
+            A new service booking has been assigned to you.
+
+            📋 Booking Details:
+
+            🔹 Booking Number: {{2}} $booking_id
+            🔹 Service Name: {{3}} $service_name
+            🔹 Customer Name: {{4}} $full_name
+            🔹 Customer Location: {{5}} $area_location_name
+            🔹 Customer Building: {{5}} $building_name
+            🔹 Scheduled Date: {{6}} $booking_date_f
+            🔹 Scheduled Time: {{7}} $from_time to $to_time
+
+            🔐 Work Starting Code: {{8}} $wrkr_strt_otp
+
+            Please reach the customer's location on time.
+
+            ⚠️ Important Instructions:
+            - Contact the customer before arriving.
+            - Verify the booking details.
+            - Enter the Work Starting Code to confirm the start of the work.
+            - Do not share the starting code with anyone before reaching the customer.
+
+            Thank you,
+            Service Management Team */
+
+            $worker_mobile = '8420359853';
+            $to = '+91'.$worker_mobile;
+            $template_name = 'new_work_assigned_to_worker';
+            $parameters = array();
+            $param1 = $booking_id; 
+            $param2 = $booking_id; 
+            $param3 = $booking_id; 
+            $param4 = $booking_id; 
+            $param5 = $booking_id; 
+            $param6 = $booking_id; 
+            $param7 = $booking_id; 
+            $param8 = $booking_id; 
+            array_push($parameters, $param1); 
+            array_push($parameters, $param2); 
+            array_push($parameters, $param3); 
+            array_push($parameters, $param4); 
+            array_push($parameters, $param5); 
+            array_push($parameters, $param6); 
+            array_push($parameters, $param7); 
+            array_push($parameters, $param8); 
+            $worker_whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+
+            # Update context data   
+            $update_sql10 = "UPDATE whatsapp_context SET worker_whatsapp_response = '" . $worker_whatsapp_response . "' WHERE transaction_reference = '" . $transaction_reference . "'";
+            mysqli_query($con, $update_sql10);
+
 
             file_put_contents(
                 'webhook_log.txt',

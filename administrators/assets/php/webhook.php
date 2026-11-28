@@ -142,9 +142,7 @@
         curl_close($curl);
         return $response;
         //return true; // For testing purposes, return true to indicate success
-    }//end if
-
-    
+    }//end if    
     
     # Send Button URL parameter
     function sendWhatsAppButtonParameter($to, $template_name, $transaction_reference){
@@ -213,6 +211,28 @@
 
         return $reference;
     }
+    
+    # Show Typing...
+    function showTypingIndicator($message_id){
+        $api_username = '1350182688181368';
+        $apikey = '20fb1863-c6e8-11f1-afb3-02c8a5e042bd';
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, 'https://partnersv1.pinbot.ai/v3/'.$api_username.'/messages');
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            //'x-ins-auth-key: '.$apikey,
+            'apikey: '.$apikey,
+            'Content-Type: application/json',
+        ]);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, "{\n    \"messaging_product\": \"whatsapp\",\n    \"status\": \"read\",\n    \"message_id\": \"$message_id\",\n    \"typing_indicator\": {\n        \"type\": \"text\"\n    }\n}");
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+
+        $response = curl_exec($ch);
+        curl_close($ch);
+        return $response;        
+    }//end if
 
     $sl_array = ["0️⃣", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟", "1️⃣1️⃣", "1️⃣2️⃣", "1️⃣3️⃣", "1️⃣4️⃣", "1️⃣5️⃣", "1️⃣6️⃣", "1️⃣7️⃣", "1️⃣8️⃣", "1️⃣9️⃣", "2️⃣0️⃣", "2️⃣1️⃣", "2️⃣2️⃣", "2️⃣3️⃣", "2️⃣4️⃣", "2️⃣5️⃣", "2️⃣6️⃣", "2️⃣7️⃣", "2️⃣8️⃣", "2️⃣9️⃣", "3️⃣0️⃣"];
 
@@ -221,6 +241,7 @@
         $message_text = '';
         $response_msg = '';
         $whatsapp_response = '';
+        $whatsapp_response_n = '';
         $parameters = array(); // For WhatsApp
         $call_api = false;
 
@@ -234,6 +255,7 @@
         // Extract message data safely from Meta's payload structure
         if (isset($data['entry'][0]['changes'][0]['value']['messages'][0])) {
             $message_obj = $data['entry'][0]['changes'][0]['value']['messages'][0];
+            $contact_obj = $data['entry'][0]['changes'][0]['value']['contacts'][0];
             
             $from_number = $message_obj['from']; // User's WhatsApp ID/Phone Number
             $to = '+'.$from_number;
@@ -281,6 +303,35 @@
                 $full_name = $row['full_name'];
                 $email_id = $row['email_id'];
             }
+
+            if($full_name == ''){
+                $full_name = $contact_obj['profile']['name'];                
+
+                # If new then insert the user details in the database
+                if($user_id == 0){
+                    
+                    if(filter_var($full_name, FILTER_VALIDATE_EMAIL)){
+                        $email_id = $full_name;
+                    }else{
+                        $username = str_replace(' ', '', strtolower($full_name));
+                        $email_id = $username . '@sahaenterprise.in'; // Create a dummy email
+                    }
+                    $password = bin2hex(random_bytes(4)); // Generate a random password
+                    $user_type = '4'; // Set user type as customer
+                    //$phone_number = substr((string)$context_data->phone_number, 2);
+
+                    $insert_sql = "INSERT INTO user_details (user_type, full_name, email_id, phone_number) VALUES ('" . $user_type . "', '" . $full_name . "', '" . $email_id . "', '" . $phone_number . "')";
+                    mysqli_query($con, $insert_sql);
+                    $user_id = mysqli_insert_id($con);
+                    $context_data->user_id = $user_id;
+
+                    $context_data->available_workers = array();
+                    $update_sql = "UPDATE whatsapp_context SET user_id = '" . $user_id . "',  full_name = '" . $full_name . "' WHERE id = '" . $id . "'";
+                    mysqli_query($con, $update_sql);
+
+                    //$response_msg .= 'Thank you, ' . $context_data->full_name . '. Your details have been saved.';
+                }
+            }//end if
             
             if($id == 0){
                 # Create context data for new user
@@ -337,6 +388,10 @@
                 $context_data->booking_id = '';
                 $context_data->upi_payment = '';
                 $context_data->transaction_reference = '';
+                $context_data->wrkr_strt_otp = '';
+                $context_data->clint_strt_otp = '';
+                $context_data->wrkr_end_otp = '';
+                $context_data->clint_end_otp = '';
             }//end context if
 
             # Exit Comment
@@ -360,6 +415,7 @@
                 $booking_date_invalid = false;
                 $from_time_invalid = false;
                 $to_time_invalid = false;
+                $whatsapp_response_n = showTypingIndicator($message_id);
 
                 if($context_data->first_message == ''){
                     if(strtolower($message_text) == 'exit'){
@@ -397,9 +453,13 @@
                     # If new then insert the user details in the database
                     if($user_id == 0){
                         $full_name = $context_data->full_name;
-                        $username = str_replace(' ', '', strtolower($context_data->full_name));
+                        if(filter_var($full_name, FILTER_VALIDATE_EMAIL)){
+                            $email_id = $full_name;
+                        }else{
+                            $username = str_replace(' ', '', strtolower($full_name));
+                            $email_id = $username . '@sahaenterprise.in'; // Create a dummy email
+                        }
                         $password = bin2hex(random_bytes(4)); // Generate a random password
-                        $email_id = $username . '@sahaenterprise.in'; // Create a dummy email
                         $user_type = '4'; // Set user type as customer
                         $phone_number = substr((string)$context_data->phone_number, 2);
 
@@ -657,9 +717,9 @@
                 }else if($context_data->proceed_to_pay == ''){
                     if($message_text == '1'){
                         $context_data->proceed_to_pay = $message_text;
-
                     }
-                }else if($context_data->upi_payment == ''){
+                }
+                /*else if($context_data->upi_payment == ''){
                     if($message_text == '1'){
                         $context_data->upi_payment = $message_text;
 
@@ -716,6 +776,29 @@
                         $param1 = $booking_id; 
                         array_push($parameters, $param1); 
                         $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+
+                    }
+                }*/
+                else if($context_data->clint_strt_otp == ''){ 
+                    $wrkr_strt_otp = $context_data->wrkr_strt_otp;
+                    if(strtolower($message_text) == strtolower($wrkr_strt_otp)){
+                        $context_data->clint_strt_otp = $message_text; 
+                        
+                        $response_msg .= '✅ *Work Start Verified Successfully!* Your six-digit verification code has been verified successfully. The assigned worker is now authorized to start the work. Thank you for your cooperation! 🙏';
+                        
+                        # WhatsApp
+                        $template_name = 'work_start_verified_successfully';
+                        $parameters = array();
+                        // $param1 = (string) $total_amount_with_tax; 
+                        // array_push($parameters, $param1); 
+                        $whatsapp_response = sendWhatsAppImageMessage($to, $template_name, $parameters);
+
+                        # Update order status
+                        $bill_status = '9';
+                        $bill_status_name = 'Work Start Verified';
+                        $transaction_id = $context_data->transaction_id;
+                        $sql12 = "UPDATE schedule_log SET bill_status = '" .$bill_status. "', bill_status_name = '" .$bill_status_name. "' WHERE transaction_id = '" .$transaction_id. "' ";
+                        $result = $con->query($sql12);
 
                     }
                 }else{}
@@ -997,11 +1080,8 @@
                     
 
                     # Display payment button with a random transaction reference
-                    $template_name = 'proceed_to_pay_button_new';                    
-                    //$template_name = 'proceed_to_pay_link';
+                    $template_name = 'proceed_to_pay_button_new'; 
                     $transaction_reference = $user_id .''. generateTransactionReference(8);
-                    //$parameters = array();
-                    //array_push($parameters, $transaction_reference);
                     $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);
 
 
@@ -1009,7 +1089,8 @@
                     mysqli_query($con, $update_sql3);
 
 
-                }/*else if($context_data->upi_payment == ''){ 
+                }
+                /*else if($context_data->upi_payment == ''){ 
                     $total_amount_with_tax = $context_data->total_amount_with_tax;
                     $response_msg .= 'Please complete your payment of ₹' . $total_amount_with_tax . ' securely by Clicking on the RazorPay button. Once the payment is successful, you will receive a payment confirmation. Thank you for choosing our service!';
                     
@@ -1019,7 +1100,17 @@
                     $param1 = (string) $total_amount_with_tax; 
                     array_push($parameters, $param1); 
                     $whatsapp_response = sendWhatsAppImageMessage($to, $template_name, $parameters);                   
-                }*/else{}
+                }*/                    
+                else if($context_data->clint_strt_otp == ''){ 
+                    $response_msg .= '⚠️ *Verification Required* You have not entered the six-digit work starting code yet. Please ask the assigned worker for the code and enter it to authorize the start of the work. The work cannot be started until the verification is completed. Thank you for your cooperation! 🙏';
+                    
+                    # WhatsApp
+                    $template_name = 'verification_required_work_starting_code';
+                    $parameters = array();
+                    // $param1 = (string) $total_amount_with_tax; 
+                    // array_push($parameters, $param1); 
+                    $whatsapp_response = sendWhatsAppImageMessage($to, $template_name, $parameters);
+                }else{}
 
 
                 ### Call API as per needs
@@ -1044,6 +1135,9 @@
         http_response_code(200);
         echo $response_msg;
         echo $whatsapp_response;
+
+        //$whatsapp_response_en = json_encode($whatsapp_response);
+        //file_put_contents('webhook_log.txt', $whatsapp_response_n . PHP_EOL, FILE_APPEND);
         
     }
 
