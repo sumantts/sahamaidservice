@@ -812,6 +812,7 @@
                     $parameters = array();
                     $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
                 }else if($context_data->area_location_id == ''){
+                    $whatsapp_response_n = showTypingIndicator($message_id);
                     # Fetch area location name from database
                     $area_locations = array();
                     $area_locations = $context_data->area_locations;
