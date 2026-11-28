@@ -317,7 +317,7 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
 
             $worker_mobile = '8420359853';
             $to = '+91'.$worker_mobile;
-            $template_name = 'new_work_assigned_to_worker_new';
+            $template_name = 'new_work_assigned_to_worker_new_c';
             $parameters = array();
             $param1 = $worker_name; 
             $param2 = '#'.$booking_id; 
@@ -328,7 +328,7 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $param7 = $booking_date_f; 
             $param8 = $from_time.' to '.$to_time; 
             $param9 = $wrkr_strt_otp; 
-            
+
             array_push($parameters, $param1); 
             array_push($parameters, $param2); 
             array_push($parameters, $param3); 
