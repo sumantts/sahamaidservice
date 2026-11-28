@@ -298,11 +298,11 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             🔹 Service Name: {{3}} $service_name
             🔹 Customer Name: {{4}} $full_name
             🔹 Customer Location: {{5}} $area_location_name
-            🔹 Customer Building: {{5}} $building_name
-            🔹 Scheduled Date: {{6}} $booking_date_f
-            🔹 Scheduled Time: {{7}} $from_time to $to_time
+            🔹 Customer Building: {{6}} $building_name
+            🔹 Scheduled Date: {{7}} $booking_date_f
+            🔹 Scheduled Time: {{8}} $from_time to $to_time
 
-            🔐 Work Starting Code: {{8}} $wrkr_strt_otp
+            🔐 Work Starting Code: {{9}} $wrkr_strt_otp
 
             Please reach the customer's location on time.
 
@@ -317,16 +317,18 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
 
             $worker_mobile = '8420359853';
             $to = '+91'.$worker_mobile;
-            $template_name = 'new_work_assigned_to_worker';
+            $template_name = 'new_work_assigned_to_worker_new';
             $parameters = array();
-            $param1 = $booking_id; 
-            $param2 = $booking_id; 
-            $param3 = $booking_id; 
-            $param4 = $booking_id; 
-            $param5 = $booking_id; 
-            $param6 = $booking_id; 
-            $param7 = $booking_id; 
-            $param8 = $booking_id; 
+            $param1 = $worker_name; 
+            $param2 = '#'.$booking_id; 
+            $param3 = $service_name; 
+            $param4 = $full_name; 
+            $param5 = $area_location_name; 
+            $param6 = $building_name; 
+            $param7 = $booking_date_f; 
+            $param8 = $from_time.' to '.$to_time; 
+            $param9 = $wrkr_strt_otp; 
+            
             array_push($parameters, $param1); 
             array_push($parameters, $param2); 
             array_push($parameters, $param3); 
@@ -335,6 +337,7 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             array_push($parameters, $param6); 
             array_push($parameters, $param7); 
             array_push($parameters, $param8); 
+            array_push($parameters, $param9); 
             $worker_whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
 
             # Update context data   

@@ -263,6 +263,7 @@
             $message_id = $message_obj['id'];   // Unique message ID (use for Idempotency checking)
             $timestamp = $message_obj['timestamp'];
             $type = $message_obj['type'];        // text, image, document, etc.
+            $whatsapp_response_n = showTypingIndicator($message_id);
     
             // Handle text messages
             if ($type === 'text') {
@@ -415,7 +416,6 @@
                 $booking_date_invalid = false;
                 $from_time_invalid = false;
                 $to_time_invalid = false;
-                $whatsapp_response_n = showTypingIndicator($message_id);
 
                 if($context_data->first_message == ''){
                     if(strtolower($message_text) == 'exit'){
@@ -787,7 +787,7 @@
                         $response_msg .= '✅ *Work Start Verified Successfully!* Your six-digit verification code has been verified successfully. The assigned worker is now authorized to start the work. Thank you for your cooperation! 🙏';
                         
                         # WhatsApp
-                        $template_name = 'work_start_verified_successfully';
+                        $template_name = 'work_start_verified_successfully_new';
                         $parameters = array();
                         // $param1 = (string) $total_amount_with_tax; 
                         // array_push($parameters, $param1); 
