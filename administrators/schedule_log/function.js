@@ -154,11 +154,7 @@ $('#submitForm').click(function(){
 })
 
 function editTableData($log_id){
-    $('#myForm')[0].reset(); 
-    //$('#submitForm').removeClass('d-block');
-    //$('#submitForm').addClass('d-none');
-
-    
+    $('#myForm')[0].reset();
 
     $('#div_paid_amount').removeClass('d-none');
     $('#div_paid_amount').addClass('d-block');

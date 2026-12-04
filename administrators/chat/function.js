@@ -3,36 +3,8 @@
 
     var contacts = [];
     var activeContact = null;
-    var storageKey = 'sahamaidservice-chat-replies';
-    var storageWarning = false;
-    var replies = loadReplies();
-
-    function loadReplies() {
-        try {
-            var storedReplies = window.localStorage.getItem(storageKey);
-            var parsedReplies = storedReplies ? JSON.parse(storedReplies) : {};
-            if (parsedReplies && typeof parsedReplies === 'object' && !Array.isArray(parsedReplies)) {
-                return parsedReplies;
-            }
-        } catch (error) {
-            storageWarning = true;
-        }
-        storageWarning = true;
-        return {};
-    }
-
-    function saveReplies() {
-        try {
-            window.localStorage.setItem(storageKey, JSON.stringify(replies));
-            return true;
-        } catch (error) {
-            return false;
-        }
-    }
-
-    function getContactReplies(contactId) {
-        return Array.isArray(replies[contactId]) ? replies[contactId] : [];
-    }
+    var sendingMessage = false;
+    var refreshingMessages = false;
 
     function updateUnreadBadge(count) {
         var unreadCount = parseInt(count, 10) || 0;
@@ -81,6 +53,14 @@
         return date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     }
 
+    function getMessagePreview(text) {
+        var words = (text || '').trim().split(/\s+/);
+        if (words.length <= 5) {
+            return text || 'Start a conversation';
+        }
+        return words.slice(0, 5).join(' ') + '...';
+    }
+
     function renderContacts(searchTerm) {
         var $list = $('#chatContactList');
         var query = (searchTerm || '').toLowerCase();
@@ -99,8 +79,7 @@
         }
 
         matchingContacts.forEach(function (contact) {
-            var allMessages = contact.messages.concat(getContactReplies(contact.id));
-            var latestMessage = allMessages.length ? allMessages[allMessages.length - 1].text : 'Start a conversation';
+            var latestMessage = getMessagePreview(contact.messages.length ? contact.messages[contact.messages.length - 1].text : '');
             var $button = $('<button>', {
                 type: 'button',
                 'class': 'chat-contact' + (activeContact && activeContact.id === contact.id ? ' active' : ''),
@@ -117,9 +96,9 @@
         });
     }
 
-    function appendMessage(message, isOutgoing) {
+    function appendMessage(message) {
         var $message = $('<div>', {
-            'class': 'chat-message ' + (isOutgoing ? 'outgoing' : 'incoming')
+            'class': 'chat-message ' + (message.outgoing ? 'outgoing' : 'incoming')
         });
         $message.append($('<p>', {
             'class': 'chat-message-text',
@@ -134,6 +113,14 @@
         $('#chatMessages').append($message);
     }
 
+    function renderConversationMessages(contact) {
+        $('#chatMessages').empty();
+        contact.messages.forEach(function (message) {
+            appendMessage(message);
+        });
+        $('#chatMessages').scrollTop($('#chatMessages')[0].scrollHeight);
+    }
+
     function openConversation(contact) {
         activeContact = contact;
         $('#chatWelcome').prop('hidden', true);
@@ -141,17 +128,8 @@
         $('#chatHeaderAvatar').text(getInitials(contact.name));
         $('#chatHeaderName').text(contact.name);
         $('#chatHeaderPhone').text(contact.phone);
-        $('#chatMessageStatus').text(storageWarning ? 'Browser storage is unavailable; replies may not be retained.' : '');
-        $('#chatMessages').empty();
-
-        contact.messages.forEach(function (message) {
-            appendMessage(message, false);
-        });
-        getContactReplies(contact.id).forEach(function (message) {
-            appendMessage(message, true);
-        });
-
-        $('#chatMessages').scrollTop($('#chatMessages')[0].scrollHeight);
+        $('#chatMessageStatus').text('');
+        renderConversationMessages(contact);
         $('#chatMessageInput').trigger('focus');
         renderContacts($('#chatContactSearch').val());
         markContactRead(contact);
@@ -192,6 +170,56 @@
         }
     });
 
+    $('#chatReloadButton').on('click', function () {
+        if (!activeContact || refreshingMessages) {
+            return;
+        }
+
+        var contactId = activeContact.id;
+        refreshingMessages = true;
+        $(this).prop('disabled', true).addClass('is-loading');
+        $('#chatMessageStatus').text('Refreshing messages...');
+
+        $.ajax({
+            method: 'GET',
+            url: 'chat/function.php',
+            data: { fn: 'getContacts' },
+            dataType: 'json'
+        }).done(function (response) {
+            if (!response.status || !Array.isArray(response.data)) {
+                if (activeContact && activeContact.id === contactId) {
+                    $('#chatMessageStatus').text(response.message || 'Unable to refresh messages.');
+                }
+                return;
+            }
+
+            contacts = response.data;
+            renderContacts($('#chatContactSearch').val());
+            var refreshedContact = contacts.find(function (contact) {
+                return contact.id === contactId;
+            });
+            if (!refreshedContact) {
+                if (activeContact && activeContact.id === contactId) {
+                    $('#chatMessageStatus').text('This contact could not be found.');
+                }
+                return;
+            }
+
+            if (activeContact && activeContact.id === contactId) {
+                activeContact = refreshedContact;
+                renderConversationMessages(refreshedContact);
+                $('#chatMessageStatus').text('Messages updated.');
+            }
+        }).fail(function () {
+            if (activeContact && activeContact.id === contactId) {
+                $('#chatMessageStatus').text('Unable to refresh messages. Please try again.');
+            }
+        }).always(function () {
+            refreshingMessages = false;
+            $('#chatReloadButton').prop('disabled', false).removeClass('is-loading');
+        });
+    });
+
     $('#chatContactSearch').on('input', function () {
         renderContacts($(this).val());
     });
@@ -203,21 +231,44 @@
         }
 
         var text = $('#chatMessageInput').val().trim();
-        if (!text) {
+        if (!text || sendingMessage) {
             return;
         }
 
-        var message = { text: text, time: new Date().toISOString() };
-        if (!Array.isArray(replies[activeContact.id])) {
-            replies[activeContact.id] = [];
-        }
-        replies[activeContact.id].push(message);
-        var saved = saveReplies();
-        appendMessage(message, true);
-        $('#chatMessageInput').val('').trigger('focus');
-        $('#chatMessages').scrollTop($('#chatMessages')[0].scrollHeight);
-        $('#chatMessageStatus').text(saved ? 'Reply saved in this browser.' : 'Reply added, but could not be saved in this browser.');
-        renderContacts($('#chatContactSearch').val());
+        var contact = activeContact;
+        sendingMessage = true;
+        $('.chat-send-button').prop('disabled', true);
+        $('#chatMessageStatus').text('Saving message...');
+        $.ajax({
+            method: 'POST',
+            url: 'chat/function.php',
+            data: { fn: 'sendMessage', contact_id: contact.id, message: text },
+            dataType: 'json'
+        }).done(function (response) {
+            if (!response.status || !response.message) {
+                if (activeContact && activeContact.id === contact.id) {
+                    $('#chatMessageStatus').text(response.message || 'Unable to save this message.');
+                }
+                return;
+            }
+
+            contact.messages.push(response.message);
+            if (activeContact && activeContact.id === contact.id) {
+                appendMessage(response.message);
+                $('#chatMessageInput').val('').trigger('focus');
+                $('#chatMessages').scrollTop($('#chatMessages')[0].scrollHeight);
+                $('#chatMessageStatus').text('Message saved.');
+            }
+            renderContacts($('#chatContactSearch').val());
+        }).fail(function (xhr) {
+            var response = xhr.responseJSON;
+            if (activeContact && activeContact.id === contact.id) {
+                $('#chatMessageStatus').text(response && response.message ? response.message : 'Unable to save this message. Please try again.');
+            }
+        }).always(function () {
+            sendingMessage = false;
+            $('.chat-send-button').prop('disabled', false);
+        });
     });
 
     $('#chatMessageInput').on('keydown', function (event) {

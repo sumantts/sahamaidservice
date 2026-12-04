@@ -1,0 +1,436 @@
+<?php
+	include('../assets/php/sql_conn.php');
+	$log_id = '';
+    
+    $log_id = ''; $client_id = ''; $client_name = ''; $client_mobile = ''; $area_location_id = ''; $area_location_name = ''; $building_id = ''; $building_name = ''; $service_id = ''; $service_name = ''; $service_rate_per_hour = ''; $booking_date_f = ''; $booking_date_t = ''; $from_time = ''; $to_time = ''; $total_hours = ''; $total_amount = ''; $bill_type = ''; $cgst_percent = ''; $cgst_amount = ''; $sgst_percent = ''; $sgst_amount = ''; $total_amount_with_tax = ''; $amount_paid = ''; $amount_due = ''; $worker_id = ''; $worker_name = ''; $worker_mobile = ''; $bill_status = ''; $order_placed_date = ''; $order_placed_time = ''; $order_placed_by = ''; $order_placed_by_name = ''; $order_channel_name = ''; $payment_history = ''; $order_status_history = ''; $paid_date = ''; $payment_mode = ''; $transaction_id = ''; $review_comment = ''; $rating_number = '';
+
+    $from_date = '';
+
+	if(isset($_GET["log_id"])){
+	    $log_id = $_GET["log_id"];
+
+        $sql = "SELECT * FROM schedule_log WHERE log_id = $log_id";
+
+		$result = $con->query($sql);
+
+		if ($result->num_rows > 0) {
+			$status = true;
+			$slno = 1;
+			$row = $result->fetch_array();
+				
+			$log_id = $row['log_id'];
+			$client_id = $row['client_id'];
+			$client_name = $row['client_name'];
+			$client_mobile = $row['client_mobile'];
+			$area_location_id = $row['area_location_id'];
+			$area_location_name = $row['area_location_name'];
+			$building_id = $row['building_id'];
+			$building_name = $row['building_name'];
+			$service_id = $row['service_id'];
+			$service_name = $row['service_name'];
+			$service_rate_per_hour = $row['service_rate_per_hour'];
+			$booking_date_f = $row['booking_date_f'];
+			$booking_date_t = $row['booking_date_t'];
+			$from_time = $row['from_time'];
+			$to_time = $row['to_time'];
+			$total_hours = $row['total_hours'];
+			$total_amount = $row['total_amount'];
+			$bill_type = $row['bill_type'];
+			//$bill_type_name = $row['bill_type_name'];
+			$cgst_percent = $row['cgst_percent'];
+			$cgst_amount = $row['cgst_amount'];
+			$sgst_percent = $row['sgst_percent'];
+			$sgst_amount = $row['sgst_amount'];
+			$total_amount_with_tax = $row['total_amount_with_tax'];
+			$amount_paid = $row['amount_paid'];
+			$amount_due = $row['amount_due'];
+			$worker_id = $row['worker_id'];
+			$worker_name = $row['worker_name'];
+			$worker_mobile = $row['worker_mobile'];
+			$bill_status = $row['bill_status'];
+			$bill_status_name = $row['bill_status_name'];
+			$order_placed_date = $row['order_placed_date'];
+			$order_placed_time = $row['order_placed_time'];
+			$order_placed_by = $row['order_placed_by'];
+			$order_placed_by_name = $row['order_placed_by_name'];
+			$order_channel_name = $row['order_channel_name'];
+			if($row['payment_history'] != ''){
+				$payment_history = json_decode($row['payment_history']);  
+			}
+			if($row['order_status_history'] != ''){  
+				$order_status_history = json_decode($row['order_status_history']);
+			}	
+			$paid_date = $row['paid_date'];
+			$payment_mode = $row['payment_mode'];
+			$transaction_id = $row['transaction_id'];
+			$review_comment = $row['review_comment'];
+			$rating_number = $row['rating_number']; 
+			
+		}
+	}
+
+?>
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service Booking Invoice</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: #f3f5f7;
+        margin: 0;
+        padding: 25px 10px;
+        color: #333;
+    }
+
+    .invoice {
+        max-width: 750px;
+        margin: auto;
+        background: #fff;
+        padding: 35px;
+        border: 1px solid #ddd;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid #198754;
+        padding-bottom: 20px;
+    }
+
+    .company-name {
+        font-size: 24px;
+        font-weight: bold;
+        color: #198754;
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .company-logo {
+        width: 75px;
+        height: 75px;
+        object-fit: contain;
+    }
+
+    .invoice-title {
+        font-size: 27px;
+        font-weight: bold;
+        color: #444;
+    }
+
+    .details {
+        display: flex;
+        justify-content: space-between;
+        margin: 25px 0;
+        gap: 15px;
+    }
+
+    .detail-box {
+        width: 50%;
+        line-height: 1.8;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: bold;
+        background: #e9f5ee;
+        padding: 10px;
+        margin-top: 20px;
+        color: #198754;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+    th, td {
+        border: 1px solid #ddd;
+        padding: 12px;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    th {
+        background: #f5f7f8;
+        width: 40%;
+    }
+
+    .payment-status {
+        display: inline-block;
+        color: #198754;
+        background: #e6f5eb;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-weight: bold;
+    }
+
+    .footer {
+        margin-top: 35px;
+        padding-top: 15px;
+        border-top: 1px solid #ddd;
+        text-align: center;
+        color: #777;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .print-btn {
+        display: block;
+        margin: 20px auto;
+        padding: 12px 25px;
+        background: #198754;
+        color: white;
+        border: none;
+        cursor: pointer;
+        border-radius: 5px;
+        font-size: 15px;
+    }
+
+    @media print {
+        @page {
+            size: A4 portrait;
+            margin: 8mm;
+        }
+
+        html,
+        body {
+            width: 210mm;
+            height: 297mm;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: white;
+        }
+
+        body {
+            background: white;
+            padding: 0;
+        }
+
+        .invoice {
+            width: 194mm;
+            max-width: 194mm;
+            min-height: 281mm;
+            margin: 0;
+            border: none;
+            padding: 7mm 9mm;
+            page-break-after: avoid;
+            page-break-before: avoid;
+            page-break-inside: avoid;
+            overflow: hidden;
+        }
+
+        .header {
+            padding-bottom: 10px;
+        }
+
+        .company-name {
+            font-size: 20px;
+        }
+
+        .company-logo {
+            width: 55px;
+            height: 55px;
+        }
+
+        .invoice-title {
+            font-size: 23px;
+        }
+
+        .details {
+            margin: 12px 0;
+            line-height: 1.5;
+        }
+
+        .section-title {
+            margin-top: 10px;
+            padding: 7px 9px;
+            font-size: 14px;
+        }
+
+        table {
+            margin-top: 6px;
+        }
+
+        th,
+        td {
+            padding: 6px 8px;
+            font-size: 12px;
+            line-height: 1.25;
+        }
+
+        .footer {
+            margin-top: 18px;
+            padding-top: 8px;
+            font-size: 11px;
+            line-height: 1.45;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .print-btn {
+            display: none;
+        }
+    }
+
+    @media (max-width: 550px) {
+        .invoice {
+            padding: 18px;
+        }
+
+        .header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .details {
+            flex-direction: column;
+        }
+
+        .detail-box {
+            width: 100%;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="invoice">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="brand">
+            <img src="../assets/images/logo.png" alt="Saha Enterprise Logo" class="company-logo">
+            <div>
+                <div class="company-name">Saha Enterprise</div>
+                <small>Service Booking &amp; Management</small>
+            </div>
+        </div>
+
+        <div class="invoice-title">INVOICE</div>
+    </div>
+
+    <!-- Invoice Details -->
+    <div class="details">
+        <div class="detail-box">
+            <strong>Invoice To:</strong><br>
+            Customer Name: <?=$client_name?><br>
+            Customer Mobile Number: <?=$client_mobile?><br>
+            <!-- Customer Email: ratan.manna@example.com -->
+        </div>
+
+        <div class="detail-box">
+            <strong>Invoice Details:</strong><br>
+            Invoice No: <?php echo $order_channel_name.'_'.str_pad($log_id, 4, "0", STR_PAD_LEFT); ?><br>
+            Invoice Date: <?=$from_date?><br> 
+        </div>
+    </div>
+
+    <!-- Booking Information -->
+    <div class="section-title">
+        Booking Details
+    </div>
+
+    <table>
+        <tr>
+            <th>Booking ID</th>
+            <td><?php echo str_pad($log_id, 4, "0", STR_PAD_LEFT); ?></td>
+        </tr>
+        <tr>
+            <th>Area Name</th>
+            <td><?=$area_location_name?></td>
+        </tr>
+        <tr>
+            <th>Building Name</th>
+            <td><?=$building_name?></td>
+        </tr>
+        <tr>
+            <th>Service Name</th>
+            <td><?=$service_name?></td>
+        </tr>
+        <tr>
+            <th>Booking Start Date</th>
+            <td><?=$booking_date_f?></td>
+        </tr>
+        <tr>
+            <th>Booking Start Time</th>
+            <td><?=$from_time?></td>
+        </tr>
+        <tr>
+            <th>Booking End Date</th>
+            <td><?=$booking_date_t?></td>
+        </tr>
+        <tr>
+            <th>Booking End Time</th>
+            <td><?=$to_time?></td>
+        </tr>
+    </table>
+
+    <!-- Payment Information -->
+    <div class="section-title">
+        Payment Details
+    </div>
+
+    <table>
+        <tr>
+            <th>Payment Transaction ID</th>
+            <td>pay_U3HB65RMYX7Kyf</td>
+        </tr>
+        <tr>
+            <th>Payment Date</th>
+            <td>01/12/2026</td>
+        </tr>
+        <tr>
+            <th>Payment Mode</th>
+            <td>Online (Razorpay)</td>
+        </tr>
+        <tr>
+            <th>Payment Status</th>
+            <td><span class="payment-status">PAID</span></td>
+        </tr>
+        <tr>
+            <th>Service Amount</th>
+            <td>₹500.00</td>
+        </tr>
+        <tr>
+            <th>GST</th>
+            <td>₹0.00</td>
+        </tr>
+        <tr>
+            <th><strong>Total Amount Paid</strong></th>
+            <td><strong>₹500.00</strong></td>
+        </tr>
+    </table>
+
+    <!-- Footer -->
+    <div class="footer">
+        <strong>Thank You For Choosing Our Service!</strong><br>
+        This is a computer-generated invoice.<br>
+        For any booking-related queries, please contact our support team.
+    </div>
+
+</div>
+
+<button class="print-btn" onclick="window.print()">
+    Print / Save as PDF
+</button>
+
+</body>
+</html>
