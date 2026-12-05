@@ -185,7 +185,7 @@
 				$data[14] = $bill_status_name;
 				$data[15] = $stars;
 				$data[16] = implode(' ', array_slice(explode(' ', $review_comment), 0, 5)) .'...';
-				$data[17] = "<a href='./schedule_log/invoice_template.php?log_id=".$log_id."' target='_blank' data-log_id=".$log_id."><i class='fa fa-print' aria-hidden='true' onclick='viewInvoice(".$log_id.")'></i></a> <a href='javascript: void(0)' data-log_id=".$log_id."><i class='fa fa-pencil' aria-hidden='true' onclick='editTableData(".$log_id.")'></i></a> <a href='javascript: void(0)' data-log_id='.$log_id.'><i class='fa fa-trash' aria-hidden='true' onclick='deleteTableData(".$log_id.")'></i></a>"; 
+				$data[17] = "<a href='./schedule_log/booking_invoice.php?reference=".base64_encode($log_id)."' target='_blank' data-log_id=".$log_id."><i class='fa fa-print' aria-hidden='true' onclick='viewInvoice(".$log_id.")'></i></a> <a href='javascript: void(0)' data-log_id=".$log_id."><i class='fa fa-pencil' aria-hidden='true' onclick='editTableData(".$log_id.")'></i></a> <a href='javascript: void(0)' data-log_id='.$log_id.'><i class='fa fa-trash' aria-hidden='true' onclick='deleteTableData(".$log_id.")'></i></a>"; 
 				array_push($mainData, $data);
 				$slno++;
 			}

@@ -2,17 +2,19 @@
 	include('../assets/php/sql_conn.php');
 	$log_id = '';
     
-    $log_id = ''; $client_id = ''; $client_name = ''; $client_mobile = ''; $area_location_id = ''; $area_location_name = ''; $building_id = ''; $building_name = ''; $service_id = ''; $service_name = ''; $service_rate_per_hour = ''; $booking_date_f = ''; $booking_date_t = ''; $from_time = ''; $to_time = ''; $total_hours = ''; $total_amount = ''; $bill_type = ''; $cgst_percent = ''; $cgst_amount = ''; $sgst_percent = ''; $sgst_amount = ''; $total_amount_with_tax = ''; $amount_paid = ''; $amount_due = ''; $worker_id = ''; $worker_name = ''; $worker_mobile = ''; $bill_status = ''; $order_placed_date = ''; $order_placed_time = ''; $order_placed_by = ''; $order_placed_by_name = ''; $order_channel_name = ''; $payment_history = ''; $order_status_history = ''; $paid_date = ''; $payment_mode = ''; $transaction_id = ''; $review_comment = ''; $rating_number = '';
+    $log_id = ''; $client_id = ''; $client_name = ''; $client_mobile = ''; $area_location_id = ''; $area_location_name = ''; $building_id = ''; $building_name = ''; $service_id = ''; $service_name = ''; $service_rate_per_hour = ''; $booking_date_f = ''; $booking_date_t = ''; $from_time = ''; $to_time = ''; $total_hours = ''; $total_amount = ''; $bill_type = ''; $cgst_percent = ''; $cgst_amount = ''; $sgst_percent = ''; $sgst_amount = ''; $total_amount_with_tax = ''; $amount_paid = ''; $amount_due = ''; $worker_id = ''; $worker_name = ''; $worker_mobile = ''; $bill_status = ''; $order_placed_date = ''; $order_placed_time = ''; $order_placed_by = ''; $order_placed_by_name = ''; $order_channel_name = ''; $payment_history = ''; $order_status_history = ''; $paid_date = ''; $payment_mode = ''; $transaction_id = ''; $review_comment = ''; $rating_number = '';  $from_date = '';
 
-    $from_date = '';
+    $order_id = '';
+    $payment_id = '';
+    $created_at = '';
+    $payment_status = '';
 
-	if(isset($_GET["log_id"])){
-	    $log_id = $_GET["log_id"];
+
+	if(isset($_GET["reference"])){
+	    $log_id = base64_decode($_GET["reference"]);
 
         $sql = "SELECT * FROM schedule_log WHERE log_id = $log_id";
-
 		$result = $con->query($sql);
-
 		if ($result->num_rows > 0) {
 			$status = true;
 			$slno = 1;
@@ -66,8 +68,23 @@
 			$review_comment = $row['review_comment'];
 			$rating_number = $row['rating_number']; 
 			
-		}
-	}
+		}//end if roes
+
+        if($transaction_id != ''){
+            $sql2 = "SELECT * FROM payments WHERE transaction_reference = '$transaction_id'"; 
+            $result2 = $con->query($sql2);
+            if ($result2->num_rows > 0) {
+                $status = true; 
+                $row2 = $result2->fetch_array();
+                
+                $payment_id = $row2['payment_id'];
+                $order_id = $row2['order_id'];
+                $created_at = date('d-F-Y H:i A', strtotime($row2['created_at']));
+                $payment_status = $row2['status'];
+            }
+        }//end if
+
+	}//end if GET
 
 ?>
 
@@ -77,7 +94,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Service Booking Invoice</title>
+<title>Saha Enterprise</title>
 
 <style>
     * {
@@ -320,7 +337,7 @@
             <img src="../assets/images/logo.png" alt="Saha Enterprise Logo" class="company-logo">
             <div>
                 <div class="company-name">Saha Enterprise</div>
-                <small>Service Booking &amp; Management</small>
+                <!-- <small>Service Booking &amp; Management</small> -->
             </div>
         </div>
 
@@ -339,7 +356,7 @@
         <div class="detail-box">
             <strong>Invoice Details:</strong><br>
             Invoice No: <?php echo $order_channel_name.'_'.str_pad($log_id, 4, "0", STR_PAD_LEFT); ?><br>
-            Invoice Date: <?=$from_date?><br> 
+            Invoice Date: <?=$created_at?><br> 
         </div>
     </div>
 
@@ -351,7 +368,7 @@
     <table>
         <tr>
             <th>Booking ID</th>
-            <td><?php echo str_pad($log_id, 4, "0", STR_PAD_LEFT); ?></td>
+            <td><?php echo $order_channel_name.'_'.str_pad($log_id, 4, "0", STR_PAD_LEFT); ?></td>
         </tr>
         <tr>
             <th>Area Name</th>
@@ -390,12 +407,20 @@
 
     <table>
         <tr>
-            <th>Payment Transaction ID</th>
-            <td>pay_U3HB65RMYX7Kyf</td>
+            <th>Payment ID</th>
+            <td><?=$payment_id?></td>
+        </tr>
+        <tr>
+            <th>Order ID</th>
+            <td><?=$order_id?></td>
+        </tr>
+        <tr>
+            <th>Transaction Reference ID</th>
+            <td><?=$transaction_id?></td>
         </tr>
         <tr>
             <th>Payment Date</th>
-            <td>01/12/2026</td>
+            <td><?=$created_at?></td>
         </tr>
         <tr>
             <th>Payment Mode</th>
@@ -403,19 +428,27 @@
         </tr>
         <tr>
             <th>Payment Status</th>
-            <td><span class="payment-status">PAID</span></td>
+            <td><span class="payment-status"><?=strtoupper($payment_status)?></span></td>
         </tr>
         <tr>
-            <th>Service Amount</th>
-            <td>₹500.00</td>
+            <th>Service Rate per Hour</th>
+            <td>₹<?=$service_rate_per_hour?></td>
         </tr>
         <tr>
-            <th>GST</th>
-            <td>₹0.00</td>
+            <th>Total Hours</th>
+            <td><?=$total_hours?></td>
+        </tr>
+        <tr>
+            <th>CGST(<?=$cgst_percent?>%)</th>
+            <td>₹<?=$cgst_amount?></td>
+        </tr>
+        <tr>
+            <th>SGST(<?=$sgst_percent?>%)</th>
+            <td>₹<?=$sgst_amount?></td>
         </tr>
         <tr>
             <th><strong>Total Amount Paid</strong></th>
-            <td><strong>₹500.00</strong></td>
+            <td><strong>₹<?=$total_amount_with_tax?></strong></td>
         </tr>
     </table>
 
@@ -423,7 +456,8 @@
     <div class="footer">
         <strong>Thank You For Choosing Our Service!</strong><br>
         This is a computer-generated invoice.<br>
-        For any booking-related queries, please contact our support team.
+        For any booking-related queries, Phone: +91 7003662260 Email: kundansahaenterprise@gmail.com<br>
+        NCC park, West Burikhali; Opposite of Electric Office, P.O: Santosh Pur Burikhali, Bauria, Howrah: 711310
     </div>
 
 </div>
