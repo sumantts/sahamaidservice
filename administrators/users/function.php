@@ -1075,7 +1075,8 @@
 		user_details.full_name
 		FROM assign_maid 
 		LEFT OUTER JOIN user_details ON assign_maid.client_id = user_details.user_id 
-		WHERE assign_maid.client_id = '" .$user_id. "' AND from_date >= '" .$from_date1. "' AND to_date <= '" .$to_date1. "' AND bill_status = '" .$bill_status. "' "; 
+		WHERE assign_maid.client_id = '" .$user_id. "' AND assign_maid.from_date >= '" .$from_date1. "' AND assign_maid.to_date <= '" .$to_date1. "'"; // AND assign_maid.bill_status = '" .$bill_status. "' 
+
 
 		//echo $sql;
 		$result = $con->query($sql);
