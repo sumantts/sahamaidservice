@@ -35,6 +35,219 @@
 	
 	// Set the default timezone to Asia/Kolkata
 	date_default_timezone_set('Asia/Kolkata');
+
+
+	
+    
+    # Send Text Message
+    function sendWhatsAppMessage($to, $template_name, $parameters){
+        $api_username = '1350182688181368';
+        $apikey = '20fb1863-c6e8-11f1-afb3-02c8a5e042bd';
+
+        $params = array();
+        if(sizeof($parameters) > 0){
+            for($i = 0; $i < sizeof($parameters); $i++){
+                $text = (string) $parameters[$i];
+                //echo 'text: '. $text;
+
+                $param_obj = new stdClass();
+                $param_obj->type = 'text';
+                $param_obj->text = $text;
+
+                array_push($params, $param_obj);
+            }
+        }//end if
+        $params_en = json_encode($params);
+
+        $post_fields = '{
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "to": "'.$to.'",
+            "type": "template",
+            "template": {
+                "language": {
+                    "code": "en"
+                },
+                "name": "'.$template_name.'",
+                "components": [
+                    {
+                        "type": "body",
+                        "parameters": '.$params_en.'
+                    }
+                ]
+            }
+        }';
+
+        //echo 'post_fields: '.$post_fields;
+        $curl = curl_init();
+    
+        curl_setopt_array($curl, array(
+        CURLOPT_URL => 'https://partnersv1.pinbot.ai/v3/'.$api_username.'/messages',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_ENCODING => '',
+        CURLOPT_MAXREDIRS => 10,
+        CURLOPT_TIMEOUT => 0,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        CURLOPT_CUSTOMREQUEST => 'POST',
+        CURLOPT_POSTFIELDS => $post_fields,
+        CURLOPT_HTTPHEADER => array(
+            'apikey: '.$apikey,
+            'Content-Type: application/json'
+        ),
+        ));
+        
+        $response = curl_exec($curl);
+        
+        curl_close($curl);
+        return $response;
+        // return true; // For testing purposes, return true to indicate success
+    }//end if
+
+    # Send Image message via WhatsApp
+    function sendWhatsAppImageMessage($to, $template_name, $parameters){
+        $api_username = '1350182688181368';
+        $apikey = '20fb1863-c6e8-11f1-afb3-02c8a5e042bd';
+        $img_url = 'https://www.sahaservices.in/administrators/assets/php/souvice_biswas.jpeg';
+
+        $params = array();
+        if(sizeof($parameters) > 0){
+            for($i = 0; $i < sizeof($parameters); $i++){
+                $text = (string) $parameters[$i];
+                //echo 'text: '. $text;
+
+                $param_obj = new stdClass();
+                $param_obj->type = 'text';
+                $param_obj->text = $text;
+
+                array_push($params, $param_obj);
+            }
+        }//end if
+        $params_en = json_encode($params);
+
+        $post_fields = '{
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "to": "'.$to.'",
+            "type": "template",
+            "template": {
+                "language": {
+                    "code": "en"
+                },
+                "name": "'.$template_name.'",
+                "components": [
+                    {
+                        "type": "header",
+                        "parameters": [
+                            {
+                                "type": "image",
+                                "image": {
+                                    "link": "'.$img_url.'"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "type": "body",
+                        "parameters": '.$params_en.'
+                    }
+                ]
+            }
+        }';
+
+        //echo 'post_fields: '.$post_fields;
+        $curl = curl_init();
+    
+        curl_setopt_array($curl, array(
+        CURLOPT_URL => 'https://partnersv1.pinbot.ai/v3/'.$api_username.'/messages',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_ENCODING => '',
+        CURLOPT_MAXREDIRS => 10,
+        CURLOPT_TIMEOUT => 0,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        CURLOPT_CUSTOMREQUEST => 'POST',
+        CURLOPT_POSTFIELDS => $post_fields,
+        CURLOPT_HTTPHEADER => array(
+            'apikey: '.$apikey,
+            'Content-Type: application/json'
+        ),
+        ));
+        
+        $response = curl_exec($curl);
+        
+        curl_close($curl);
+        return $response;
+        //return true; // For testing purposes, return true to indicate success
+    }//end if    
+    
+    # Send Button URL parameter
+    function sendWhatsAppButtonParameter($to, $template_name, $transaction_reference){
+        $api_username = '1350182688181368';
+        $apikey = '20fb1863-c6e8-11f1-afb3-02c8a5e042bd';
+        
+
+        $post_fields = '{
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "to": "'.$to.'",
+            "type": "template",
+            "template": {
+                "language": {
+                    "code": "en"
+                },
+                "name": "'.$template_name.'",
+                "components": [
+                    {
+                        "type": "button",
+                        "sub_type": "url",
+                        "index": "0",
+                        "parameters": [
+                            {
+                                "type": "text",
+                                "text": "'.$transaction_reference.'"
+                            }
+                        ]
+                    }
+                ]
+            }
+        }';
+        
+        $curl = curl_init();
+    
+        curl_setopt_array($curl, array(
+        CURLOPT_URL => 'https://partnersv1.pinbot.ai/v3/'.$api_username.'/messages',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_ENCODING => '',
+        CURLOPT_MAXREDIRS => 10,
+        CURLOPT_TIMEOUT => 0,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        CURLOPT_CUSTOMREQUEST => 'POST',
+        CURLOPT_POSTFIELDS => $post_fields,
+        CURLOPT_HTTPHEADER => array(
+            'apikey: '.$apikey,
+            'Content-Type: application/json'
+        ),
+        ));
+        
+        echo $response = curl_exec($curl);
+        
+        curl_close($curl);
+        return $response;
+        // return true; // For testing purposes, return true to indicate success
+    }//end if
+
+    function generateTransactionReference($length = 8){
+        $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        $reference = '';
+
+        for($i = 0; $i < $length; $i++){
+            $reference .= $characters[random_int(0, strlen($characters) - 1)];
+        }
+
+        return $reference;
+    }
 	
 	/*echo "connected...";
 	
@@ -191,10 +404,14 @@
 			$review_detail1 = $row1['review_detail'];
 			$review_detail = json_decode($review_detail1);
 
+			if (!is_object($review_detail)) {
+				continue;
+			}
+
 			$review = new stdClass();		
-			$review->customer_name = $review_detail->name;
-			$review->from_area = $review_detail->address;
-			$review->review_desc = $review_detail->message;
+			$review->customer_name = isset($review_detail->name) ? $review_detail->name : '';
+			$review->from_area = isset($review_detail->address) ? $review_detail->address : '';
+			$review->review_desc = isset($review_detail->message) ? $review_detail->message : '';
 			array_push($reviews, $review);
 		}
 	} 

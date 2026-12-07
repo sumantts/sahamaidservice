@@ -2,6 +2,7 @@
     # Include Database Connection
     require_once __DIR__ . '/sql_conn.php';
     
+    /*****
     # Send Text Message
     function sendWhatsAppMessage($to, $template_name, $parameters){
         $api_username = '1350182688181368';
@@ -211,7 +212,8 @@
 
         return $reference;
     }
-    
+    *****/
+
     # Show Typing...
     function showTypingIndicator($message_id){
         $api_username = '1350182688181368';
@@ -244,13 +246,14 @@
         $whatsapp_response_n = '';
         $parameters = array(); // For WhatsApp
         $call_api = false;
+        $personal_chat = true; // Flag to indicate if it's a personal chat or automatic booking chat
 
         // Read the raw JSON payload from the incoming request
         $raw_input = file_get_contents('php://input');
         $data = json_decode($raw_input, true);
     
         // Optional: Log the payload for debugging/inspection
-        //file_put_contents('webhook_log.txt', $raw_input . PHP_EOL, FILE_APPEND);
+        file_put_contents('webhook_log.txt', $raw_input . PHP_EOL, FILE_APPEND);
     
         // Extract message data safely from Meta's payload structure
         if (isset($data['entry'][0]['changes'][0]['value']['messages'][0])) {
@@ -398,6 +401,7 @@
             # Exit Comment
             $do_exit = false;
             if(strtolower($message_text) == 'exit'){
+                $personal_chat = false;
                 $do_exit = true;
                 $response_msg .= 'Your session has been terminated. Thank you for using our service.';
                 $context_data = new stdClass(); // Reset context data 
@@ -418,6 +422,7 @@
                 $to_time_invalid = false;
 
                 if($context_data->first_message == ''){
+                    $personal_chat = false;
                     if(strtolower($message_text) == 'exit'){
                         $response_msg .= 'Your session has been terminated. Thank you for using our service.';
                         $context_data = new stdClass(); // Reset context data
@@ -448,6 +453,7 @@
                         }
                     }
                 }else if($context_data->full_name == ''){
+                    $personal_chat = false;
                     $context_data->full_name = $message_text;
 
                     # If new then insert the user details in the database
@@ -483,6 +489,7 @@
                         $parameters = array();
                         $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
                     }else{
+                        $personal_chat = false;
                         $area_locations = $context_data->area_locations;
                         $area_location_index = (int)$message_text - 1; // Convert to zero-based index
                         if($area_location_index >= 0 && $area_location_index < count($area_locations)){
@@ -517,6 +524,7 @@
                         $parameters = array();
                         $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
                     }else{
+                        $personal_chat = false;
                         $buildings = $context_data->buildings;
                         $building_index = (int)$message_text - 1; // Convert to zero-based index
                         if($building_index >= 0 && $building_index < count($buildings)){
@@ -546,6 +554,7 @@
                     $services = $context_data->services;
                     $service_index = (int)$message_text - 1; // Convert to zero-based index
                     if($service_index >= 0 && $service_index < count($services)){
+                        $personal_chat = false;
                         #check first time or not
                         $first_order = true;
                         $select_sql = "SELECT * FROM schedule_log WHERE client_mobile = '" .$phone_number. "' ";
@@ -587,6 +596,7 @@
                         $date_parts = explode('/', $booking_date_input);
                         if(checkdate((int)$date_parts[1], (int)$date_parts[0], (int)$date_parts[2])){
                             $context_data->booking_date_f = $booking_date_input;
+                            $personal_chat = false;
                         }else{
                             $booking_date_invalid = true;
                         }
@@ -597,6 +607,7 @@
                     $from_time_input = trim($message_text);
                     if(preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $from_time_input) === 1){
                         $context_data->from_time = $from_time_input;
+                        $personal_chat = false;
                     }else{
                         $from_time_invalid = $from_time_input != '';
                     }
@@ -606,6 +617,7 @@
                         $date_parts = explode('/', $booking_date_input);
                         if(checkdate((int)$date_parts[1], (int)$date_parts[0], (int)$date_parts[2])){
                             $context_data->booking_date_t = $booking_date_input;
+                    $personal_chat = false;
                         }else{
                             $booking_date_invalid = true;
                         }
@@ -616,11 +628,13 @@
                     $to_time_input = trim($message_text);
                     if(preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $to_time_input) === 1){
                         $context_data->to_time = $to_time_input;
+                        $personal_chat = false;
                     }else{
                         $to_time_invalid = $to_time_input != '';
                     }
                 }else if($context_data->confirm_time == ''){
                     if($message_text == '1'){  
+                        $personal_chat = false;
                         $context_data->confirm_time = $message_text;
                         $from_date = date('Y-m-d', strtotime(str_replace('/', '-', $context_data->booking_date_f)));
                         $to_date = date('Y-m-d', strtotime(str_replace('/', '-', $context_data->booking_date_t)));
@@ -716,6 +730,7 @@
                     }
                 }else if($context_data->proceed_to_pay == ''){
                     if($message_text == '1'){
+                        $personal_chat = false;
                         $context_data->proceed_to_pay = $message_text;
                     }
                 }
@@ -782,6 +797,7 @@
                 else if($context_data->clint_strt_otp == ''){ 
                     $wrkr_strt_otp = $context_data->wrkr_strt_otp;
                     if(strtolower($message_text) == strtolower($wrkr_strt_otp)){
+                        $personal_chat = false;
                         $context_data->clint_strt_otp = $message_text; 
                         
                         $response_msg .= '✅ *Work Start Verified Successfully!* Your six-digit verification code has been verified successfully. The assigned worker is now authorized to start the work. Thank you for your cooperation! 🙏';
@@ -1131,6 +1147,26 @@
                 }
             }//emnd do_exit check
         }//end message object check
+
+        # save message as personal chat
+        //file_put_contents('webhook_log.txt', 'personal_chat: ' . ($personal_chat ? 'true' : 'false') . PHP_EOL, FILE_APPEND);
+        if($personal_chat == 'true'){
+
+            //file_put_contents('webhook_log.txt', 'inside if:' . PHP_EOL, FILE_APPEND);
+
+
+            $incoming_message_date_time = date('Y-m-d H:i:s');
+            file_put_contents('webhook_log.txt', $phone_number . PHP_EOL, FILE_APPEND);
+            file_put_contents('webhook_log.txt', $full_name . PHP_EOL, FILE_APPEND);
+            file_put_contents('webhook_log.txt', $message_text . PHP_EOL, FILE_APPEND);
+            file_put_contents('webhook_log.txt', $incoming_message_date_time . PHP_EOL, FILE_APPEND); 
+
+
+            $insert_sql_n1 = "INSERT INTO whatsapp_chat (contact_number, contact_name, incoming_message, incoming_message_date_time) VALUES ('" . $phone_number . "', '" . $full_name . "', '" . $message_text . "', '" . $incoming_message_date_time . "')";
+            mysqli_query($con, $insert_sql_n1);
+
+            file_put_contents('webhook_log.txt', $insert_sql_n1 . PHP_EOL, FILE_APPEND);
+        }
     
         // Always reply with a 200 OK status immediately to acknowledge receipt to Meta
         http_response_code(200);

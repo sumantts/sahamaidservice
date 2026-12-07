@@ -74,7 +74,7 @@ try {
 			$contact_name = 'Unknown contact';
 		}
 		$sent_at = time();
-		$insert_statement = $mysqli->prepare("INSERT INTO whatsapp_chat (contact_number, contact_name, incoming_message, outgoing_message, incoming_message_date_time, outgoing_message_date_time, read_unread, sent_message_status) VALUES (?, ?, '', ?, NOW(), ?, '1', 1)");
+		$insert_statement = $mysqli->prepare("INSERT INTO whatsapp_chat (contact_number, contact_name, incoming_message, outgoing_message, incoming_message_date_time, outgoing_message_date_time, read_unread, sent_message_status) VALUES (?, ?, '', ?, ?, NOW(), '1', 1)");
 		if (!$insert_statement) {
 			http_response_code(500);
 			echo json_encode(array('status' => false, 'message' => 'Unable to save this message right now.'));
@@ -89,8 +89,19 @@ try {
 		}
 		$insert_statement->close();
 
+		# send whatsapp template message using the WhatsApp API
+		$to = '+91'.$contact_number;
+		$template_name = 'welcome_text_to_friends';
+		$parameters = array();
+		$param1 = $message;
+		array_push($parameters, $param1);
+		$whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+
+
+
 		echo json_encode(array(
 			'status' => true,
+			'whatsapp_response' => $whatsapp_response,
 			'message' => array(
 				'text' => $message,
 				'time' => date('Y-m-d H:i:s', $sent_at),
