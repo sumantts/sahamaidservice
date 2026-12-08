@@ -1,0 +1,28 @@
+* Booking Confirmation msg to client
+- booking_confirmed_successfully razorpay/webhook.php
+
+* Task assign msg to worker
+- new_work_assigned_to_worker_new_c razorpay/webhook.php
+
+* client input 6 digit code 
+- work_start_verified_successfully_new assets/php/webhook.php
+
+* then work done request button will show to worker
+- work_done_request_btn assets/php/webhook.php
+
+* after click by worker - work complete message with confirmation button will send to client
+- press_work_done_approve_button assets/php/work_done.php
+- Need to check this response is coming in whatsapp websook page or not
+
+* client will click the button and will complete the task
+- press_service_received_button assets/php/webhook.php
+
+* Review rating message will come to client
+- please_share_review_comment assets/php/webhook.php
+- please_enter_rating_number assets/php/webhook.php
+
+
+** schedule_log table altered
+ALTER TABLE `schedule_log` ADD `work_done_requested` TINYINT NOT NULL AFTER `rating_number`, ADD `work_done_requested_at` DATETIME NULL DEFAULT CURRENT_TIMESTAMP AFTER `work_done_requested`, ADD `work_done_approved` TINYINT NOT NULL AFTER `work_done_requested_at`, ADD `work_done_approved_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER `work_done_approved`;
+
+* request send and approved date and status should be update in database table

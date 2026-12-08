@@ -20,6 +20,7 @@ function generateTransactionReference($length = 6){
 }
     
 # Send Text Message
+/****
 function sendWhatsAppMessage($to, $template_name, $parameters){
     $api_username = '1350182688181368';
     $apikey = '20fb1863-c6e8-11f1-afb3-02c8a5e042bd';
@@ -83,6 +84,7 @@ function sendWhatsAppMessage($to, $template_name, $parameters){
     return $response;
     // return true; // For testing purposes, return true to indicate success
 }//end if
+****/
 
 // Get raw webhook request
 $webhook_body = file_get_contents('php://input');
@@ -297,20 +299,19 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             🔹 Booking Number: {{2}} $booking_id
             🔹 Service Name: {{3}} $service_name
             🔹 Customer Name: {{4}} $full_name
-            🔹 Customer Location: {{5}} $area_location_name
-            🔹 Customer Building: {{6}} $building_name
-            🔹 Scheduled Date: {{7}} $booking_date_f
-            🔹 Scheduled Time: {{8}} $from_time to $to_time
+            🔹 Customer Phone: {{5}} $full_name
+            🔹 Customer Location: {{6}} $area_location_name
+            🔹 Customer Building: {{7}} $building_name
+            🔹 Scheduled Date: {{8}} $booking_date_f
+            🔹 Scheduled Time: {{9}} $from_time to $to_time
 
-            🔐 Work Starting Code: {{9}} $wrkr_strt_otp
+            🔐 Work with: {{10}} $wrkr_strt_otp {Good Morning Sir}
 
             Please reach the customer's location on time.
 
             ⚠️ Important Instructions:
             - Contact the customer before arriving.
             - Verify the booking details.
-            - Enter the Work Starting Code to confirm the start of the work.
-            - Do not share the starting code with anyone before reaching the customer.
 
             Thank you,
             Service Management Team */

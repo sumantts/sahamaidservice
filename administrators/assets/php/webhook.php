@@ -1,6 +1,7 @@
 <?php
     # Include Database Connection
     require_once __DIR__ . '/sql_conn.php';
+    $message_id = '';
     
     /*****
     # Send Text Message
@@ -214,27 +215,7 @@
     }
     *****/
 
-    # Show Typing...
-    function showTypingIndicator($message_id){
-        $api_username = '1350182688181368';
-        $apikey = '20fb1863-c6e8-11f1-afb3-02c8a5e042bd';
-
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, 'https://partnersv1.pinbot.ai/v3/'.$api_username.'/messages');
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            //'x-ins-auth-key: '.$apikey,
-            'apikey: '.$apikey,
-            'Content-Type: application/json',
-        ]);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, "{\n    \"messaging_product\": \"whatsapp\",\n    \"status\": \"read\",\n    \"message_id\": \"$message_id\",\n    \"typing_indicator\": {\n        \"type\": \"text\"\n    }\n}");
-        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-
-        $response = curl_exec($ch);
-        curl_close($ch);
-        return $response;        
-    }//end if
+    
 
     $sl_array = ["0️⃣", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟", "1️⃣1️⃣", "1️⃣2️⃣", "1️⃣3️⃣", "1️⃣4️⃣", "1️⃣5️⃣", "1️⃣6️⃣", "1️⃣7️⃣", "1️⃣8️⃣", "1️⃣9️⃣", "2️⃣0️⃣", "2️⃣1️⃣", "2️⃣2️⃣", "2️⃣3️⃣", "2️⃣4️⃣", "2️⃣5️⃣", "2️⃣6️⃣", "2️⃣7️⃣", "2️⃣8️⃣", "2️⃣9️⃣", "3️⃣0️⃣"];
 
@@ -396,6 +377,10 @@
                 $context_data->clint_strt_otp = '';
                 $context_data->wrkr_end_otp = '';
                 $context_data->clint_end_otp = '';
+                $context_data->work_done_requested = '';
+                $context_data->work_done_requested_at = '';
+                $context_data->work_done_approved = '';
+                $context_data->work_done_approved_at = '';
             }//end context if
 
             # Exit Comment
@@ -809,6 +794,22 @@
                         // array_push($parameters, $param1); 
                         $whatsapp_response = sendWhatsAppImageMessage($to, $template_name, $parameters);
 
+                        # Send a Work Done Request Message to assigned Worker from here
+                        $worker_name = $context_data->worker_name;
+                        $worker_mobile = $context_data->worker_mobile;
+                        $to = '+91'.$worker_mobile;
+                        # Text message
+                        $template_name = 'work_done_request_btn';
+                        /*$parameters = array();
+                        $param1 = $worker_name; 
+                        array_push($parameters, $param1);  
+                        $worker_whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);*/
+                        
+                        # Button Message
+                        # work done request page link: assets/php/work_done.php?reference=
+                        $transaction_reference = $context_data->transaction_reference;
+                        $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);
+
                         # Update order status
                         $bill_status = '9';
                         $bill_status_name = 'Work Start Verified';
@@ -816,6 +817,35 @@
                         $sql12 = "UPDATE schedule_log SET bill_status = '" .$bill_status. "', bill_status_name = '" .$bill_status_name. "' WHERE transaction_id = '" .$transaction_id. "' ";
                         $result = $con->query($sql12);
 
+                    }
+                }else if($context_data->work_done_approved == ''){ 
+                    # it will be finalize by button click response.
+                    if($message_text == '1'){
+                        $personal_chat = false;
+                        $context_data->work_done_approved = $message_text;
+                        $context_data->work_done_approved_at = date('Y-m-d H:i:s');
+                        $transaction_reference = $context_data->transaction_reference;
+                        
+                        $work_done_approved = 1;
+                        $work_done_approved_at = date('Y-m-d H:i:s');
+                        $update_sql_10 = "UPADTE schedule_log SET work_done_approved = '" .$work_done_approved."', work_done_approved_at = '" .$work_done_approved_at. "' WHERE transaction_id = '" .$transaction_reference. "' ";
+                        mysqli_query($con, $update_sql_10);
+                    }
+                }else if($context_data->review_comment == ''){ 
+                    $personal_chat = false;
+                    $context_data->review_comment = $message_text;
+                }else if($context_data->rating_number == ''){ 
+                    if($message_text >= 1 && $message_text <= 5){
+                        $personal_chat = false;
+                        $context_data->rating_number = $message_text;
+                        
+                        $response_msg .= "Thank you for taking the time to share your valuable feedback and rate our service. We truly appreciate your trust and support. Your feedback motivates us to continuously improve our services and provide you with an even better experience. We look forward to serving you again!";
+                        # WhatsApp
+                        $template_name = 'thanks_for_review_rating';
+                        $parameters = array();
+                        //$param1 = ''; 
+                        //array_push($parameters, $param1); 
+                        $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
                     }
                 }else{}
 
@@ -1126,15 +1156,35 @@
                     $parameters = array();
                     // $param1 = (string) $total_amount_with_tax; 
                     // array_push($parameters, $param1); 
-                    $whatsapp_response = sendWhatsAppImageMessage($to, $template_name, $parameters);
+                    $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+                }else if($context_data->work_done_approved == ''){ 
+                    $response_msg .= "If you have successfully received the service, kindly click the \'Service Received\' button to confirm.";
+                    # WhatsApp
+                    $template_name = 'press_service_received_button';
+                    $parameters = array();
+                    //$param1 = ''; 
+                    //array_push($parameters, $param1); 
+                    $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters); 
+                }else if($context_data->review_comment == ''){ 
+                    $response_msg .= "We would appreciate it if you could share your valuable feedback about our service. Your comments will help us improve and serve you better.";
+                    # WhatsApp
+                    $template_name = 'please_share_review_comment';
+                    $parameters = array();
+                    //$param1 = ''; 
+                    //array_push($parameters, $param1); 
+                    $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+                }else if($context_data->rating_number == ''){ 
+                    $response_msg .= "We kindly request you to rate our service on a scale of 1 to 5, where 5 represents the highest level of satisfaction. Please reply with your preferred rating (5, 4, 3, 2, or 1).";
+                    # WhatsApp
+                    $template_name = 'please_enter_rating_number';
+                    $parameters = array();
+                    //$param1 = ''; 
+                    //array_push($parameters, $param1); 
+                    $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
                 }else{}
 
 
                 ### Call API as per needs
-                if($context_data->confirm_time == '1' && $call_api == true){ 
-                    
-
-                }//end call api
 
                 #### Update the context data in the database
                 $context_data_json = json_encode($context_data);
@@ -1151,21 +1201,9 @@
         # save message as personal chat
         //file_put_contents('webhook_log.txt', 'personal_chat: ' . ($personal_chat ? 'true' : 'false') . PHP_EOL, FILE_APPEND);
         if($personal_chat == 'true'){
-
-            //file_put_contents('webhook_log.txt', 'inside if:' . PHP_EOL, FILE_APPEND);
-
-
             $incoming_message_date_time = date('Y-m-d H:i:s');
-            file_put_contents('webhook_log.txt', $phone_number . PHP_EOL, FILE_APPEND);
-            file_put_contents('webhook_log.txt', $full_name . PHP_EOL, FILE_APPEND);
-            file_put_contents('webhook_log.txt', $message_text . PHP_EOL, FILE_APPEND);
-            file_put_contents('webhook_log.txt', $incoming_message_date_time . PHP_EOL, FILE_APPEND); 
-
-
             $insert_sql_n1 = "INSERT INTO whatsapp_chat (contact_number, contact_name, incoming_message, incoming_message_date_time) VALUES ('" . $phone_number . "', '" . $full_name . "', '" . $message_text . "', '" . $incoming_message_date_time . "')";
             mysqli_query($con, $insert_sql_n1);
-
-            file_put_contents('webhook_log.txt', $insert_sql_n1 . PHP_EOL, FILE_APPEND);
         }
     
         // Always reply with a 200 OK status immediately to acknowledge receipt to Meta

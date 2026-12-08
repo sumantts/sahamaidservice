@@ -40,6 +40,7 @@
 	
     
     # Send Text Message
+	 
     function sendWhatsAppMessage($to, $template_name, $parameters){
         $api_username = '1350182688181368';
         $apikey = '20fb1863-c6e8-11f1-afb3-02c8a5e042bd';
@@ -103,6 +104,7 @@
         return $response;
         // return true; // For testing purposes, return true to indicate success
     }//end if
+	 
 
     # Send Image message via WhatsApp
     function sendWhatsAppImageMessage($to, $template_name, $parameters){
@@ -248,6 +250,28 @@
 
         return $reference;
     }
+	
+	# Show Typing...
+    function showTypingIndicator($message_id){
+        $api_username = '1350182688181368';
+        $apikey = '20fb1863-c6e8-11f1-afb3-02c8a5e042bd';
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, 'https://partnersv1.pinbot.ai/v3/'.$api_username.'/messages');
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            //'x-ins-auth-key: '.$apikey,
+            'apikey: '.$apikey,
+            'Content-Type: application/json',
+        ]);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, "{\n    \"messaging_product\": \"whatsapp\",\n    \"status\": \"read\",\n    \"message_id\": \"$message_id\",\n    \"typing_indicator\": {\n        \"type\": \"text\"\n    }\n}");
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+
+        $response = curl_exec($ch);
+        curl_close($ch);
+        return $response;        
+    }//end if
 	
 	/*echo "connected...";
 	
