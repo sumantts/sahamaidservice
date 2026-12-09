@@ -792,7 +792,7 @@
                         $parameters = array();
                         // $param1 = (string) $total_amount_with_tax; 
                         // array_push($parameters, $param1); 
-                        $whatsapp_response = sendWhatsAppImageMessage($to, $template_name, $parameters);
+                        $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
 
                         # Send a Work Done Request Message to assigned Worker from here
                         $response_msg .= 'Have you completed the assigned work? Click Work Done to notify the client and request work completion confirmation.';
@@ -800,13 +800,7 @@
                         $worker_mobile = $context_data->worker_mobile;
                         $to = '+91'.$worker_mobile;
                         # Text message
-                        $template_name = 'work_done_request_btn';  
-                        $worker_whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
-
-                        /*$parameters = array();
-                        $param1 = $worker_name; 
-                        array_push($parameters, $param1);  
-                        $worker_whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);*/
+                        $template_name = 'work_done_request_btn'; 
                         
                         # Button Message
                         # work done request page link: assets/php/work_done.php?reference=
@@ -821,7 +815,7 @@
                         $result = $con->query($sql12);
 
                     }
-                }else if($context_data->work_done_approved == ''){ 
+                }else if($context_data->work_done_requested != '' && $context_data->work_done_approved == ''){ 
                     # it will be finalize by button click response.
                     if($message_text == '1'){
                         $personal_chat = false;
@@ -834,10 +828,10 @@
                         $update_sql_10 = "UPADTE schedule_log SET work_done_approved = '" .$work_done_approved."', work_done_approved_at = '" .$work_done_approved_at. "' WHERE transaction_id = '" .$transaction_reference. "' ";
                         mysqli_query($con, $update_sql_10);
                     }
-                }else if($context_data->review_comment == ''){ 
+                }else if($context_data->work_done_approved == '1' && $context_data->review_comment == ''){ 
                     $personal_chat = false;
                     $context_data->review_comment = $message_text;
-                }else if($context_data->rating_number == ''){ 
+                }else if($context_data->work_done_approved == '1' && $context_data->rating_number == ''){ 
                     if($message_text >= 1 && $message_text <= 5){
                         $personal_chat = false;
                         $context_data->rating_number = $message_text;
@@ -1160,7 +1154,7 @@
                     // $param1 = (string) $total_amount_with_tax; 
                     // array_push($parameters, $param1); 
                     $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
-                }else if($context_data->work_done_approved == ''){ 
+                }else if($context_data->work_done_requested != '' && $context_data->work_done_approved == ''){ 
                     $response_msg .= "If you have successfully received the service, kindly click the \'Service Received\' button to confirm.";
                     # WhatsApp
                     $template_name = 'press_service_received_button';
@@ -1168,7 +1162,7 @@
                     //$param1 = ''; 
                     //array_push($parameters, $param1); 
                     $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters); 
-                }else if($context_data->review_comment == ''){ 
+                }else if($context_data->work_done_approved == '1' && $context_data->review_comment == ''){ 
                     $response_msg .= "We would appreciate it if you could share your valuable feedback about our service. Your comments will help us improve and serve you better.";
                     # WhatsApp
                     $template_name = 'please_share_review_comment';
@@ -1176,7 +1170,7 @@
                     //$param1 = ''; 
                     //array_push($parameters, $param1); 
                     $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
-                }else if($context_data->rating_number == ''){ 
+                }else if($context_data->work_done_approved == '1' && $context_data->rating_number == ''){ 
                     $response_msg .= "We kindly request you to rate our service on a scale of 1 to 5, where 5 represents the highest level of satisfaction. Please reply with your preferred rating (5, 4, 3, 2, or 1).";
                     # WhatsApp
                     $template_name = 'please_enter_rating_number';
