@@ -18,73 +18,6 @@ function generateTransactionReference($length = 6){
 
     return $reference;
 }
-    
-# Send Text Message
-/****
-function sendWhatsAppMessage($to, $template_name, $parameters){
-    $api_username = '1350182688181368';
-    $apikey = '20fb1863-c6e8-11f1-afb3-02c8a5e042bd';
-
-    $params = array();
-    if(sizeof($parameters) > 0){
-        for($i = 0; $i < sizeof($parameters); $i++){
-            $text = (string) $parameters[$i];
-            //echo 'text: '. $text;
-
-            $param_obj = new stdClass();
-            $param_obj->type = 'text';
-            $param_obj->text = $text;
-
-            array_push($params, $param_obj);
-        }
-    }//end if
-    $params_en = json_encode($params);
-
-    $post_fields = '{
-        "messaging_product": "whatsapp",
-        "recipient_type": "individual",
-        "to": "'.$to.'",
-        "type": "template",
-        "template": {
-            "language": {
-                "code": "en"
-            },
-            "name": "'.$template_name.'",
-            "components": [
-                {
-                    "type": "body",
-                    "parameters": '.$params_en.'
-                }
-            ]
-        }
-    }';
-
-    //echo 'post_fields: '.$post_fields;
-    $curl = curl_init();
-
-    curl_setopt_array($curl, array(
-    CURLOPT_URL => 'https://partnersv1.pinbot.ai/v3/'.$api_username.'/messages',
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_ENCODING => '',
-    CURLOPT_MAXREDIRS => 10,
-    CURLOPT_TIMEOUT => 0,
-    CURLOPT_FOLLOWLOCATION => true,
-    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-    CURLOPT_CUSTOMREQUEST => 'POST',
-    CURLOPT_POSTFIELDS => $post_fields,
-    CURLOPT_HTTPHEADER => array(
-        'apikey: '.$apikey,
-        'Content-Type: application/json'
-    ),
-    ));
-    
-    $response = curl_exec($curl);
-    
-    curl_close($curl);
-    return $response;
-    // return true; // For testing purposes, return true to indicate success
-}//end if
-****/
 
 // Get raw webhook request
 $webhook_body = file_get_contents('php://input');
@@ -189,7 +122,8 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
         $result2 = mysqli_query($con, $find_sql2);
 
         $context_data = '';
-        $to = '';
+        $to = '';        
+        $customer_phone_number = '';
 
         if(mysqli_num_rows($result2) > 0){
             // Number exists, update context
@@ -204,7 +138,8 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $phone_number = $row2['phone_number'];
             
             $to = '+'.$phone_number;
-        }
+        }        
+        $customer_phone_number = substr((string) $phone_number, 2);
         
         # Configure payment data
         if($context_data != ''){
@@ -320,14 +255,17 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $to = '+91'.$worker_mobile;
             $template_name = 'worker_booking_assigned_notification';
             $parameters = array();
+            
             $param1 = $worker_name; 
             $param2 = '#'.$booking_id; 
             $param3 = $service_name; 
+
             $param4 = $full_name; 
-            $param5 = $area_location_name; 
-            $param6 = $building_name; 
-            $param7 = $booking_date_f; 
-            $param8 = $from_time.' to '.$to_time; 
+            $param5 = $customer_phone_number; 
+            $param6 = $area_location_name; 
+            $param7 = $building_name; 
+
+            $param8 = $booking_date_f.' '.$from_time.' to '.$to_time;  
             $param9 = $wrkr_strt_otp; 
 
             array_push($parameters, $param1); 

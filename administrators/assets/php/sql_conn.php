@@ -250,6 +250,8 @@
 
         return $reference;
     }
+
+	
 	
 	# Show Typing...
     function showTypingIndicator($message_id){

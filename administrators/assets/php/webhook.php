@@ -788,7 +788,7 @@
                         $response_msg .= '✅ *Work Start Verified Successfully!* Your six-digit verification code has been verified successfully. The assigned worker is now authorized to start the work. Thank you for your cooperation! 🙏';
                         
                         # WhatsApp
-                        $template_name = 'work_start_verified_successfully_new';
+                        $template_name = 'work_start_verified_success';
                         $parameters = array();
                         // $param1 = (string) $total_amount_with_tax; 
                         // array_push($parameters, $param1); 
