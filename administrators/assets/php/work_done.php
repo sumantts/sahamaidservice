@@ -37,6 +37,7 @@
         }
         
         # send message to client Workdone approved
+        // Your service has been marked as completed by the assigned worker. Please confirm whether you have received the service properly by clicking the button below.
         $to = '+'.$phone_number; 
         $template_name = 'press_work_done_approve_button';
         $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);

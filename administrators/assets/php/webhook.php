@@ -795,11 +795,14 @@
                         $whatsapp_response = sendWhatsAppImageMessage($to, $template_name, $parameters);
 
                         # Send a Work Done Request Message to assigned Worker from here
+                        $response_msg .= 'Have you completed the assigned work? Click Work Done to notify the client and request work completion confirmation.';
                         $worker_name = $context_data->worker_name;
                         $worker_mobile = $context_data->worker_mobile;
                         $to = '+91'.$worker_mobile;
                         # Text message
-                        $template_name = 'work_done_request_btn';
+                        $template_name = 'work_done_request_btn';  
+                        $worker_whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+
                         /*$parameters = array();
                         $param1 = $worker_name; 
                         array_push($parameters, $param1);  
@@ -1127,8 +1130,8 @@
                     
 
                     # Display payment button with a random transaction reference
-                    $template_name = 'proceed_to_pay_button_new'; 
-                    $transaction_reference = $user_id .''. generateTransactionReference(8);
+                    $template_name = 'proceed_to_pay_button_new';  
+                    $transaction_reference = $context_data->transaction_id;//$user_id .''. generateTransactionReference(8);
                     $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);
 
 

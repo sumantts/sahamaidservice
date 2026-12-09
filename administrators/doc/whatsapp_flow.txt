@@ -1,17 +1,17 @@
-* Booking Confirmation msg to client
-- booking_confirmed_successfully razorpay/webhook.php
+* Booking Confirmation msg to client - done
+-  razorpay/webhook.php - created
 
 * Task assign msg to worker
-- new_work_assigned_to_worker_new_c razorpay/webhook.php
+- worker_booking_assigned_notification razorpay/webhook.php - done
 
 * client input 6 digit code 
-- work_start_verified_successfully_new assets/php/webhook.php
+- work_start_verified_successfully_new assets/php/webhook.php - done
 
 * then work done request button will show to worker
-- work_done_request_btn assets/php/webhook.php
+- work_done_request_btn assets/php/webhook.php - Done
 
 * after click by worker - work complete message with confirmation button will send to client
-- press_work_done_approve_button assets/php/work_done.php
+- press_work_done_approve_button assets/php/work_done.php -done with external page
 - Need to check this response is coming in whatsapp websook page or not
 
 * client will click the button and will complete the task

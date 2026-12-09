@@ -270,7 +270,7 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
 
             # WhatsApp
             # MSG to Client
-            $template_name = 'booking_confirmed_successfully';
+            $template_name = 'booking_confirmtion_message';
             $parameters = array();
             $param1 = $booking_id; 
             array_push($parameters, $param1); 
@@ -318,7 +318,7 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
 
             $worker_mobile = '8420359853';
             $to = '+91'.$worker_mobile;
-            $template_name = 'new_work_assigned_to_worker_new_c';
+            $template_name = 'worker_booking_assigned_notification';
             $parameters = array();
             $param1 = $worker_name; 
             $param2 = '#'.$booking_id; 
