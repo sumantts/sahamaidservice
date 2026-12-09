@@ -1131,7 +1131,7 @@
 
                     # Display payment button with a random transaction reference
                     $template_name = 'proceed_to_pay_button_new';  
-                    $transaction_reference = $context_data->transaction_id;//$user_id .''. generateTransactionReference(8);
+                    $transaction_reference = $user_id .''. generateTransactionReference(8);
                     $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);
 
 

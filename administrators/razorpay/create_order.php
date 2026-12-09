@@ -16,7 +16,7 @@ if (
 }
 
 
-function generateTransactionReference($length = 8){
+/*function generateTransactionReference($length = 8){
     $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
     $reference = '';
 
@@ -25,7 +25,7 @@ function generateTransactionReference($length = 8){
     }
 
     return $reference;
-}
+}*/
 
 
 $user_id = rtrim(substr($transactionReference, 0, -8), '_');
