@@ -1,20 +1,23 @@
 <?php
-    # Include Database Connection
+    # Database connection
     require_once __DIR__ . '/sql_conn.php';
 
     $transaction_reference = $_GET['reference'] ?? '';
-    if (!is_string($transaction_reference) || !preg_match('/\A[0-9]+[A-Za-z0-9]{8}\z/', $transaction_reference)) {
+    //echo 'transaction_reference: '.$transaction_reference;
+    /*if (!is_string($transaction_reference) || !preg_match('/\A[0-9]+[A-Za-z0-9]{8}\z/', $transaction_reference)) {
         $transaction_reference = '';
     } else {
         $transaction_reference = strtoupper($transaction_reference);
-    }
+    }*/
 
+
+    echo ' Work Done Request '.$transaction_reference;
 
     if($transaction_reference != ''){
         $work_done_requested = 1;
         $work_done_requested_at = date('Y-m-d H:i:s');
 
-        $update_sql_9 = "UPADTE schedule_log SET work_done_requested = '" .$work_done_requested."', work_done_requested_at = '" .$work_done_requested_at. "' WHERE transaction_id = '" .$transaction_reference. "' ";
+        echo $update_sql_9 = "UPDATE schedule_log SET work_done_requested = '" .$work_done_requested."', work_done_requested_at = '" .$work_done_requested_at. "' WHERE transaction_id = '" .$transaction_reference. "' ";
         mysqli_query($con, $update_sql_9);
 
         $context_data = new stdClass();
@@ -40,7 +43,7 @@
         // Your service has been marked as completed by the assigned worker. Please confirm whether you have received the service properly by clicking the button below.
         $to = '+'.$phone_number; 
         $template_name = 'press_work_done_approve_button';
-        $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);
+        echo $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);
 
     }//end if
 

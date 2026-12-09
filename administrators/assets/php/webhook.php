@@ -798,6 +798,7 @@
                         $response_msg .= 'Have you completed the assigned work? Click Work Done to notify the client and request work completion confirmation.';
                         $worker_name = $context_data->worker_name;
                         $worker_mobile = $context_data->worker_mobile;
+                        $worker_mobile = '8420359853'; // For testing purpose
                         $to = '+91'.$worker_mobile;
                         # Text message
                         $template_name = 'work_done_request_btn'; 
@@ -825,7 +826,7 @@
                         
                         $work_done_approved = 1;
                         $work_done_approved_at = date('Y-m-d H:i:s');
-                        $update_sql_10 = "UPADTE schedule_log SET work_done_approved = '" .$work_done_approved."', work_done_approved_at = '" .$work_done_approved_at. "' WHERE transaction_id = '" .$transaction_reference. "' ";
+                        $update_sql_10 = "UPDATE schedule_log SET work_done_approved = '" .$work_done_approved."', work_done_approved_at = '" .$work_done_approved_at. "' WHERE transaction_id = '" .$transaction_reference. "' ";
                         mysqli_query($con, $update_sql_10);
                     }
                 }else if($context_data->work_done_approved == '1' && $context_data->review_comment == ''){ 
