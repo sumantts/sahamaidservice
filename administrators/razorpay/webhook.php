@@ -8,26 +8,15 @@ include('../assets/php/sql_conn.php');
 # Webhook secret from Razorpay Dashboard
 $webhook_secret = 'WV7HsV1MGtryEm8U9siDq26Y';
 
-function generateTransactionReference($length = 6){
-    $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    $reference = '';
-
-    for($i = 0; $i < $length; $i++){
-        $reference .= $characters[random_int(0, strlen($characters) - 1)];
-    }
-
-    return $reference;
-}
-
 // Get raw webhook request
 $webhook_body = file_get_contents('php://input');
 
-/*file_put_contents(
+file_put_contents(
     'webhook_log.txt',
     date('Y-m-d H:i:s') . "\n" .
     $webhook_body . "\n\n",
     FILE_APPEND | LOCK_EX
-);*/
+);
 
 
 // Get signature
@@ -191,8 +180,8 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $booking_id = str_pad($booking_insert_id, 4, '0', STR_PAD_LEFT);
             $context_data->booking_id = $booking_id;
 
-            $wrkr_strt_otp = generateTransactionReference(6);
-            $clint_strt_otp = '';//generateTransactionReference(6);
+            $wrkr_strt_otp = generateTransactionReferenceSix(6);
+            $clint_strt_otp = ''; 
             $context_data->wrkr_strt_otp = $wrkr_strt_otp;
             $context_data->clint_strt_otp = $clint_strt_otp;
 
@@ -255,7 +244,7 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $to = '+91'.$worker_mobile;
             $template_name = 'worker_booking_assigned_notification';
             $parameters = array();
-            
+
             $param1 = $worker_name; 
             $param2 = '#'.$booking_id; 
             $param3 = $service_name; 

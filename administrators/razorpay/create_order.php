@@ -6,6 +6,7 @@ include('../assets/php/sql_conn.php');
 header('Content-Type: application/json');
 
 $transactionReference = $_GET['transaction_reference'] ?? '';
+
 if (
     !is_string($transactionReference) ||
     !preg_match('/\A[0-9]+[A-Z0-9]{8}\z/', $transactionReference)
@@ -31,11 +32,19 @@ if (
 $user_id = rtrim(substr($transactionReference, 0, -8), '_');
 $transaction_reference = generateTransactionReference(8);
 
+
 $update_sql3 = "UPDATE whatsapp_context SET transaction_reference = '" . $transaction_reference . "' WHERE user_id = '" . $user_id . "'";
 mysqli_query($con, $update_sql3);
 
 $find_sql2 = "SELECT * FROM whatsapp_context WHERE user_id = '" . $user_id . "'";
 $result2 = mysqli_query($con, $find_sql2);
+
+if (!$result2) {
+    error_log('Failed to load payment context: ' . mysqli_error($con));
+    http_response_code(500);
+    echo json_encode(["error" => "Unable to load payment details"]);
+    exit;
+}
 
 $payAmount = 0;
 if(mysqli_num_rows($result2) > 0){
@@ -44,8 +53,12 @@ if(mysqli_num_rows($result2) > 0){
     $payAmount = $row2['total_amount_with_tax'];
 }
 
-
-$amount = $payAmount * 100;
+$amount = (int) round((float) $payAmount * 100);
+if ($amount <= 0) {
+    http_response_code(400);
+    echo json_encode(["error" => "No payable amount found"]);
+    exit;
+}
 
 $data = [
     "amount" => $amount,
@@ -94,8 +107,28 @@ if (!isset($order['id'])) {
 $order_id = $order['id']; 
 $status = 'created';
 
-$sql2 = "INSERT INTO payments (transaction_reference, order_id, amount, status) VALUES ('".$transaction_reference."', '".$order_id."', '".$amount."', '".$status."')";
-$result2 = $con->query($sql2); 
+$sql2 = "INSERT INTO payments (
+    transaction_reference,
+    order_id,
+    amount,
+    status,
+    webhook_status,
+    authorized_response,
+    captured_response,
+    failed_response,
+    updated_at
+) VALUES (?, ?, ?, ?, '', '', '', '', '')";
+$stmt = $con->prepare($sql2);
+$stmt->bind_param("ssis", $transaction_reference, $order_id, $amount, $status);
+$result2 = $stmt->execute();
+$stmt->close();
+
+if (!$result2) {
+    error_log('Failed to save Razorpay order: ' . mysqli_error($con));
+    http_response_code(500);
+    echo json_encode(["error" => "Unable to save payment order"]);
+    exit;
+}
 
 echo json_encode([
     "order_id" => $order['id'],

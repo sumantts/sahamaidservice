@@ -249,9 +249,18 @@
         }
 
         return $reference;
-    }
+    }	
 
-	
+	function generateTransactionReferenceSix($length = 6){
+		$characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+		$reference = '';
+
+		for($i = 0; $i < $length; $i++){
+			$reference .= $characters[random_int(0, strlen($characters) - 1)];
+		}
+
+		return $reference;
+	}
 	
 	# Show Typing...
     function showTypingIndicator($message_id){
