@@ -233,7 +233,7 @@
         ),
         ));
         
-        echo $response = curl_exec($curl);
+        $response = curl_exec($curl);
         
         curl_close($curl);
         return $response;

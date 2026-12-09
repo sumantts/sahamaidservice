@@ -798,7 +798,7 @@
                         $response_msg .= 'Have you completed the assigned work? Click Work Done to notify the client and request work completion confirmation.';
                         $worker_name = $context_data->worker_name;
                         $worker_mobile = $context_data->worker_mobile;
-                        $worker_mobile = '8420359853'; // For testing purpose
+                        //$worker_mobile = '8420359853'; // For testing purpose
                         $to = '+91'.$worker_mobile;
                         # Text message
                         $template_name = 'work_done_request_btn'; 
