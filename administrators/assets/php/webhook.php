@@ -851,10 +851,11 @@
                         $update_sql_19 = "UPDATE schedule_log SET bill_status = '" .$bill_status."', bill_status_name = '" .$bill_status_name."', work_done_approved = '" .$work_done_approved."', work_done_approved_at = '" .$work_done_approved_at. "' WHERE transaction_id = '" .$transaction_reference. "' ";
                         mysqli_query($con, $update_sql_19);
                     }
-                }else if($context_data->work_done_approved == '1' && $context_data->review_comment == ''){ 
+                }else if($context_data->work_done_approved != '' && $context_data->review_comment == ''){ 
                     $personal_chat = false;
                     $context_data->review_comment = $message_text;
-                }else if($context_data->work_done_approved == '1' && $context_data->rating_number == ''){ 
+
+                }else if($context_data->work_done_approved != '' && $context_data->rating_number == ''){ 
                     if($message_text >= 1 && $message_text <= 5){
                         $personal_chat = false;
                         $context_data->rating_number = $message_text;
@@ -1190,8 +1191,7 @@
                     # WhatsApp
                     $template_name = 'please_share_review_comment';
                     $parameters = array();
-                    //$param1 = ''; 
-                    //array_push($parameters, $param1); 
+                    
                     $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
                 }else if($context_data->work_done_approved == '1' && $context_data->rating_number == ''){ 
                     $response_msg .= "We kindly request you to rate our service on a scale of 1 to 5, where 5 represents the highest level of satisfaction. Please reply with your preferred rating (5, 4, 3, 2, or 1).";

@@ -39,6 +39,13 @@
         $parameters = array();
         $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
 
+        $context_data->work_done_requested = $work_done_requested;
+        $context_data->work_done_requested_at = $work_done_requested_at;
+        
+        $context_data_json = json_encode($context_data);
+        $update_sql_10 = "UPDATE whatsapp_context SET context_data = '" . $context_data_json . "' WHERE transaction_reference = '" . $transaction_reference . "'";
+        mysqli_query($con, $update_sql_10);
+
     }//end if
 
 ?>
