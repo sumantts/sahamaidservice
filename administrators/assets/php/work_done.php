@@ -7,8 +7,10 @@
     if($transaction_reference != ''){
         $work_done_requested = 1;
         $work_done_requested_at = date('Y-m-d H:i:s');
+        $bill_status = '5';
+        $bill_status_name = 'Service is Delivered by Worker';
 
-        $update_sql_9 = "UPDATE schedule_log SET work_done_requested = '" .$work_done_requested."', work_done_requested_at = '" .$work_done_requested_at. "' WHERE transaction_id = '" .$transaction_reference. "' ";
+        $update_sql_9 = "UPDATE schedule_log SET bill_status = '" .$bill_status."', bill_status_name = '" .$bill_status_name."', work_done_requested = '" .$work_done_requested."', work_done_requested_at = '" .$work_done_requested_at. "' WHERE transaction_id = '" .$transaction_reference. "' ";
         mysqli_query($con, $update_sql_9);
 
         $context_data = new stdClass();
@@ -34,7 +36,8 @@
         // Your service has been marked as completed by the assigned worker. Please confirm whether you have received the service properly by clicking the button below.
         $to = '+'.$phone_number; 
         $template_name = 'press_work_done_approve_button';
-        sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);
+        $parameters = array();
+        $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
 
     }//end if
 

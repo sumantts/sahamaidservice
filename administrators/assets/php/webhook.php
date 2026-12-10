@@ -253,6 +253,11 @@
             if ($type === 'text') {
                 $message_text = $message_obj['text']['body'];
             }
+    
+            // Handle button messages
+            if ($type === 'button') {
+                $message_text = $message_obj['button']['payload'];
+            }
             
             # Initialize Variables
             $id = 0;
@@ -818,16 +823,33 @@
                     }
                 }else if($context_data->work_done_requested != '' && $context_data->work_done_approved == ''){ 
                     # it will be finalize by button click response.
-                    if($message_text == '1'){
+                    if($message_text == 'Completed'){
                         $personal_chat = false;
                         $context_data->work_done_approved = $message_text;
                         $context_data->work_done_approved_at = date('Y-m-d H:i:s');
                         $transaction_reference = $context_data->transaction_reference;
                         
+                        $bill_status = '10';
+                        $bill_status_name = 'Work done approved';
                         $work_done_approved = 1;
                         $work_done_approved_at = date('Y-m-d H:i:s');
-                        $update_sql_10 = "UPDATE schedule_log SET work_done_approved = '" .$work_done_approved."', work_done_approved_at = '" .$work_done_approved_at. "' WHERE transaction_id = '" .$transaction_reference. "' ";
+                        $update_sql_10 = "UPDATE schedule_log SET bill_status = '" .$bill_status."', bill_status_name = '" .$bill_status_name."', work_done_approved = '" .$work_done_approved."', work_done_approved_at = '" .$work_done_approved_at. "' WHERE transaction_id = '" .$transaction_reference. "' ";
                         mysqli_query($con, $update_sql_10);
+                    }//end if
+
+                    
+                    if($message_text == 'Not Completed'){
+                        $personal_chat = false;
+                        $context_data->work_done_approved = $message_text;
+                        $context_data->work_done_approved_at = date('Y-m-d H:i:s');
+                        $transaction_reference = $context_data->transaction_reference;
+                        
+                        $bill_status = '6';
+                        $bill_status_name = 'Incomplete Service';
+                        $work_done_approved = 1;
+                        $work_done_approved_at = date('Y-m-d H:i:s');
+                        $update_sql_19 = "UPDATE schedule_log SET bill_status = '" .$bill_status."', bill_status_name = '" .$bill_status_name."', work_done_approved = '" .$work_done_approved."', work_done_approved_at = '" .$work_done_approved_at. "' WHERE transaction_id = '" .$transaction_reference. "' ";
+                        mysqli_query($con, $update_sql_19);
                     }
                 }else if($context_data->work_done_approved == '1' && $context_data->review_comment == ''){ 
                     $personal_chat = false;
