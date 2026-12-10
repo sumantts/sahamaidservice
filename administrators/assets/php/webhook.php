@@ -1186,15 +1186,16 @@
                     //$param1 = ''; 
                     //array_push($parameters, $param1); 
                     $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters); 
-                }else if($context_data->work_done_approved == '1' && $context_data->review_comment == ''){ 
+                }else if($context_data->work_done_approved != '' && $context_data->review_comment == ''){ 
                     $response_msg .= "We would appreciate it if you could share your valuable feedback about our service. Your comments will help us improve and serve you better.";
+
                     # WhatsApp
                     $template_name = 'please_share_review_comment';
-                    $parameters = array();
-                    
+                    $parameters = array();                    
                     $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
-                }else if($context_data->work_done_approved == '1' && $context_data->rating_number == ''){ 
+                }else if($context_data->work_done_approved != '' && $context_data->rating_number == ''){ 
                     $response_msg .= "We kindly request you to rate our service on a scale of 1 to 5, where 5 represents the highest level of satisfaction. Please reply with your preferred rating (5, 4, 3, 2, or 1).";
+                    
                     # WhatsApp
                     $template_name = 'please_enter_rating_number';
                     $parameters = array();
