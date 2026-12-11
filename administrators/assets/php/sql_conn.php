@@ -240,6 +240,66 @@
         // return true; // For testing purposes, return true to indicate success
     }//end if
 
+	# Option List Message
+	function sendOptionListMessage($to, $header_text, $body_text, $footer_text, $button_text, $section_title, $section_rows){		
+        $api_username = '1350182688181368';
+        $apikey = '20fb1863-c6e8-11f1-afb3-02c8a5e042bd';
+
+        $section_title = mb_substr($section_title, 0, 24, 'UTF-8');
+
+        $post_data = '{
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "to": "'.$to.'",
+            "type": "interactive",
+            "interactive": {
+                "type": "list",
+                "header": {
+                    "type": "text",
+                    "text": "'.$header_text.'"
+                },
+                "body": {
+                    "text": "'.$body_text.'"
+                },
+                "footer": {
+                    "text": "'.$footer_text.'"
+                },
+                "action": {
+                    "button": "'.$button_text.'",
+                    "sections": [
+                        {
+                            "title": "'.$section_title.'",
+                            "rows": '.json_encode($section_rows).'
+                        }
+                    ]
+                }
+            }
+        }';
+
+        $curl = curl_init();
+        
+        curl_setopt_array($curl, array(
+        CURLOPT_URL => 'https://partnersv1.pinbot.ai/v3/'.$api_username.'/messages',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_ENCODING => '',
+        CURLOPT_MAXREDIRS => 10,
+        CURLOPT_TIMEOUT => 0,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        CURLOPT_CUSTOMREQUEST => 'POST',
+        CURLOPT_POSTFIELDS => $post_data,        
+        CURLOPT_HTTPHEADER => array(
+            'apikey: '.$apikey,
+            'Content-Type: application/json'
+        ),
+        ));
+        
+        $response = curl_exec($curl);
+        
+        curl_close($curl);
+        return $response;
+    }//end fun
+
     function generateTransactionReference($length = 8){
         $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
         $reference = '';

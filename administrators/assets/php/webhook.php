@@ -481,21 +481,25 @@
                     }else{
                         $personal_chat = false;
                         $area_locations = $context_data->area_locations;
-                        $area_location_index = (int)$message_text - 1; // Convert to zero-based index
-                        if($area_location_index >= 0 && $area_location_index < count($area_locations)){
-                            $selected_area = $area_locations[$area_location_index];
-                            $context_data->area_location_slno = $area_location_index + 1; // Store the serial number (1-based index)
+                        $area_location_index = '';//(int)$message_text - 1; // Convert to zero-based index
+                        $location_match = false;
+                        $selected_area = '';
+
+                        if(sizeof($area_locations) > 0){
+                            for($i = 0; $i < sizeof($area_locations); $i++){
+                                if($area_locations[$i]->sa_id == $message_text){
+                                    $location_match = true;
+                                    $selected_area = $area_locations[$i];
+                                    break;
+                                }
+                            }//end for
+                        }
+
+                        if($location_match == true){                            
+                            $context_data->area_location_slno = $selected_area->sa_id;
                             $context_data->area_location_id = $selected_area->sa_id;
                             $context_data->area_location_name = $selected_area->area_location;
                             $response_msg .= 'Your selected area location has been successfully set to: ' . $selected_area->area_location . '.';
-
-                            # WhatsApp
-                            /*$template_name = 'valid_area_location_id';
-                            $parameters = array();
-                            $param1 = $selected_area->area_location;
-                            array_push($parameters, $param1);
-                            $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);*/
-
                         }else{
                             $response_msg .= 'Invalid input. Please enter a valid serial number corresponding to your preferred area location.';
 
@@ -516,21 +520,26 @@
                     }else{
                         $personal_chat = false;
                         $buildings = $context_data->buildings;
-                        $building_index = (int)$message_text - 1; // Convert to zero-based index
-                        if($building_index >= 0 && $building_index < count($buildings)){
-                            $selected_building = $buildings[$building_index];
+                        $building_index = '';
+                        $selected_building = '';
+                        $building_match = false;
+
+                        if(sizeof($buildings) > 0){
+                            for($i = 0; $i < sizeof($buildings); $i++){
+                                if($buildings[$i]->sa_id == $message_text){
+                                    $building_match = true;
+                                    $selected_building = $buildings[$i];
+                                    break;
+                                }//end if
+                            }//end for
+                        }//end if
+
+
+                        if($building_match == true){
                             $context_data->building_id = $selected_building->sa_id;
                             $context_data->building_name = $selected_building->building_name;
-                            $context_data->building_slno = $building_index + 1; // Store the serial number (1-based index)
+                            $context_data->building_slno = $selected_building->sa_id;
                             $response_msg .= 'Your selected building has been successfully set to: ' . $selected_building->building_name . '.';
-
-                            # WhatsApp
-                            /*$template_name = 'valid_building_id';
-                            $parameters = array();
-                            $param1 = $selected_building->building_name;
-                            array_push($parameters, $param1);
-                            $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);*/
-
                         }else{
                             $response_msg .= 'Invalid input. Please enter a valid serial number for your building.';
                         
@@ -542,8 +551,21 @@
                     }
                 }else if($context_data->service_id == ''){
                     $services = $context_data->services;
-                    $service_index = (int)$message_text - 1; // Convert to zero-based index
-                    if($service_index >= 0 && $service_index < count($services)){
+                    $service_index = '';
+                    $selected_service = '';
+                    $service_match = false;
+
+                    if(sizeof($services) > 0){
+                        for($i = 0; $i < sizeof($services); $i++){
+                            if($services[$i]->src_id == $message_text){
+                                $service_match = true;
+                                $selected_service = $services[$i];
+                                break;
+                            }
+                        }//end for
+                    }//end if
+
+                    if($service_match == true){
                         $personal_chat = false;
                         #check first time or not
                         $first_order = true;
@@ -552,11 +574,10 @@
                         if(mysqli_num_rows($result2) > 0){ 
                             $first_order = false;
                         }
-
-                        $selected_service = $services[$service_index];
+                        
                         $context_data->service_id = $selected_service->src_id;
                         $context_data->service_name = $selected_service->service_name;
-                        $context_data->service_slno = $service_index + 1; // Store the serial number (1-based index)
+                        $context_data->service_slno = $selected_service->src_id;
 
                         if($first_order == true){
                             $context_data->service_rate_per_hour = $selected_service->rate_first;
@@ -564,14 +585,6 @@
                             $context_data->service_rate_per_hour = $selected_service->rate_normal;
                         }
                         $response_msg .= 'Service has been set to: ' . $selected_service->service_name . '.';
-
-                        # WhatsApp
-                        /*$template_name = 'valid_service_id';
-                        $parameters = array();
-                        $param1 = $selected_service->service_name;
-                        array_push($parameters, $param1);
-                        $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);*/
-
                     }else{
                         $response_msg .= 'Invalid input. Please enter a valid serial number for your service.';
                         
@@ -607,7 +620,7 @@
                         $date_parts = explode('/', $booking_date_input);
                         if(checkdate((int)$date_parts[1], (int)$date_parts[0], (int)$date_parts[2])){
                             $context_data->booking_date_t = $booking_date_input;
-                    $personal_chat = false;
+                            $personal_chat = false;
                         }else{
                             $booking_date_invalid = true;
                         }
@@ -723,68 +736,7 @@
                         $personal_chat = false;
                         $context_data->proceed_to_pay = $message_text;
                     }
-                }
-                /*else if($context_data->upi_payment == ''){
-                    if($message_text == '1'){
-                        $context_data->upi_payment = $message_text;
-
-                        $client_id = $context_data->user_id;
-                        $client_name = $context_data->full_name;
-                        $client_mobile = $context_data->phone_number;
-                        $area_location_id = $context_data->area_location_id;
-                        $area_location_name = $context_data->area_location_name;
-                        $building_id = $context_data->building_id;
-                        $building_name = $context_data->building_name;
-                        $service_id = $context_data->service_id;
-                        $service_name = $context_data->service_name;
-                        $service_rate_per_hour = $context_data->service_rate_per_hour;
-                        $booking_date_f = $context_data->booking_date_f;
-                        $booking_date_t = $context_data->booking_date_t;
-                        $from_time = $context_data->from_time;
-                        $to_time = $context_data->to_time;
-                        $total_hours = $context_data->total_hours;
-                        $total_amount = $context_data->total_amount;
-                        $bill_type = $context_data->bill_type;
-                        $cgst_percent = $context_data->cgst_percent;
-                        $cgst_amount = $context_data->cgst_amount;
-                        $sgst_percent = $context_data->sgst_percent;
-                        $sgst_amount = $context_data->sgst_amount;
-                        $total_amount_with_tax = $context_data->total_amount_with_tax;
-                        $amount_paid = $context_data->amount_paid;
-                        $amount_due = 0;
-                        $worker_id = $context_data->worker_id;
-                        $worker_name = $context_data->worker_name;
-                        $worker_mobile = $context_data->worker_mobile;
-                        $order_status = '1';
-                        $bill_status_name = 'Pending';
-                        $order_placed_date = date('Y-m-d');
-                        $order_placed_time = date('H:i:s');
-                        $order_placed_by = $context_data->user_id;
-                        $order_placed_by_name = $context_data->full_name;
-                        $order_channel_name = $context_data->order_channel_name;
-                        $paid_date = date('Y-m-d');
-                        $payment_mode = $context_data->payment_mode;
-                        $transaction_id = $context_data->transaction_id;                        
-
-
-                        $sql = "INSERT INTO schedule_log (client_id, client_name, client_mobile, area_location_id, area_location_name, building_id, building_name, service_id, service_name, service_rate_per_hour, booking_date_f, booking_date_t, from_time, to_time, total_hours, total_amount, bill_type, cgst_percent, cgst_amount, sgst_percent, sgst_amount, total_amount_with_tax, amount_paid, amount_due, worker_id, worker_name, worker_mobile, bill_status, bill_status_name, order_placed_date, order_placed_time, order_placed_by, order_placed_by_name, order_channel_name, paid_date, payment_mode, transaction_id) VALUES ('" .$client_id. "', '" .$client_name."', '" .$client_mobile."', '" .$area_location_id."', '" .$area_location_name."', '" .$building_id."', '" .$building_name."', '" .$service_id."', '" .$service_name."', '" .$service_rate_per_hour."', '" .$booking_date_f."', '" .$booking_date_t."', '" .$from_time."', '" .$to_time."', '" .$total_hours."', '" .$total_amount."', '" .$bill_type."', '" .$cgst_percent."', '" .$cgst_amount."', '" .$sgst_percent."', '" .$sgst_amount."', '" .$total_amount_with_tax."', '" .$amount_paid."', '" .$amount_due."', '" .$worker_id."', '" .$worker_name."', '" .$worker_mobile."', '" .$order_status."', '" .$bill_status_name."', '" .$order_placed_date."', '" .$order_placed_time. "', '" .$order_placed_by. "', '" .$order_placed_by_name. "', '" .$order_channel_name. "', '" .$paid_date. "', '" .$payment_mode. "', '" .$transaction_id. "')";
-                        $result = $con->query($sql);
-                        $booking_insert_id = mysqli_insert_id($con);
-                        $booking_id = str_pad($booking_insert_id, 4, '0', STR_PAD_LEFT);
-                        $context_data->booking_id = $booking_id;
-
-                        $response_msg .= 'Your booking has been confirmed successfully! Your Booking ID is: #'.$booking_id.'. Thank you for booking with us!';
-
-                        # WhatsApp
-                        $template_name = 'booking_confirmed_successfully';
-                        $parameters = array();
-                        $param1 = $booking_id; 
-                        array_push($parameters, $param1); 
-                        $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
-
-                    }
-                }*/
-                else if($context_data->clint_strt_otp == ''){ 
+                }else if($context_data->transaction_reference != '' && $context_data->clint_strt_otp == ''){ 
                     $wrkr_strt_otp = $context_data->wrkr_strt_otp;
                     if(strtolower($message_text) == strtolower($wrkr_strt_otp)){
                         $personal_chat = false;
@@ -851,15 +803,22 @@
                         $update_sql_19 = "UPDATE schedule_log SET bill_status = '" .$bill_status."', bill_status_name = '" .$bill_status_name."', work_done_approved = '" .$work_done_approved."', work_done_approved_at = '" .$work_done_approved_at. "' WHERE transaction_id = '" .$transaction_reference. "' ";
                         mysqli_query($con, $update_sql_19);
                     }
-                }else if($context_data->work_done_approved != '' && $context_data->review_comment == ''){ 
+                }else if($context_data->work_done_approved == 'Completed' && $context_data->review_comment == ''){ 
                     $personal_chat = false;
                     $context_data->review_comment = $message_text;
-
-                }else if($context_data->work_done_approved != '' && $context_data->rating_number == ''){ 
+                    # Update DB
+                    $transaction_id = $context_data->transaction_id;
+                    $sql_review_comm = "UPDATE schedule_log SET review_comment = '" .$message_text. "' WHERE transaction_id = '" .$transaction_id. "' ";
+                    $result = $con->query($sql_review_comm);
+                }else if($context_data->work_done_approved == 'Completed' && $context_data->rating_number == ''){ 
                     if($message_text >= 1 && $message_text <= 5){
                         $personal_chat = false;
                         $context_data->rating_number = $message_text;
-                        
+                        # Update DB
+                        $transaction_id = $context_data->transaction_id;
+                        $sql_review_rating = "UPDATE schedule_log SET rating_number = '" .$message_text. "' WHERE transaction_id = '" .$transaction_id. "' ";
+                        $result = $con->query($sql_review_rating);
+
                         $response_msg .= "Thank you for taking the time to share your valuable feedback and rate our service. We truly appreciate your trust and support. Your feedback motivates us to continuously improve our services and provide you with an even better experience. We look forward to serving you again!";
                         # WhatsApp
                         $template_name = 'thanks_for_review_rating';
@@ -883,9 +842,17 @@
                     # Fetch area location name from database
                     $area_locations = array();
                     $area_locations = $context_data->area_locations;
+                    
+                    $header_text = 'Choose Location';
+                    $body_text = 'We provide our services in the following locations.';
+                    $footer_text = 'Please select an option to proceed.';
+                    $button_text = 'Select Location';
+                    $section_title = 'Service Locations:';
+                    $section_rows = array(); 
+                    
 
                     if(sizeof($area_locations) == 0){
-                        $sql_area = "SELECT * FROM service_area WHERE parent_sa_id = '0' AND sa_status = '1'";
+                        $sql_area = "SELECT * FROM service_area WHERE parent_sa_id = '0' AND sa_status = '1' LIMIT 10";
                         $result_area = mysqli_query($con, $sql_area);
                         if(mysqli_num_rows($result_area) > 0){
                             while($row_area = mysqli_fetch_array($result_area)){
@@ -912,30 +879,48 @@
                     if(sizeof($area_locations) > 0){
                         $response_msg .= 'Our service is available in the following areas: '. "\n";
                         $sl = 1;
-                        foreach($area_locations as $area){
+                        foreach($area_locations as $area){                           
+                            # 1st part is working for WhatsApp List Message
+                            $section_row = new stdClass();
+                            $section_row->id = $area->sa_id;
+                            $section_row->title = mb_substr((string) $area->area_location, 0, 24, 'UTF-8');
+                            $description = "Pin: ".$area->pincode . ", Street:" . $area->street_name . ", Landmark: " . $area->landmark;
+                            $section_row->description = mb_substr($description, 0, 72, 'UTF-8');
+                            array_push($section_rows, $section_row);
+
+                            # 2nd part is for postman testing
                             $response_msg .= $sl_array[$sl] . ' ' . $area->area_location . '(Pin: ' . $area->pincode . ')'. "\n";
                             $service_area_list .= $sl_array[$sl] . ' ' . $area->area_location . '(Pin: ' . $area->pincode . ') ';
-                            $sl++;
+                            $sl++; 
                         }
                         // Remove the trailing comma and space
                         $response_msg = rtrim($response_msg, ', ');
+                        # WhatsApp
+                        $whatsapp_response = sendOptionListMessage($to, $header_text, $body_text, $footer_text, $button_text, $section_title, $section_rows);
                     }
                     $response_msg .= 'Please enter serial number of your area location from the above list.';
 
                     # WhatsApp
-                    $template_name = 'service_area_location';
+                    /*$template_name = 'service_area_location';
                     $parameters = array();
                     array_push($parameters, $service_area_list);
-                    $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+                    $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);*/
 
                 }else if($context_data->building_id == ''){
                     # Fetch Building name from database based on location
                     $area_location_id = $context_data->area_location_id;
                     $buildings = array();
                     $buildings = $context_data->buildings;
+                                       
+                    $header_text = 'Choose Building';
+                    $body_text = 'We provide our services in the following Buildings.';
+                    $footer_text = 'Please select an option to proceed.';
+                    $button_text = 'Select Building';
+                    $section_title = 'Service Building:';
+                    $section_rows = array(); 
 
                     if(sizeof($buildings) == 0){
-                        $sql_area = "SELECT * FROM service_area WHERE parent_sa_id = '" . $area_location_id . "' AND sa_status = '1'";
+                        $sql_area = "SELECT * FROM service_area WHERE parent_sa_id = '" . $area_location_id . "' AND sa_status = '1' LIMIT 10";
                         $result_area = mysqli_query($con, $sql_area);
                         if(mysqli_num_rows($result_area) > 0){
                             while($row_area = mysqli_fetch_array($result_area)){
@@ -966,27 +951,44 @@
                     if(sizeof($buildings) > 0){
                         $response_msg .= 'Our service is available in the following buildings: '. "\n";
                         $sl = 1;
-                        foreach($buildings as $building){
+                        foreach($buildings as $building){                           
+                            # 1st part is working for WhatsApp List Message
+                            $section_row = new stdClass();
+                            $section_row->id = $building->sa_id;
+                            $section_row->title = mb_substr((string) $building->building_name, 0, 24, 'UTF-8');
+                            array_push($section_rows, $section_row);
+
+                            # 2nd part is for postman testing
                             $response_msg .= $sl_array[$sl] . ' ' . $building->building_name . ''. "\n";
                             $available_building .= $sl_array[$sl] . ' ' . $building->building_name . ' ';
                             $sl++;
                         }
                         // Remove the trailing comma and space
                         $response_msg = rtrim($response_msg, ', ');
+                        # WhatsApp
+                        $whatsapp_response = sendOptionListMessage($to, $header_text, $body_text, $footer_text, $button_text, $section_title, $section_rows);
+
                     }
 
                     $response_msg .= 'Please enter serial number of your building from the above list.';
 
                     # WhatsApp
-                    $template_name = 'service_available_building';
+                    /*$template_name = 'service_available_building';
                     $parameters = array();
                     array_push($parameters, $available_building);
-                    $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+                    $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);*/
                 }else if($context_data->service_id == ''){
                     # fetch Service name from database based on location and building
                     $area_location_id = $context_data->area_location_id;
                     $building_id = $context_data->building_id;
                     $services = $context_data->services;
+                                       
+                    $header_text = 'Choose Service';
+                    $body_text = 'Kindly select the service you would like to avail from the options listed below.';
+                    $footer_text = 'Please select an option to proceed.';
+                    $button_text = 'Select Service';
+                    $section_title = 'Services:';
+                    $section_rows = array(); 
                     
                     if(sizeof($services) == 0){
                         $sql = "SELECT service_rate_chart.src_id, service_rate_chart.qs_id, service_rate_chart.qs_id, service_rate_chart.sa_id, service_rate_chart.sa_id_child, service_rate_chart.rate_first, service_rate_chart.rate_normal, quick_services.service_name, quick_services.svc_included, quick_services.svc_not_included FROM service_rate_chart JOIN quick_services ON service_rate_chart.qs_id = quick_services.qs_id WHERE service_rate_chart.sa_id = '" . $area_location_id . "' AND service_rate_chart.sa_id_child = '" . $building_id . "' AND quick_services.svc_status = '1' ";
@@ -1014,19 +1016,28 @@
                         $context_data->services = $services;
                         $response_msg .= 'Available services are: '. "\n";
                         $sl = 1;
-                        foreach($services as $service){
+                        foreach($services as $service){                           
+                            # 1st part is working for WhatsApp List Message
+                            $section_row = new stdClass();
+                            $section_row->id = $service->src_id;
+                            $section_row->title = mb_substr((string) $service->service_name, 0, 24, 'UTF-8');
+                            array_push($section_rows, $section_row);
+
+                            # 2nd part for postman testing
                             $response_msg .= $sl_array[$sl] . ' ' . $service->service_name . ''. "\n";
                             $available_services_list .= $sl_array[$sl] . ' ' . $service->service_name . ' ';
                             $sl++;
                         }
 
                         $response_msg .= 'Please select a service from the list above.';
+                        # WhatsApp
+                        $whatsapp_response = sendOptionListMessage($to, $header_text, $body_text, $footer_text, $button_text, $section_title, $section_rows);
 
                         # WhatsApp
-                        $template_name = 'available_services';
+                        /*$template_name = 'available_services';
                         $parameters = array();
                         array_push($parameters, $available_services_list);
-                        $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+                        $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);*/
                         
                     }else{
                         $response_msg .= 'No services available.';
@@ -1157,19 +1168,7 @@
                     mysqli_query($con, $update_sql3);
 
 
-                }
-                /*else if($context_data->upi_payment == ''){ 
-                    $total_amount_with_tax = $context_data->total_amount_with_tax;
-                    $response_msg .= 'Please complete your payment of ₹' . $total_amount_with_tax . ' securely by Clicking on the RazorPay button. Once the payment is successful, you will receive a payment confirmation. Thank you for choosing our service!';
-                    
-                    # WhatsApp
-                    $template_name = 'complete_your_payment_securely';
-                    $parameters = array();
-                    $param1 = (string) $total_amount_with_tax; 
-                    array_push($parameters, $param1); 
-                    $whatsapp_response = sendWhatsAppImageMessage($to, $template_name, $parameters);                   
-                }*/                    
-                else if($context_data->clint_strt_otp == ''){ 
+                }else if($context_data->transaction_reference != '' && $context_data->clint_strt_otp == ''){ 
                     $response_msg .= '⚠️ *Verification Required* You have not entered the six-digit work starting code yet. Please ask the assigned worker for the code and enter it to authorize the start of the work. The work cannot be started until the verification is completed. Thank you for your cooperation! 🙏';
                     
                     # WhatsApp
@@ -1186,14 +1185,14 @@
                     //$param1 = ''; 
                     //array_push($parameters, $param1); 
                     $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters); 
-                }else if($context_data->work_done_approved != '' && $context_data->review_comment == ''){ 
+                }else if($context_data->work_done_approved == 'Completed' && $context_data->review_comment == ''){ 
                     $response_msg .= "We would appreciate it if you could share your valuable feedback about our service. Your comments will help us improve and serve you better.";
 
                     # WhatsApp
                     $template_name = 'please_share_review_comment';
                     $parameters = array();                    
                     $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
-                }else if($context_data->work_done_approved != '' && $context_data->rating_number == ''){ 
+                }else if($context_data->work_done_approved == 'Completed' && $context_data->rating_number == ''){ 
                     $response_msg .= "We kindly request you to rate our service on a scale of 1 to 5, where 5 represents the highest level of satisfaction. Please reply with your preferred rating (5, 4, 3, 2, or 1).";
                     
                     # WhatsApp

@@ -145,8 +145,8 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $service_id = $context_data->service_id;
             $service_name = $context_data->service_name;
             $service_rate_per_hour = $context_data->service_rate_per_hour;
-            $booking_date_f = $context_data->booking_date_f;
-            $booking_date_t = $context_data->booking_date_t;
+            $booking_date_f = date('Y-m-d', strtotime($context_data->booking_date_f));
+            $booking_date_t = date('Y-m-d', strtotime($context_data->booking_date_t));
             $from_time = $context_data->from_time;
             $to_time = $context_data->to_time;
             $total_hours = $context_data->total_hours;
@@ -170,7 +170,7 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $order_placed_by_name = $context_data->full_name;
             $order_channel_name = $context_data->order_channel_name;
             $paid_date = date('Y-m-d');
-            $payment_mode = $context_data->payment_mode;
+            $payment_mode = '2';//$context_data->payment_mode;
             $context_data->transaction_id = $transaction_reference;                        
 
 
