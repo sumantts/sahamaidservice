@@ -8,6 +8,8 @@ $sess_user_type = $_SESSION["user_type"];
 ?>
 
 <style>
+    @import url("https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css");
+
     .star {
         font-size: 20px;
         color: #ccc;
@@ -22,6 +24,26 @@ $sess_user_type = $_SESSION["user_type"];
         font-size: 28px;
         line-height: 1;
     } 
+
+    #worker_id + .select2-container {
+        width: 100% !important;
+    }
+
+    #worker_id + .select2-container .select2-selection--single {
+        height: 38px;
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+    }
+
+    #worker_id + .select2-container .select2-selection__rendered {
+        line-height: 36px;
+        padding-left: 12px;
+    }
+
+    #worker_id + .select2-container .select2-selection__arrow {
+        height: 36px;
+        right: 4px;
+    }
 </style>
 
 <body class="">
@@ -375,5 +397,15 @@ $sess_user_type = $_SESSION["user_type"];
 </div>
 <!-- [ Main Content ] end -->
 	<?php include('common/footer.php'); ?>
-    
+
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
+    <script>
+        $(function() {
+            $('#worker_id').select2({
+                dropdownParent: $('#exampleModalLong'),
+                width: '100%',
+                placeholder: 'Select worker'
+            });
+        });
+    </script>
     <script src="schedule_log/function.js?d=<?=date('YmdHis')?>"></script>

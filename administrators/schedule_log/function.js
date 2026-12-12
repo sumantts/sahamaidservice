@@ -56,7 +56,7 @@ $('#submitForm').click(function(){
     $amount_due = 0; 
 
     $worker_id = $('#worker_id').val(); 
-    $worker_name = $('#worker_name option:selected').text(); 
+    $worker_name = $('#worker_id option:selected').text(); 
     $worker_mobile = $schedule_log.worker_mobile; 
     $order_status = $('#bill_status').val(); 
     $bill_status_name = $('#bill_status option:selected').text();
@@ -191,6 +191,7 @@ function editTableData($log_id){
             $service_id = $res1.service_id;
             $bill_type = $res1.bill_type;
             $bill_status = $res1.bill_status;
+            $worker_id = $res1.worker_id;
             
             
             setTimeout(function(){
@@ -204,7 +205,10 @@ function editTableData($log_id){
             },500);            
             setTimeout(function(){
                 $('#service_id').val($service_id).trigger('change');
-            },700);
+            },700);           
+            setTimeout(function(){
+                $('#worker_id').val($worker_id).trigger('change');
+            },900);
 
             $('#booking_date_f').val($res1.booking_date_f);
             $('#from_time').val($res1.from_time);
@@ -477,13 +481,13 @@ function configureBillStatusDd(){
     });//end ajax 
 }//end 
 
-/*****
+/*****/
 function configureWorkerUsersDd(){
     $user_type = '5';
     if(parseInt($user_type) > 0){
         $.ajax({
             method: "POST",
-            url: "attendance/function.php",
+            url: "schedule_log/function.php",
             data: { fn: "configureUsersDd", user_type: $user_type }
         })
         .done(function( res ) {
@@ -495,7 +499,7 @@ function configureWorkerUsersDd(){
                     $('#worker_id').html('');
                     $html = "<option value=''>Select</option>";
                     for($i = 0; $i < $rows.length; $i++){
-                        $html += "<option value='"+$rows[$i].id+"' data-exp_salary='"+$rows[$i].exp_salary+"'>"+$rows[$i].name+"</option>";                    
+                        $html += "<option value='"+$rows[$i].id+"' data-exp_salary='"+$rows[$i].exp_salary+"' data-phone_number='"+$rows[$i].phone_number+"'>"+$rows[$i].name+"</option>";                    
                     }//end for                
                     $('#worker_id').html($html);
                 }else{
@@ -507,10 +511,11 @@ function configureWorkerUsersDd(){
         });//end ajax
     }//end if
 }//end 
-*****/
+/*****/
 
 $('#worker_id').on('change', function(){
     $schedule_log.worker_mobile = $('#worker_id option:selected').data('phone_number'); 
+    $schedule_log.worker_name = $('#worker_id option:selected').text(); 
 })
 
 $('#div_rcv_btn').on('click', function(){
@@ -719,7 +724,7 @@ $('#building_id').on('change', function(){
                     $('#service_id').html('');
                     $html = "<option value=''>Select</option>";
                     for($i = 0; $i < $rows.length; $i++){
-                        $html += "<option value='"+$rows[$i].qs_id+"' data-rate_first='"+$rows[$i].rate_first+"' data-rate_normal='"+$rows[$i].rate_normal+"'>"+$rows[$i].service_name+"</option>";   
+                        $html += "<option value='"+$rows[$i].src_id+"' data-rate_first='"+$rows[$i].rate_first+"' data-rate_normal='"+$rows[$i].rate_normal+"'>"+$rows[$i].service_name+"</option>";   
                     }//end for
                     $('#service_id').html($html);
                 }else{
@@ -906,7 +911,7 @@ $('#total_hours, #total_amount_with_tax, #bill_type, #cgst_percent, #sgst_percen
 $(document).ready(function () {
     populateDataTable(); 
     configureClientUsersDd();  
-    //configureWorkerUsersDd(); 
+    configureWorkerUsersDd(); 
     configureBillStatusDd();
     configureWorkTypeDd();
     configureCalculationTypeeDd();

@@ -606,12 +606,24 @@
                     $sql_review_comm = "UPDATE schedule_log SET review_comment = '" .$message_text. "' WHERE transaction_id = '" .$transaction_id. "' ";
                     $result = $con->query($sql_review_comm);
                 }else if($context_data->work_done_approved == 'Completed' && $context_data->rating_number == ''){ 
-                    if($message_text >= 1 && $message_text <= 5){
+                    if($message_text == 'Excellent' || $message_text == 'Great' || $message_text == 'Good' || $message_text == 'Average' || $message_text == 'Poor'){
                         $personal_chat = false;
-                        $context_data->rating_number = $message_text;
+                        $rating_number = '';
+                        if($message_text == 'Excellent'){
+                            $rating_number = '5';
+                        }else if($message_text == 'Great'){
+                            $rating_number = '4';
+                        }else if($message_text == 'Good'){
+                            $rating_number = '3';
+                        }else if($message_text == 'Average'){
+                            $rating_number = '2';
+                        }else if($message_text == 'Poor'){
+                            $rating_number = '1';
+                        }
+                        $context_data->rating_number = $rating_number;
                         # Update DB
                         $transaction_id = $context_data->transaction_id;
-                        $sql_review_rating = "UPDATE schedule_log SET rating_number = '" .$message_text. "' WHERE transaction_id = '" .$transaction_id. "' ";
+                        $sql_review_rating = "UPDATE schedule_log SET rating_number = '" .$rating_number. "' WHERE transaction_id = '" .$transaction_id. "' ";
                         $result = $con->query($sql_review_rating);
 
                         $response_msg .= "Thank you for taking the time to share your valuable feedback and rate our service. We truly appreciate your trust and support. Your feedback motivates us to continuously improve our services and provide you with an even better experience. We look forward to serving you again!";
@@ -991,7 +1003,7 @@
                     $response_msg .= "We kindly request you to rate our service on a scale of 1 to 5, where 5 represents the highest level of satisfaction. Please reply with your preferred rating (5, 4, 3, 2, or 1).";
                     
                     # WhatsApp
-                    $template_name = 'please_enter_rating_number';
+                    $template_name = 'review_rating_with_button_click'; // OLD: please_enter_rating_number
                     $parameters = array();
                     //$param1 = ''; 
                     //array_push($parameters, $param1); 

@@ -11,6 +11,9 @@
 	//Save function start
 	if($fn == 'saveFormData'){
 		$return_result = array();
+		$worker_whatsapp_response = '';
+		$old_worker_whatsapp_response = '';
+		$wrkr_strt_otp = generateTransactionReferenceSix(6);
 		$status = true;
 		 
 		$log_id = $_POST['log_id'];
@@ -74,7 +77,88 @@
 		try {
 			if($log_id > 0){
 				$status = true;
-				$sql = "UPDATE schedule_log SET bill_status = '" .$order_status. "', bill_status_name = '" .$bill_status_name. "', paid_date = '" .$paid_date. "', payment_mode = '" .$payment_mode. "', transaction_id = '" .$transaction_id. "' WHERE log_id = '" .$log_id. "' ";
+            	$booking_id = str_pad($log_id, 4, '0', STR_PAD_LEFT);
+				$old_worker_name = 'Tanu';
+				$old_worker_mobile = '8420359853';
+				$context_data = '';
+				$context_id = '';
+				
+				$sql_old = "SELECT schedule_log.worker_name AS old_worker_name, schedule_log.worker_mobile AS old_worker_mobile, whatsapp_context.id AS context_id, whatsapp_context.context_data 
+				FROM schedule_log 
+				LEFT OUTER JOIN whatsapp_context ON schedule_log.transaction_id = whatsapp_context.transaction_reference
+				WHERE schedule_log.log_id = '" .$log_id. "' ";
+            	$result_old = mysqli_query($con, $sql_old);
+				if(mysqli_num_rows($result_old) > 0){ 
+					$row_old = mysqli_fetch_array($result_old);
+					$old_worker_name = $row_old['old_worker_name'];
+					$old_worker_mobile = $row_old['old_worker_mobile']; 
+					$context_id = $row_old['context_id']; 
+					if($row_old['context_data'] != ''){
+						$context_data = json_decode($row_old['context_data']);
+					}
+				}//end if
+
+				if($context_data != ''){
+					$context_data->worker_id = $worker_id;
+					$context_data->worker_name = $worker_name;
+					$context_data->worker_mobile = $worker_mobile;
+					$context_data->wrkr_strt_otp = $wrkr_strt_otp;
+					$clint_strt_otp = ''; 
+					$context_data->clint_strt_otp = $clint_strt_otp;
+				}//end if
+
+				if($context_id != ''){
+					$context_data1 = json_encode($context_data);
+					$sql_upd_context = "UPDATE whatsapp_context SET context_data = '" .$context_data1. "' WHERE id = '" .$context_id. "' ";
+					$result_upd_context = $con->query($sql_upd_context);
+				}//end if
+
+				# send cancel message to old worker
+				/***
+				 	Dear {{1}},
+					Please be informed that Booking ID *#{{2}}* has been cancelled by the customer.
+					You are no longer required to attend this booking or provide the requested service.
+					Thank you for your cooperation.
+				***/
+				$old_to = '+91'.$old_worker_mobile;
+				$old_template_name = 'worker_booking_cancelled_notification';
+				$old_parameters = array();
+				$old_param1 = $old_worker_name;
+				$old_param2 = $booking_id;
+				array_push($old_parameters, $old_param1);
+				array_push($old_parameters, $old_param2);
+				$old_worker_whatsapp_response = sendWhatsAppMessage($old_to, $old_template_name, $old_parameters);
+
+				# send work schedule to new worker
+				$worker_mobile = '8420359853';
+				$to = '+91'.$worker_mobile;
+				$template_name = 'worker_booking_assigned_notification';
+				$parameters = array();
+
+				$param1 = $worker_name; 
+				$param2 = '#'.$booking_id; 
+				$param3 = $service_name; 
+
+				$param4 = $client_name; 
+				$param5 = $client_mobile; 
+				$param6 = $area_location_name; 
+				$param7 = $building_name; 
+
+				$param8 = $booking_date_f.' '.$from_time.' to '.$to_time;  
+				$param9 = $wrkr_strt_otp; 
+
+				array_push($parameters, $param1); 
+				array_push($parameters, $param2); 
+				array_push($parameters, $param3); 
+				array_push($parameters, $param4); 
+				array_push($parameters, $param5); 
+				array_push($parameters, $param6); 
+				array_push($parameters, $param7); 
+				array_push($parameters, $param8); 
+				array_push($parameters, $param9); 
+				$worker_whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+
+				$sql = "UPDATE schedule_log SET bill_status = '" .$order_status. "', bill_status_name = '" .$bill_status_name. "', paid_date = '" .$paid_date. "', payment_mode = '" .$payment_mode. "', transaction_id = '" .$transaction_id. "', worker_id = '" .$worker_id."', worker_mobile = '" .$worker_mobile."', worker_name = '" .$worker_name."' WHERE log_id = '" .$log_id. "' ";
 				$result = $con->query($sql);
 			}else{				
 				$status = true;
@@ -86,7 +170,8 @@
 			die("Error occurred:" . $e->getMessage());
 		}
 		$return_result['status'] = $status;
-		
+		$return_result['worker_whatsapp_response'] = $worker_whatsapp_response;
+		$return_result['old_worker_whatsapp_response'] = $old_worker_whatsapp_response;
 		echo json_encode($return_result);
 	}//Save function end	
 
@@ -709,5 +794,36 @@
 		echo json_encode($return_array);
 	}//function end
 
+	// Users
+	if($fn == 'configureUsersDd'){ 
+		$user_type = $_POST["user_type"];
+
+		$return_array = array();
+		$status = true;
+		$mainData = array();
+		
+		$sql = "SELECT * FROM user_details WHERE user_type = '" .$user_type. "' AND quick_service = '1' ORDER BY full_name ASC";
+		$result = $con->query($sql);
+
+		if ($result->num_rows > 0) {
+			$status = true; 
+			while($row = $result->fetch_array()){
+				if($row['full_name'] != ''){
+					$data_obj = new stdClass();
+					$data_obj->id = $row['user_id'];
+					$data_obj->name = $row['full_name'];
+					$data_obj->exp_salary = $row['exp_salary'];
+					$data_obj->phone_number = $row['phone_number'];
+					array_push($mainData, $data_obj);
+				}
+			}
+		}else{
+			$status = false;			
+		}
+
+		$return_array['status'] = $status;
+		$return_array['data'] = $mainData;
+    	echo json_encode($return_array);
+	}//function end
 	
 ?>
