@@ -20,20 +20,19 @@
 		
 		try {
 			if($service_id > 0){
-				$status = true;$sql = "UPDATE service_manager SET name = '" .$serviceName. "', description = '" .$serviceDescription. "', services_photo = '" .$servicesPhoto. "' WHERE service_id = '" .$service_id. "' ";
-				$result = $mysqli->query($sql);
+				$stmt = $mysqli->prepare("UPDATE service_manager SET name = ?, description = ?, services_photo = ? WHERE service_id = ?");
+				$stmt->bind_param("sssi", $serviceName, $serviceDescription, $servicesPhoto, $service_id);
+				$status = $stmt->execute();
 			}else{
-				$sql = "INSERT INTO service_manager (name, description, services_photo) VALUES ('" .$serviceName. "', '" .$serviceDescription. "', '" .$servicesPhoto. "')";
-				$result = $mysqli->query($sql);
+				$stmt = $mysqli->prepare("INSERT INTO service_manager (name, description, services_photo) VALUES (?, ?, ?)");
+				$stmt->bind_param("sss", $serviceName, $serviceDescription, $servicesPhoto);
+				$status = $stmt->execute();
 				$insert_id = $mysqli->insert_id;
-				if($insert_id > 0){
-					$status = true;
-				}else{
-					$status = false;
-				}		
+				$status = $status && $insert_id > 0;
 			}	
-		} catch (PDOException $e) {
-			die("Error occurred:" . $e->getMessage());
+			$stmt->close();
+		} catch (mysqli_sql_exception $e) {
+			$status = false;
 		}
 		$return_result['status'] = $status;
 		sleep(2);
