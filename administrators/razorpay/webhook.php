@@ -192,13 +192,17 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
 
             //$response_msg .= 'Your booking has been confirmed successfully! Your Booking ID is: #'.$booking_id.'. Thank you for booking with us!';
 
-            # WhatsApp
-            # MSG to Client
+            # WhatsApp MSG to Client
             $template_name = 'booking_confirmtion_message';
             $parameters = array();
             $param1 = '#'.$booking_id; 
             array_push($parameters, $param1); 
             $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+
+            # Send Invoice to Client
+            $template_name = 'booking_confirm_with_invoice';  
+            $transaction_reference = base64_encode($booking_insert_id);
+            $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);
 
             # MSG to Worker
             $worker_name = $context_data->worker_name;
@@ -240,7 +244,7 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             Thank you,
             Service Management Team */
 
-            //$worker_mobile = '8420359853';
+            $worker_mobile = '8420359853';
             $to = '+91'.$worker_mobile;
             $template_name = 'worker_booking_assigned_notification';
             $parameters = array();

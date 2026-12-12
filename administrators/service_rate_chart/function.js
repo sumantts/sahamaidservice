@@ -194,7 +194,7 @@ function configureServiceAreaDd(){
                 $('#sa_id').html('');
                 $html = "<option value=''>Select</option>";
                 for($i = 0; $i < $rows.length; $i++){ 
-                    $html += "<option value='"+$rows[$i].id+"'>"+$rows[$i].name+"</option>";   
+                    $html += "<option value='"+$rows[$i].id+"'>"+$rows[$i].name+" (Pin: "+$rows[$i].pincode+")</option>";   
                                     
                 }//end for                
                 $('#sa_id').html($html);

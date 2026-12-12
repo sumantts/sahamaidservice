@@ -31,10 +31,10 @@
 			$service_id = $row['service_id'];
 			$service_name = $row['service_name'];
 			$service_rate_per_hour = $row['service_rate_per_hour'];
-			$booking_date_f = $row['booking_date_f'];
-			$booking_date_t = $row['booking_date_t'];
-			$from_time = $row['from_time'];
-			$to_time = $row['to_time'];
+			$booking_date_f = date('d-F-Y', strtotime($row['booking_date_f']));
+			$booking_date_t = date('d-F-Y', strtotime($row['booking_date_t']));
+			$from_time = date('h:i A', strtotime($row['from_time']));
+			$to_time = date('h:i A', strtotime($row['to_time']));
 			$total_hours = $row['total_hours'];
 			$total_amount = $row['total_amount'];
 			$bill_type = $row['bill_type'];
@@ -383,21 +383,21 @@
             <td><?=$service_name?></td>
         </tr>
         <tr>
-            <th>Booking Start Date</th>
+            <th>Booking Date</th>
             <td><?=$booking_date_f?></td>
         </tr>
         <tr>
-            <th>Booking Start Time</th>
-            <td><?=$from_time?></td>
+            <th>Booking Time</th>
+            <td>From: <?=$from_time?> To: <?=$to_time?></td>
         </tr>
-        <tr>
+        <!-- <tr>
             <th>Booking End Date</th>
-            <td><?=$booking_date_t?></td>
+            <td> </td>
         </tr>
         <tr>
             <th>Booking End Time</th>
-            <td><?=$to_time?></td>
-        </tr>
+            <td></td>
+        </tr> -->
     </table>
 
     <!-- Payment Information -->
@@ -424,12 +424,8 @@
         </tr>
         <tr>
             <th>Payment Mode</th>
-            <td>Online (Razorpay)</td>
-        </tr>
-        <tr>
-            <th>Payment Status</th>
-            <td><span class="payment-status"><?=strtoupper($payment_status)?></span></td>
-        </tr>
+            <td>Online (Razorpay) <span class="payment-status"><?=strtoupper($payment_status)?></span></td>
+        </tr> 
         <tr>
             <th>Service Rate per Hour</th>
             <td>₹<?=$service_rate_per_hour?></td>

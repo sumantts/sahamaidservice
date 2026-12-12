@@ -154,6 +154,7 @@
 				$data_obj = new stdClass();
 				$data_obj->id = $row['sa_id'];
 				$data_obj->name = $row['area_location'];
+				$data_obj->pincode = $row['pincode'];
 				
 				array_push($mainData, $data_obj);
 			}

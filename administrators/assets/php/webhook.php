@@ -20,7 +20,7 @@
         $data = json_decode($raw_input, true);
     
         // Optional: Log the payload for debugging/inspection
-        // file_put_contents('webhook_log.txt', $raw_input . PHP_EOL, FILE_APPEND);
+        //file_put_contents('webhook_log.txt', $raw_input . PHP_EOL, FILE_APPEND);
     
         // Extract message data safely from Meta's payload structure
         if (isset($data['entry'][0]['changes'][0]['value']['messages'][0])) {
@@ -35,16 +35,23 @@
             $type = $message_obj['type'];        // text, image, document, etc.
             $whatsapp_response_n = showTypingIndicator($message_id);
     
-            // Handle text messages
+            # Handle text messages
             if ($type === 'text') {
                 $message_text = $message_obj['text']['body'];
             }
     
-            // Handle button messages
+            # Handle button messages
             if ($type === 'button') {
                 $message_text = $message_obj['button']['payload'];
             }
-            
+    
+            # Handle interactive messages
+            if ($type === 'interactive') {
+                if($message_obj['interactive']['type'] == 'list_reply'){
+                    $message_text = $message_obj['interactive']['list_reply']['id'];
+                }
+            } 
+
             # Initialize Variables
             $id = 0;
             $user_id = 0;
@@ -386,6 +393,7 @@
                         $date_parts = explode('/', $booking_date_input);
                         if(checkdate((int)$date_parts[1], (int)$date_parts[0], (int)$date_parts[2])){
                             $context_data->booking_date_f = $booking_date_input;
+                            $context_data->booking_date_t = $booking_date_input;
                             $personal_chat = false;
                         }else{
                             $booking_date_invalid = true;
@@ -542,7 +550,7 @@
                         $response_msg .= 'Have you completed the assigned work? Click Work Done to notify the client and request work completion confirmation.';
                         $worker_name = $context_data->worker_name;
                         $worker_mobile = $context_data->worker_mobile;
-                        //$worker_mobile = '8420359853'; // For testing purpose
+                        $worker_mobile = '8420359853'; // For testing purpose
                         $to = '+91'.$worker_mobile;
                         # Text message
                         $template_name = 'work_done_request_btn'; 
@@ -707,7 +715,7 @@
                     $section_rows = array(); 
 
                     if(sizeof($buildings) == 0){
-                        $sql_area = "SELECT * FROM service_area WHERE parent_sa_id = '" . $area_location_id . "' AND sa_status = '1' LIMIT 10";
+                        $sql_area = "SELECT * FROM service_area WHERE parent_sa_id = '" . $area_location_id . "' AND sa_status = '1'  AND building_name != '' LIMIT 10";
                         $result_area = mysqli_query($con, $sql_area);
                         if(mysqli_num_rows($result_area) > 0){
                             while($row_area = mysqli_fetch_array($result_area)){
@@ -819,15 +827,15 @@
                         $response_msg .= 'Please select a service from the list above.';
                         # WhatsApp
                         $whatsapp_response = sendOptionListMessage($to, $header_text, $body_text, $footer_text, $button_text, $section_title, $section_rows);
-
-                        # WhatsApp
-                        /*$template_name = 'available_services';
-                        $parameters = array();
-                        array_push($parameters, $available_services_list);
-                        $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);*/
                         
                     }else{
                         $response_msg .= 'No services available.';
+
+                        # WhatsApp
+                        $template_name = 'no_services_available';
+                        $parameters = array();
+                        array_push($parameters, $available_services_list);
+                        $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
                     }
                 }else if($context_data->booking_date_f == ''){
                     if($booking_date_invalid){
@@ -1017,9 +1025,8 @@
         http_response_code(200);
         echo $response_msg;
         echo $whatsapp_response;
-
-        //$whatsapp_response_en = json_encode($whatsapp_response);
-        //file_put_contents('webhook_log.txt', $whatsapp_response_n . PHP_EOL, FILE_APPEND);
+        file_put_contents('webhook_log.txt', $response_msg . PHP_EOL, FILE_APPEND);
+        file_put_contents('webhook_log.txt', $whatsapp_response . PHP_EOL, FILE_APPEND); 
         
     }
 
