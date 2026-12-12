@@ -62,12 +62,20 @@
         <h4>Our Services</h4>
         <ul>
           <?php 
-            for($l = 0; $l < sizeof($services); $l++){
+            $max_svc_length = 5;
+            if(sizeof($services) < $max_svc_length){
+              $max_svc_length = sizeof($services);
+            }
+            for($l = 0; $l < $max_svc_length; $l++){
           ?>
           <li><i class="bx bx-chevron-right"></i> <a href="?p=services"><?=$services[$l]->name?></a></li>
-          <?php } ?>
-          <!-- <li><i class="bx bx-chevron-right"></i> <a href="#">Web Development</a></li>
-          <li><i class="bx bx-chevron-right"></i> <a href="#">Product Management</a></li>-->
+          <?php 
+          }//end for
+
+          if(sizeof($services) > $max_svc_length){?>
+          <li><i class="bx bx-chevron-right"></i> <a href="?p=services">View All Services</a></li>
+          <?php } ?> 
+          <!-- <li><i class="bx bx-chevron-right"></i> <a href="#">Product Management</a></li>-->
         </ul>
       </div>
     <?php } ?>
@@ -110,6 +118,9 @@
 <!-- End Footer -->
 
 <div id="preloader"></div>
+<a href="https://wa.me/918906161591" class="whatsapp-float d-flex align-items-center justify-content-center" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">
+  <i class="bi bi-whatsapp" aria-hidden="true"></i>
+</a>
 <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
 
 <!-- Modal -->
