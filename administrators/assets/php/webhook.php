@@ -20,7 +20,7 @@
         $data = json_decode($raw_input, true);
     
         // Optional: Log the payload for debugging/inspection
-        //file_put_contents('webhook_log.txt', $raw_input . PHP_EOL, FILE_APPEND);
+        file_put_contents('webhook_log.txt', $raw_input . PHP_EOL, FILE_APPEND);
     
         // Extract message data safely from Meta's payload structure
         if (isset($data['entry'][0]['changes'][0]['value']['messages'][0])) {
@@ -91,8 +91,7 @@
                 $full_name = $contact_obj['profile']['name'];                
 
                 # If new then insert the user details in the database
-                if($user_id == 0){
-                    
+                if($user_id == 0){                    
                     if(filter_var($full_name, FILTER_VALIDATE_EMAIL)){
                         $email_id = $full_name;
                     }else{
@@ -101,7 +100,6 @@
                     }
                     $password = bin2hex(random_bytes(4)); // Generate a random password
                     $user_type = '4'; // Set user type as customer
-                    //$phone_number = substr((string)$context_data->phone_number, 2);
 
                     $insert_sql = "INSERT INTO user_details (user_type, full_name, email_id, phone_number) VALUES ('" . $user_type . "', '" . $full_name . "', '" . $email_id . "', '" . $phone_number . "')";
                     mysqli_query($con, $insert_sql);
@@ -111,8 +109,6 @@
                     $context_data->available_workers = array();
                     $update_sql = "UPDATE whatsapp_context SET user_id = '" . $user_id . "',  full_name = '" . $full_name . "' WHERE id = '" . $id . "'";
                     mysqli_query($con, $update_sql);
-
-                    //$response_msg .= 'Thank you, ' . $context_data->full_name . '. Your details have been saved.';
                 }
             }//end if
             
@@ -127,14 +123,20 @@
                 $context_data->area_location_name = '';
                 $context_data->area_location_page_no = '';
                 $context_data->area_location_slno = '';
+                $context_data->area_loc_current_page = '1';
+                $context_data->area_loc_total_page = '';
                 $context_data->building_id = ''; //Building ID
                 $context_data->building_name = '';
                 $context_data->building_name_page_no = '';
                 $context_data->building_slno = ''; 
+                $context_data->building_current_page = '1';
+                $context_data->building_total_page = '';
                 $context_data->service_id = ''; //Service ID
                 $context_data->service_name = '';
                 $context_data->service_name_page_no = ''; 
-                $context_data->service_slno = '';
+                $context_data->service_slno = ''; 
+                $context_data->service_current_page = '1';
+                $context_data->service_total_page = '';
                 $context_data->service_rate_per_hour = '';
                 $context_data->booking_date_f = ''; //Booking Date
                 $context_data->booking_date_t = '';
@@ -265,102 +267,90 @@
                     }
                 }else if($context_data->area_location_id == ''){
                     if(!is_numeric($message_text)){
-                        $response_msg .= 'Invalid input. Please enter a valid serial number corresponding to your preferred area location.';
-
-                        # WhatsApp
-                        $template_name = 'invalid_area_location_id';
-                        $parameters = array();
-                        $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
-                        
+                        if($message_text == 'more'){
+                            $personal_chat = false;
+                            $context_data->area_location_id = '';
+                            $context_data->area_location_name = '';
+                            $response_msg .= 'View more location';
+                        }
                     }else{
                         $personal_chat = false;
-                        $area_locations = $context_data->area_locations;
-                        $area_location_index = '';//(int)$message_text - 1; // Convert to zero-based index
-                        $location_match = false;
-                        $selected_area = '';
+                        $selected_area_location = '';
 
-                        if(sizeof($area_locations) > 0){
-                            for($i = 0; $i < sizeof($area_locations); $i++){
-                                if($area_locations[$i]->sa_id == $message_text){
-                                    $location_match = true;
-                                    $selected_area = $area_locations[$i];
-                                    break;
-                                }
-                            }//end for
-                        }
+                        $sql_area_search = "SELECT * FROM service_area WHERE sa_id = '" .$message_text. "' ";
+                        $result_area_search = mysqli_query($con, $sql_area_search);
+                        if(mysqli_num_rows($result_area_search) > 0){
+                            $row_area_search = mysqli_fetch_array($result_area_search);
+                            $sa_id = $row_area_search['sa_id'];
+                            $area_location = $row_area_search['area_location'];
+                            $pincode = $row_area_search['pincode'];
+                            $street_name = $row_area_search['street_name'];
+                            $landmark = $row_area_search['landmark']; 
 
-                        if($location_match == true){                            
-                            $context_data->area_location_slno = $selected_area->sa_id;
-                            $context_data->area_location_id = $selected_area->sa_id;
-                            $context_data->area_location_name = $selected_area->area_location;
-                            $response_msg .= 'Your selected area location has been successfully set to: ' . $selected_area->area_location . '.';
-                        }else{
-                            $response_msg .= 'Invalid input. Please enter a valid serial number corresponding to your preferred area location.';
+                            $context_data->area_location_id = $message_text;
+                            $selected_area_location = 'Location: '.$area_location.', Pincode: '.$pincode.', Street: '.$street_name.', Landmark: '.$landmark;
+                            $context_data->area_location_name = $selected_area_location;
 
-                            # WhatsApp
-                            $template_name = 'invalid_area_location_id';
-                            $parameters = array();
-                            $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
-                        }
-                    }
+                            
+                            $response_msg .= 'Your selected area location has been successfully set to: ' . $selected_area_location . '.';
+                        }//end if
+                    }//end if 
                 }else if($context_data->building_id == ''){
                     if(!is_numeric($message_text)){
-                        $response_msg .= 'Invalid input. Please enter a valid serial number for your building.';
-                        
-                        # WhatsApp
-                        $template_name = 'invalid_building_id';
-                        $parameters = array();
-                        $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+                        if($message_text == 'more'){
+                            $personal_chat = false;
+                            $context_data->building_id = '';
+                            $context_data->building_name = '';
+                            $response_msg .= 'View More Building';
+                        }
                     }else{
                         $personal_chat = false;
-                        $buildings = $context_data->buildings;
-                        $building_index = '';
-                        $selected_building = '';
-                        $building_match = false;
 
-                        if(sizeof($buildings) > 0){
-                            for($i = 0; $i < sizeof($buildings); $i++){
-                                if($buildings[$i]->sa_id == $message_text){
-                                    $building_match = true;
-                                    $selected_building = $buildings[$i];
-                                    break;
-                                }//end if
-                            }//end for
+                        $sql_area_search = "SELECT * FROM service_area WHERE sa_id = '" .$message_text. "' ";
+                        $result_area_search = mysqli_query($con, $sql_area_search);
+                        if(mysqli_num_rows($result_area_search) > 0){
+                            $row_area_search = mysqli_fetch_array($result_area_search);
+                            $building_name = $row_area_search['building_name']; 
+
+                            $context_data->building_id = $message_text; 
+                            $context_data->building_name = $building_name;
+
+                            $response_msg .= 'Your selected building has been successfully set to: ' . $building_name . '.';
                         }//end if
-
-
-                        if($building_match == true){
-                            $context_data->building_id = $selected_building->sa_id;
-                            $context_data->building_name = $selected_building->building_name;
-                            $context_data->building_slno = $selected_building->sa_id;
-                            $response_msg .= 'Your selected building has been successfully set to: ' . $selected_building->building_name . '.';
-                        }else{
-                            $response_msg .= 'Invalid input. Please enter a valid serial number for your building.';
-                        
-                            # WhatsApp
-                            $template_name = 'invalid_building_id';
-                            $parameters = array();
-                            $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
-                        }
-                    }
+                    }//end if 
                 }else if($context_data->service_id == ''){
-                    $services = $context_data->services;
-                    $service_index = '';
-                    $selected_service = '';
-                    $service_match = false;
-
-                    if(sizeof($services) > 0){
-                        for($i = 0; $i < sizeof($services); $i++){
-                            if($services[$i]->src_id == $message_text){
-                                $service_match = true;
-                                $selected_service = $services[$i];
-                                break;
-                            }
-                        }//end for
-                    }//end if
-
-                    if($service_match == true){
+                    if(!is_numeric($message_text)){
+                        if($message_text == 'more'){
+                            $personal_chat = false;
+                            $context_data->service_id = '';
+                            $context_data->service_name = '';
+                            $response_msg .= 'View More Service';
+                        }
+                    }else{
                         $personal_chat = false;
+                        $rate_first = '';
+                        $rate_normal = '';  
+                        $service_name = '';
+
+                        $area_location_id = $context_data->area_location_id;
+                        $building_id = $context_data->building_id;
+                        
+                        $sql = "SELECT service_rate_chart.src_id, service_rate_chart.qs_id, service_rate_chart.qs_id, service_rate_chart.sa_id, service_rate_chart.sa_id_child, service_rate_chart.rate_first, service_rate_chart.rate_normal, quick_services.service_name, quick_services.svc_included, quick_services.svc_not_included FROM service_rate_chart JOIN quick_services ON service_rate_chart.qs_id = quick_services.qs_id WHERE service_rate_chart.sa_id = '" . $area_location_id . "' AND service_rate_chart.sa_id_child = '" . $building_id . "' AND service_rate_chart.src_id = '" .$message_text. "' ";
+                        $result = $con->query($sql);
+
+                        if ($result->num_rows > 0) {
+                            $row = $result->fetch_array();
+                            $src_id = $row['src_id'];   
+                            $service_name = $row['service_name'];   
+                            $rate_first = $row['rate_first'];   
+                            $rate_normal = $row['rate_normal'];
+
+                            $context_data->service_id = $src_id;
+                            $context_data->service_name = $service_name; 
+                            
+                        }//end if
+                        $response_msg .= 'Service has been set to: ' . $service_name . '.';
+                        
                         #check first time or not
                         $first_order = true;
                         $select_sql = "SELECT * FROM schedule_log WHERE client_mobile = '" .$phone_number. "' ";
@@ -368,25 +358,15 @@
                         if(mysqli_num_rows($result2) > 0){ 
                             $first_order = false;
                         }
-                        
-                        $context_data->service_id = $selected_service->src_id;
-                        $context_data->service_name = $selected_service->service_name;
-                        $context_data->service_slno = $selected_service->src_id;
 
                         if($first_order == true){
-                            $context_data->service_rate_per_hour = $selected_service->rate_first;
+                            $context_data->service_rate_per_hour = $rate_first;
                         }else{
-                            $context_data->service_rate_per_hour = $selected_service->rate_normal;
+                            $context_data->service_rate_per_hour = $rate_normal;
                         }
-                        $response_msg .= 'Service has been set to: ' . $selected_service->service_name . '.';
-                    }else{
-                        $response_msg .= 'Invalid input. Please enter a valid serial number for your service.';
                         
-                        # WhatsApp
-                        $template_name = 'invalid_service_id';
-                        $parameters = array();
-                        $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
-                    }
+                    }//end if
+
                 }else if($context_data->booking_date_f == ''){
                     $booking_date_input = trim($message_text);
                     if(preg_match('/^\d{2}\/\d{2}\/\d{4}$/', $booking_date_input) === 1){
@@ -646,149 +626,154 @@
                     $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
                 }else if($context_data->area_location_id == ''){
                     $whatsapp_response_n = showTypingIndicator($message_id);
-                    # Fetch area location name from database
-                    $area_locations = array();
-                    $area_locations = $context_data->area_locations;
-                    
+
+                    # Fetch area location name from database                    
                     $header_text = 'Choose Location';
                     $body_text = 'We provide our services in the following locations.';
                     $footer_text = 'Please select an option to proceed.';
                     $button_text = 'Select Location';
                     $section_title = 'Service Locations:';
                     $section_rows = array(); 
+                    $area_loc_current_page = $context_data->area_loc_current_page;
+                    $limit = 9;
+                    $total_records = 0;
+                    $area_loc_total_page = 0;
+                    $offset = ($area_loc_current_page - 1) * $limit;
+                    
+                    $sql_area_all = "SELECT * FROM service_area WHERE parent_sa_id = '0' AND sa_status = '1'";
+                    $result_area_all = mysqli_query($con, $sql_area_all);
+                    if(mysqli_num_rows($result_area_all) > 0){
+                        $total_records = mysqli_num_rows($result_area_all);
+                        $area_loc_total_page = ceil($total_records / $limit);
+                        $context_data->area_loc_total_page = $area_loc_total_page;
+                    }//end total record
                     
 
-                    if(sizeof($area_locations) == 0){
-                        $sql_area = "SELECT * FROM service_area WHERE parent_sa_id = '0' AND sa_status = '1' LIMIT 10";
-                        $result_area = mysqli_query($con, $sql_area);
-                        if(mysqli_num_rows($result_area) > 0){
-                            while($row_area = mysqli_fetch_array($result_area)){
-                                $sa_id = $row_area['sa_id'];
-                                $area_location = $row_area['area_location'];
-                                $pincode = $row_area['pincode'];
-                                $street_name = $row_area['street_name'];
-                                $landmark = $row_area['landmark'];
-
-                                $area_location_obj = new stdClass();
-                                $area_location_obj->sa_id = $sa_id;
-                                $area_location_obj->area_location = $area_location;
-                                $area_location_obj->pincode = $pincode; 
-                                $area_location_obj->street_name = $street_name;
-                                $area_location_obj->landmark = $landmark;
-
-                                array_push($area_locations, $area_location_obj);
-                            }
-                        }
-                        $context_data->area_locations = $area_locations;
-                    }//end if
-
-                    $service_area_list = '';
-                    if(sizeof($area_locations) > 0){
+                    $sql_area = "SELECT * FROM service_area WHERE parent_sa_id = '0' AND sa_status = '1' LIMIT $limit OFFSET $offset";
+                    $result_area = mysqli_query($con, $sql_area);
+                    if(mysqli_num_rows($result_area) > 0){
                         $response_msg .= 'Our service is available in the following areas: '. "\n";
                         $sl = 1;
-                        foreach($area_locations as $area){                           
+
+                        while($row_area = mysqli_fetch_array($result_area)){
+                            $sa_id = $row_area['sa_id'];
+                            $area_location = $row_area['area_location'];
+                            $pincode = $row_area['pincode'];
+                            $street_name = $row_area['street_name'];
+                            $landmark = $row_area['landmark'];    
+
                             # 1st part is working for WhatsApp List Message
                             $section_row = new stdClass();
-                            $section_row->id = $area->sa_id;
-                            $section_row->title = mb_substr((string) $area->area_location, 0, 24, 'UTF-8');
-                            $description = "Pin: ".$area->pincode . ", Street:" . $area->street_name . ", Landmark: " . $area->landmark;
+                            $section_row->id = $sa_id;
+                            $section_row->title = mb_substr((string) $area_location, 0, 24, 'UTF-8');
+                            $description = "Pin: ".$pincode . ", Street:" . $street_name . ", Landmark: " . $landmark;
                             $section_row->description = mb_substr($description, 0, 72, 'UTF-8');
                             array_push($section_rows, $section_row);
 
                             # 2nd part is for postman testing
-                            $response_msg .= $sl_array[$sl] . ' ' . $area->area_location . '(Pin: ' . $area->pincode . ')'. "\n";
-                            $service_area_list .= $sl_array[$sl] . ' ' . $area->area_location . '(Pin: ' . $area->pincode . ') ';
-                            $sl++; 
-                        }
+                            $response_msg .= $sl_array[$sl] . ' ' . $area_location . '(Pin: ' . $pincode . '), Landmark: '.$landmark. "\n";
+                            $sl++;
+                        }//end while
+
+                        if($area_loc_current_page < $area_loc_total_page){                                
+                            $section_row = new stdClass();
+                            $section_row->id = 'more';
+                            $section_row->title = 'View More Location';
+                            $section_row->description = '';
+                            array_push($section_rows, $section_row);
+
+                            # increase current page number
+                            $context_data->area_loc_current_page = $area_loc_current_page + 1;
+                        }//end if
+
                         // Remove the trailing comma and space
                         $response_msg = rtrim($response_msg, ', ');
                         # WhatsApp
                         $whatsapp_response = sendOptionListMessage($to, $header_text, $body_text, $footer_text, $button_text, $section_title, $section_rows);
-                    }
-                    $response_msg .= 'Please enter serial number of your area location from the above list.';
+                    }//end if
 
-                    # WhatsApp
-                    /*$template_name = 'service_area_location';
-                    $parameters = array();
-                    array_push($parameters, $service_area_list);
-                    $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);*/
+                    $response_msg .= 'Please enter serial number of your area location from the above list.';
 
                 }else if($context_data->building_id == ''){
                     # Fetch Building name from database based on location
                     $area_location_id = $context_data->area_location_id;
-                    $buildings = array();
-                    $buildings = $context_data->buildings;
+                    $building_current_page = $context_data->building_current_page;
+                    
+                    $limit = 9;
+                    $total_records = 0;
+                    $building_total_page = 0;
+                    $offset = ($building_current_page - 1) * $limit;
+                    
+                    $sql_build_all = "SELECT * FROM service_area WHERE parent_sa_id = '" . $area_location_id . "' AND sa_status = '1'";
+                    $result_build_all = mysqli_query($con, $sql_build_all);
+                    if(mysqli_num_rows($result_build_all) > 0){
+                        $total_records = mysqli_num_rows($result_build_all);
+                        $building_total_page = ceil($total_records / $limit);
+                        $context_data->building_total_page = $building_total_page;
+                    }//end total record
                                        
                     $header_text = 'Choose Building';
                     $body_text = 'We provide our services in the following Buildings.';
                     $footer_text = 'Please select an option to proceed.';
                     $button_text = 'Select Building';
                     $section_title = 'Service Building:';
-                    $section_rows = array(); 
+                    $section_rows = array();
 
-                    if(sizeof($buildings) == 0){
-                        $sql_area = "SELECT * FROM service_area WHERE parent_sa_id = '" . $area_location_id . "' AND sa_status = '1'  AND building_name != '' LIMIT 10";
-                        $result_area = mysqli_query($con, $sql_area);
-                        if(mysqli_num_rows($result_area) > 0){
-                            while($row_area = mysqli_fetch_array($result_area)){
-                                $sa_id = $row_area['sa_id'];
-                                $area_location = $row_area['area_location'];
-                                $pincode = $row_area['pincode'];
-                                $street_name = $row_area['street_name'];
-                                $landmark = $row_area['landmark'];
-                                $building_name = $row_area['building_name'];
-
-                                $building_obj = new stdClass();
-                                $building_obj->sa_id = $sa_id;
-                                $building_obj->area_location = $area_location;
-                                $building_obj->pincode = $pincode;
-                                $building_obj->street_name = $street_name;
-                                $building_obj->landmark = $landmark;
-                                $building_obj->building_name = $building_name;
-                                $building_obj->street_name = $street_name;
-                                $building_obj->landmark = $landmark;
-
-                                array_push($buildings, $building_obj);
-                            }
-                        }
-                        $context_data->buildings = $buildings;
-                    }//end if
-
-                    $available_building = '';
-                    if(sizeof($buildings) > 0){
-                        $response_msg .= 'Our service is available in the following buildings: '. "\n";
+                    $sql_area = "SELECT * FROM service_area WHERE parent_sa_id = '" . $area_location_id . "' AND sa_status = '1' LIMIT $limit OFFSET $offset";
+                    $result_area = mysqli_query($con, $sql_area);
+                    if(mysqli_num_rows($result_area) > 0){
                         $sl = 1;
-                        foreach($buildings as $building){                           
+                        while($row_area = mysqli_fetch_array($result_area)){
+                            $sa_id = $row_area['sa_id'];
+                            $building_name = $row_area['building_name'];
+
                             # 1st part is working for WhatsApp List Message
                             $section_row = new stdClass();
-                            $section_row->id = $building->sa_id;
-                            $section_row->title = mb_substr((string) $building->building_name, 0, 24, 'UTF-8');
+                            $section_row->id = $sa_id;
+                            $section_row->title = mb_substr((string) $building_name, 0, 24, 'UTF-8');
                             array_push($section_rows, $section_row);
 
                             # 2nd part is for postman testing
-                            $response_msg .= $sl_array[$sl] . ' ' . $building->building_name . ''. "\n";
-                            $available_building .= $sl_array[$sl] . ' ' . $building->building_name . ' ';
-                            $sl++;
-                        }
+                            $response_msg .= $sl_array[$sl] . ' ' . $building_name . ''. "\n";
+                            $sl++; 
+                        }//end while                    
+
+                        if($building_current_page < $building_total_page){                                
+                            $section_row = new stdClass();
+                            $section_row->id = 'more';
+                            $section_row->title = 'View More Building';
+                            array_push($section_rows, $section_row);
+
+                            # increase current page number
+                            $context_data->building_current_page = $building_current_page + 1;
+                        }//end if
+                        
                         // Remove the trailing comma and space
                         $response_msg = rtrim($response_msg, ', ');
+                        $response_msg .= 'Please enter serial number of your building from the above list.';
+
                         # WhatsApp
                         $whatsapp_response = sendOptionListMessage($to, $header_text, $body_text, $footer_text, $button_text, $section_title, $section_rows);
 
-                    }
-
-                    $response_msg .= 'Please enter serial number of your building from the above list.';
-
-                    # WhatsApp
-                    /*$template_name = 'service_available_building';
-                    $parameters = array();
-                    array_push($parameters, $available_building);
-                    $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);*/
+                    }//end if
                 }else if($context_data->service_id == ''){
                     # fetch Service name from database based on location and building
                     $area_location_id = $context_data->area_location_id;
                     $building_id = $context_data->building_id;
-                    $services = $context_data->services;
+                    $service_current_page = $context_data->service_current_page;
+                    
+                    $limit = 9;
+                    $total_records = 0;
+                    $service_total_page = 0;
+                    $offset = ($service_current_page - 1) * $limit;
+                    
+                    $sql_service_all = "SELECT service_rate_chart.src_id, service_rate_chart.qs_id, service_rate_chart.qs_id, service_rate_chart.sa_id, service_rate_chart.sa_id_child, service_rate_chart.rate_first, service_rate_chart.rate_normal, quick_services.service_name, quick_services.svc_included, quick_services.svc_not_included FROM service_rate_chart JOIN quick_services ON service_rate_chart.qs_id = quick_services.qs_id WHERE service_rate_chart.sa_id = '" . $area_location_id . "' AND service_rate_chart.sa_id_child = '" . $building_id . "' AND quick_services.svc_status = '1' ";
+                    $result_service_all = mysqli_query($con, $sql_service_all);
+                    if(mysqli_num_rows($result_service_all) > 0){
+                        $total_records = mysqli_num_rows($result_service_all);
+                        $service_total_page = ceil($total_records / $limit);
+                        $context_data->service_total_page = $service_total_page;
+                    }//end total record
                                        
                     $header_text = 'Choose Service';
                     $body_text = 'Kindly select the service you would like to avail from the options listed below.';
@@ -797,58 +782,43 @@
                     $section_title = 'Services:';
                     $section_rows = array(); 
                     
-                    if(sizeof($services) == 0){
-                        $sql = "SELECT service_rate_chart.src_id, service_rate_chart.qs_id, service_rate_chart.qs_id, service_rate_chart.sa_id, service_rate_chart.sa_id_child, service_rate_chart.rate_first, service_rate_chart.rate_normal, quick_services.service_name, quick_services.svc_included, quick_services.svc_not_included FROM service_rate_chart JOIN quick_services ON service_rate_chart.qs_id = quick_services.qs_id WHERE service_rate_chart.sa_id = '" . $area_location_id . "' AND service_rate_chart.sa_id_child = '" . $building_id . "' AND quick_services.svc_status = '1' ";
-                        $result = $con->query($sql);
+                    //if(sizeof($services) == 0){
+                    $sql = "SELECT service_rate_chart.src_id, service_rate_chart.qs_id, service_rate_chart.qs_id, service_rate_chart.sa_id, service_rate_chart.sa_id_child, service_rate_chart.rate_first, service_rate_chart.rate_normal, quick_services.service_name, quick_services.svc_included, quick_services.svc_not_included FROM service_rate_chart JOIN quick_services ON service_rate_chart.qs_id = quick_services.qs_id WHERE service_rate_chart.sa_id = '" . $area_location_id . "' AND service_rate_chart.sa_id_child = '" . $building_id . "' AND quick_services.svc_status = '1' LIMIT $limit OFFSET $offset";
+                    $result = $con->query($sql);
 
-                        if ($result->num_rows > 0) {
-                            $status = true; 
-                            while($row = $result->fetch_array()){
-                                $service = new stdClass();
-                                $service->src_id = $row['src_id'];
-                                $service->qs_id = $row['qs_id'];
-                                $service->rate_first = $row['rate_first']; 
-                                $service->rate_normal = $row['rate_normal']; 
-                                $service->service_name = $row['service_name']; 
-                                $service->svc_included = json_decode($row['svc_included']); 
-                                $service->svc_not_included = json_decode($row['svc_not_included']);
-                                
-                                array_push($services, $service);
-                            }
-                        }
-                    }//end if              
-                    
-                    if(sizeof($services) > 0){
-                        $available_services_list = '';
-                        $context_data->services = $services;
-                        $response_msg .= 'Available services are: '. "\n";
+                    if ($result->num_rows > 0) {
+                        $status = true; 
                         $sl = 1;
-                        foreach($services as $service){                           
+                        while($row = $result->fetch_array()){
+                            $src_id = $row['src_id'];   
+                            $service_name = $row['service_name'];  
+
                             # 1st part is working for WhatsApp List Message
                             $section_row = new stdClass();
-                            $section_row->id = $service->src_id;
-                            $section_row->title = mb_substr((string) $service->service_name, 0, 24, 'UTF-8');
+                            $section_row->id = $src_id;
+                            $section_row->title = mb_substr((string) $service_name, 0, 24, 'UTF-8');
                             array_push($section_rows, $section_row);
 
                             # 2nd part for postman testing
-                            $response_msg .= $sl_array[$sl] . ' ' . $service->service_name . ''. "\n";
-                            $available_services_list .= $sl_array[$sl] . ' ' . $service->service_name . ' ';
+                            $response_msg .= $sl_array[$sl] . ' ' . $service_name . ''. "\n"; 
                             $sl++;
-                        }
+                        }                   
+
+                        if($service_current_page < $service_total_page){                                
+                            $section_row = new stdClass();
+                            $section_row->id = 'more';
+                            $section_row->title = 'View More Service';
+                            array_push($section_rows, $section_row);
+
+                            # increase current page number
+                            $context_data->service_current_page = $service_current_page + 1;
+                        }//end if
 
                         $response_msg .= 'Please select a service from the list above.';
                         # WhatsApp
                         $whatsapp_response = sendOptionListMessage($to, $header_text, $body_text, $footer_text, $button_text, $section_title, $section_rows);
-                        
-                    }else{
-                        $response_msg .= 'No services available.';
+                    }//end if
 
-                        # WhatsApp
-                        $template_name = 'no_services_available';
-                        $parameters = array();
-                        array_push($parameters, $available_services_list);
-                        $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
-                    }
                 }else if($context_data->booking_date_f == ''){
                     if($booking_date_invalid){
                         $response_msg .= 'The date entered is invalid. Please provide a valid date in DD/MM/YYYY format to proceed.';
@@ -1026,7 +996,6 @@
         }//end message object check
 
         # save message as personal chat
-        //file_put_contents('webhook_log.txt', 'personal_chat: ' . ($personal_chat ? 'true' : 'false') . PHP_EOL, FILE_APPEND);
         if($personal_chat == 'true'){
             $incoming_message_date_time = date('Y-m-d H:i:s');
             $insert_sql_n1 = "INSERT INTO whatsapp_chat (contact_number, contact_name, incoming_message, incoming_message_date_time) VALUES ('" . $phone_number . "', '" . $full_name . "', '" . $message_text . "', '" . $incoming_message_date_time . "')";
