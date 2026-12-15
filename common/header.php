@@ -4,10 +4,34 @@
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <?php
+    // Set fallback defaults in case a page doesn't define them
+    $seoTitle       = 'Saha Enterprise';
+    $seoDescription = 'We are providing reliable made and verify all documents properly with local agent . And also our replacement police is too easy and quickly.';
+    $seoCanonical   = 'https://sahaservices.in' . strtok($_SERVER['REQUEST_URI'], '?');
+    $seoRobots      = 'index';
+    $seoImage       = 'https://sahaservices.in/assets/img/logo.png';
+  ?>
+    <!-- Primary Meta Tags -->
+    <title><?= htmlspecialchars($seoTitle) ?></title>
+    <meta name="description" content="<?= htmlspecialchars($seoDescription) ?>">
+    <meta name="robots" content="<?= htmlspecialchars($seoRobots) ?>">
+    <link rel="canonical" href="<?= htmlspecialchars($seoCanonical) ?>">
 
-  <title><?=$title?></title>
-  <meta content="" name="description">
-  <meta content="" name="keywords">
+    <!-- Open Graph / Facebook / WhatsApp -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="<?= htmlspecialchars($seoCanonical) ?>">
+    <meta property="og:title" content="<?= htmlspecialchars($seoTitle) ?>">
+    <meta property="og:description" content="<?= htmlspecialchars($seoDescription) ?>">
+    <meta property="og:image" content="<?= htmlspecialchars($seoImage) ?>">
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?= htmlspecialchars($seoTitle) ?>">
+    <meta name="twitter:description" content="<?= htmlspecialchars($seoDescription) ?>">
+    <meta name="twitter:image" content="<?= htmlspecialchars($seoImage) ?>">
+  
+  
 
   <!-- Favicons -->
   <link href="assets/img/<?=$logo?>" rel="icon">

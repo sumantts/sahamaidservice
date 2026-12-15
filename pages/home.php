@@ -14,6 +14,28 @@
     transition: 0.4s;
     border-radius: 50px;
   }
+  .teamImage {
+    width: 200px;
+    height: 200px;
+    object-fit: cover;
+    object-position: top;
+  }
+  .workerImage {
+    margin-top: 5px;
+    margin-left: 5px; 
+    border-radius: 5px;
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    object-position: top;
+  }
+  .workerTags {
+    color: #6c757d; 
+    border: 1px solid #6c757d; 
+    margin-right: 3px;
+    padding: 5px !important;
+    border-radius: 10px;
+  }
 </style>
   
 
@@ -149,12 +171,16 @@
           <?php for($k = 0; $k < sizeof($employees); $k++){?>
             <div class="col-lg-6 mt-4" data-aos="zoom-in" data-aos-delay="300">
               <div class="member d-flex align-items-start">
-                <div class="pic"><img src="administrators/users/uploads/<?=$employees[$k]->user_img?>" class="img-fluid" alt=""></div>
+                <div class="pic"><img src="administrators/users/uploads/<?=$employees[$k]->user_img?>" class="img-fluid teamImage" alt="<?=$employees[$k]->full_name?>"></div>
                 <div class="member-info">
                   <h4><?=$employees[$k]->full_name?></h4>
                   <span>Employee</span>
-                  <p><a href="tel:<?=$employees[$k]->phone_number?>"><i class="bi bi-phone"></i> <?=$employees[$k]->phone_number?></p></a>
-                  <p><a href="mailto:<?=$employees[$k]->email_id?>"><i class="bi bi-envelope"></i> <?=$employees[$k]->email_id?></p></a>
+                  <?php if($employees[$k]->phone_number != '') { ?>
+                    <p><a href="tel:<?=$employees[$k]->phone_number?>"><i class="bi bi-phone"></i> <?=$employees[$k]->phone_number?></p></a>
+                  <?php } ?>
+                  <?php if($employees[$k]->email_id != '') { ?>
+                    <p><a href="mailto:<?=$employees[$k]->email_id?>"><i class="bi bi-envelope"></i> <?=$employees[$k]->email_id?></p></a>
+                  <?php } ?>
                   
                 </div>
               </div>
@@ -166,7 +192,7 @@
           <?php for($k = 0; $k < sizeof($partners); $k++){?>
             <div class="col-lg-6 mt-4" data-aos="zoom-in" data-aos-delay="300">
               <div class="member d-flex align-items-start">
-                <div class="pic"><img src="assets/img/team/<?=$partners[$k]->image?>" class="img-fluid" alt=""></div>
+                <div class="pic"><img src="assets/img/team/<?=$partners[$k]->image?>" class="img-fluid" alt="<?=$partners[$k]->name?>"></div>
                 <div class="member-info">
                   <h4><?=$partners[$k]->name?></h4>
                   <span><?=$partners[$k]->designation?></span>
@@ -216,26 +242,26 @@
             if(sizeof($skills_array) > 0){
               $filter_text = $skills_array[0]->sk_id;
             }
+            if($workers[$k]->full_name != '' && ($workers[$k]->state_name != '' || $workers[$k]->city_name != '' || sizeof($skills_array) > 0)) {
             ?>
             <div class="col-lg-4 mt-4" data-aos="zoom-in" data-aos-delay="300">
               <div class="member d-flex align-items-start">
-                <div class=""><img src="administrators/users/uploads/<?=$workers[$k]->user_img?>" class="img-fluid" alt="<?=$workers[$k]->full_name?>" style="margin-top: 5px;margin-left: 5px; border-radius: 5px;width: 100px;height: 130px;"></div>
+                <div class=""><img src="administrators/users/uploads/<?=$workers[$k]->user_img?>" class="img-fluid workerImage" alt="<?=$workers[$k]->full_name?>"></div>
                 <div class="member-info">
                   <h4><?=$workers[$k]->full_name?></h4>
-                  <span><?=$workers[$k]->state_name?>, <?=$workers[$k]->city_name?></span>
+                  <?php if($workers[$k]->state_name != '' || $workers[$k]->city_name != '') { ?><span><?=$workers[$k]->state_name?>, <?=$workers[$k]->city_name?></span><?php } ?>
+                  <?php if(sizeof($skills_array) > 0) { ?>
+                    <div class="social">
+                    <?php for($s = 0; $s < sizeof($skills_array); $s++) { ?>
+                        <div class="badge workerTags"><?=$skills_array[$s]->skill_name?></div>
+                    <?php } ?>
+                    </div>
+                  <?php } ?>
                   
-                  <div class="social">
-                    <?php
-                      if(sizeof($skills_array) > 0){
-                        for($s = 0; $s < sizeof($skills_array); $s++){
-                    ?>
-                    <span class="badge badge-pill" style="color: #fff;background-color: #6c757d; margin-right: 2px;"><?=$skills_array[$s]->skill_name?></span>
-                    <?php } } ?>
-                  </div>
                 </div>
               </div>
             </div>
-          <?php } ?>
+          <?php } } ?>
         </div> 
 
         <div class="text-center mt-4"><a href="?p=workers"><button type="button" id="sendMessage" class="mySpecialBtn">See More <i class="bi bi-arrow-right-short"></i></button></a></div>

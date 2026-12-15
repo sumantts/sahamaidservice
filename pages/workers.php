@@ -3,7 +3,24 @@
   include 'common/header.php';
 ?>
 <!-- End Header -->
-
+<style>
+.workerImage {
+    margin-top: 5px;
+    margin-left: 5px; 
+    border-radius: 5px;
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    object-position: top;
+  }
+  .workerTags {
+    color: #6c757d; 
+    border: 1px solid #6c757d; 
+    margin-right: 3px;
+    padding: 5px !important;
+    border-radius: 10px;
+  }
+</style>
 <section id="hero" class="d-flex align-items-center"> 
 </section>
 
@@ -47,21 +64,22 @@
             </div>
           </div>
           -->
+          <?php if($workers[$k]->full_name != '' && ($workers[$k]->state_name != '' || $workers[$k]->city_name != '' || sizeof($skills_array) > 0)) { ?>
           <div class="col-lg-4 col-md-6 portfolio-item filter-<?=$filter_text?>" style="position: absolute;left: 0px;top: 0px;">
             <div class="row g-0" style="border: 2px solid rgb(0 0 0 / 2%);border-radius: 5px;"> 
               <div class="col-md-4">
-                <img src="administrators/users/uploads/<?=$workers[$k]->user_img?>" class="img-fluid rounded-start" alt="<?=$workers[$k]->full_name?>" style="margin-top: 5px;margin-left: 5px; border-radius: 5px;width: 100px;height: 130px;">
+                <img src="administrators/users/uploads/<?=$workers[$k]->user_img?>" class="img-fluid workerImage" alt="<?=$workers[$k]->full_name?>">
               </div>
               <div class="col-md-8">
                 <div class="card-body" style="padding-left: 10px;padding-top: 5px;">
                   <h5 class="card-title"><?=$workers[$k]->full_name?></h5>
-                  <p class="card-text" style="margin-bottom: 0px;"><?=$workers[$k]->state_name?>, <?=$workers[$k]->city_name?></p>
+                  <?php if($workers[$k]->state_name != '' || $workers[$k]->city_name != '') { ?><p class="card-text" style="margin-bottom: 0px;"><?=$workers[$k]->state_name?>, <?=$workers[$k]->city_name?></p><?php } ?>
                   <p class="card-text" style="margin-bottom: 5px;">
                     <?php
                       if(sizeof($skills_array) > 0){
                         for($s = 0; $s < sizeof($skills_array); $s++){
                     ?>
-                    <span class="badge badge-pill" style="color: #fff;background-color: #6c757d;"><?=$skills_array[$s]->skill_name?></span>
+                    <div class="badge workerTags"><?=$skills_array[$s]->skill_name?></div>
                     <?php } } ?>
                     <!-- <span class="badge badge-pill" style="color: #fff;background-color: #6c757d;">Cleaning</span>
                     <span class="badge badge-pill" style="color: #fff;background-color: #6c757d;">Pet Care</span> -->
@@ -70,6 +88,7 @@
               </div>
             </div>
           </div>
+          <?php } ?>
         <?php } ?>
 
         </div>
