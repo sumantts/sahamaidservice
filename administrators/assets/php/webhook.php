@@ -411,7 +411,7 @@
                         $to_time_invalid = $to_time_input != '';
                     }
                 }else if($context_data->confirm_time == ''){
-                    if($message_text == '1'){  
+                    if($message_text == 'Proceed'){  
                         $personal_chat = false;
                         $context_data->confirm_time = $message_text;
                         $from_date = date('Y-m-d', strtotime(str_replace('/', '-', $context_data->booking_date_f)));
@@ -440,16 +440,6 @@
                                 $context_data->worker_name = $worker->full_name;
                                 $context_data->worker_mobile = $worker->phone_number;
                                 $response_msg .= 'Worker assigned: ' . $worker->full_name . '. Mobile: ' . $worker->phone_number. "\n";
-
-                                # WhatsApp
-                                /*$template_name = 'available_worker_name';
-                                $parameters = array();
-                                $param1 = $worker->full_name;
-                                $param2 = $worker->phone_number;
-                                array_push($parameters, $param1);
-                                array_push($parameters, $param2);
-                                $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);*/
-
                             }else{
                                 $context_data->confirm_time = '';
                                 $context_data->booking_date_f = '';
@@ -493,7 +483,7 @@
                         $context_data->total_amount = $total_amount;
                         $context_data->total_amount_with_tax = $total_amount_with_tax;
 
-                    }else if($message_text == '0'){
+                    }else if($message_text == 'Re-enter'){
                         $context_data->booking_date_f = '';
                         $context_data->from_time = '';
                         $context_data->booking_date_t = '';
