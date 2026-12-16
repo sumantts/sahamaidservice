@@ -914,12 +914,12 @@ $('#total_hours, #total_amount_with_tax, #bill_type, #cgst_percent, #sgst_percen
 function generateInvoicePDF($log_id){
     $.ajax({
         method: "POST",
-        url: "../generate_pdf.php",
+        url: "generate_pdf.php",
         data: { fn: "generateInvoicePDF", log_id: $log_id }
     }).done(function(res){
-        $res1 = JSON.parse(res);
-        if($res1.status == true){
-            
+        //$res1 = JSON.parse(res);
+        if(res.status == true){
+            alert(res.message);
         }else{
             
         }

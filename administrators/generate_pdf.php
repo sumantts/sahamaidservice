@@ -97,21 +97,7 @@ if($transaction_id != ''){
         $created_at = date('d-F-Y H:i A', strtotime($row2['created_at']));
         $payment_status = $row2['status'];
     }
-}//end if
-
-$student_name = 'John Doe';
-$email        = 'johndoe@example.com';
-$course       = 'Advance AI';
-
-// Validate input
-if ( $student_name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $course === '') {
-    http_response_code(422);
-    echo json_encode([
-        'status' => false,
-        'message' => 'Please provide valid student information.'
-    ]);
-    exit;
-}
+}//end if 
 
 try {
         // Initialize Dompdf
