@@ -1,5 +1,6 @@
 <?php
 	include('../assets/php/sql_conn.php');
+
 	$fn = '';
     
 	if(isset($_GET["fn"])){
@@ -164,12 +165,14 @@
 				$status = true;
 				$sql = "INSERT INTO schedule_log (client_id, client_name, client_mobile, area_location_id, area_location_name, building_id, building_name, service_id, service_name, service_rate_per_hour, booking_date_f, booking_date_t, from_time, to_time, total_hours, total_amount, bill_type, cgst_percent, cgst_amount, sgst_percent, sgst_amount, total_amount_with_tax, amount_paid, amount_due, worker_id, worker_name, worker_mobile, bill_status, bill_status_name, order_placed_date, order_placed_time, order_placed_by, order_placed_by_name, order_channel_name, paid_date, payment_mode, transaction_id) VALUES ('" .$client_id. "', '" .$client_name."', '" .$client_mobile."', '" .$area_location_id."', '" .$area_location_name."', '" .$building_id."', '" .$building_name."', '" .$service_id."', '" .$service_name."', '" .$service_rate_per_hour."', '" .$booking_date_f."', '" .$booking_date_t."', '" .$from_time."', '" .$to_time."', '" .$total_hours."', '" .$total_amount."', '" .$bill_type."', '" .$cgst_percent."', '" .$cgst_amount."', '" .$sgst_percent."', '" .$sgst_amount."', '" .$total_amount_with_tax."', '" .$amount_paid."', '" .$amount_due."', '" .$worker_id."', '" .$worker_name."', '" .$worker_mobile."', '" .$order_status."', '" .$bill_status_name."', '" .$order_placed_date."', '" .$order_placed_time. "', '" .$order_placed_by. "', '" .$order_placed_by_name. "', '" .$order_channel_name. "', '" .$paid_date. "', '" .$payment_mode. "', '" .$transaction_id. "')";
 				$result = $con->query($sql);
+                $log_id = mysqli_insert_id($con);
+
 			}
-				
 		} catch (PDOException $e) {
 			die("Error occurred:" . $e->getMessage());
 		}
 		$return_result['status'] = $status;
+		$return_result['log_id'] = $log_id;
 		$return_result['worker_whatsapp_response'] = $worker_whatsapp_response;
 		$return_result['old_worker_whatsapp_response'] = $old_worker_whatsapp_response;
 		echo json_encode($return_result);
@@ -538,9 +541,7 @@
 		$return_array['full_name'] = $full_name; 
 		
     	echo json_encode($return_array);
-	}//function end	 
-
-	
+	}//function end	 	
 
 	//Save function start
 	if($fn == 'updateAttendance'){

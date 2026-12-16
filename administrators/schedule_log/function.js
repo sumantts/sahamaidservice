@@ -144,6 +144,10 @@ $('#submitForm').click(function(){
                 $('#exampleModalLong').modal('hide');
                 populateDataTable();
                 alert('Log Saved Successfully.');
+                
+                // Generate PDF file
+                $log_id = $res1.log_id;
+                generateInvoicePDF($log_id);
             }
                             
             $('#submitForm_spinner').hide();
@@ -906,7 +910,21 @@ $('#total_hours, #total_amount_with_tax, #bill_type, #cgst_percent, #sgst_percen
     console.log('Total amount calculated: ' + $total_amount.toFixed(2));
 });
 
-
+// Generate PDF File
+function generateInvoicePDF($log_id){
+    $.ajax({
+        method: "POST",
+        url: "../generate_pdf.php",
+        data: { fn: "generateInvoicePDF", log_id: $log_id }
+    }).done(function(res){
+        $res1 = JSON.parse(res);
+        if($res1.status == true){
+            
+        }else{
+            
+        }
+    });
+}//end fun
 
 $(document).ready(function () {
     populateDataTable(); 
