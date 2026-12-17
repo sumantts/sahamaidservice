@@ -13,7 +13,7 @@
       CURLOPT_POSTFIELDS => json_encode(array(
         'messaging_product' => 'whatsapp',
         'recipient_type' => 'individual',
-        'to' => '+919432953523',
+        'to' => '+919733935161',
         'type' => 'template',
         'template' => array(
             'language' => array(
