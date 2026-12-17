@@ -9,7 +9,7 @@ use Dompdf\Dompdf;
 use Dompdf\Options;
 
 // Set JSON response header
-header('Content-Type: application/json');
+//header('Content-Type: application/json');
 
 // Only accept POST requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -106,7 +106,7 @@ try {
         $dompdf = new Dompdf($options);
 
         // Escape user input
-        $student_name = htmlspecialchars(
+        /*$student_name = htmlspecialchars(
             $student_name, ENT_QUOTES, 'UTF-8'
         );
 
@@ -116,7 +116,7 @@ try {
 
         $course = htmlspecialchars(
             $course, ENT_QUOTES, 'UTF-8'
-        );
+        );*/
 
         // HTML content
         $html = '<!DOCTYPE html>
