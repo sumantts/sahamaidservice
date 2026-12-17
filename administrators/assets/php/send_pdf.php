@@ -26,7 +26,7 @@
                     'parameters' => array(
                         array(
                             'type' => 'text',
-                            'text' => '0016',
+                            'text' => '0012',
                         ),
                     ),
                 ),
@@ -36,8 +36,8 @@
                         array(
                             'type' => 'document',
                             'document' => array(
-                                'link' => 'https://www.sahaservices.in/administrators/uploads/pdf/invoice_0016.pdf',
-                                'filename' => 'Booking_Invoice.pdf',
+                                'link' => 'https://www.sahaservices.in/administrators/uploads/pdf/invoice_0012.pdf',
+                                'filename' => 'invoice_0012.pdf',
                             ),
                         ),
                     ),

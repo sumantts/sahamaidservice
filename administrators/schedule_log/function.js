@@ -915,10 +915,10 @@ function generateInvoicePDF($log_id){
     $.ajax({
         method: "POST",
         url: "generate_pdf.php",
+        dataType: "json",
         data: { fn: "generateInvoicePDF", log_id: $log_id }
     }).done(function(res){
-        //$res1 = JSON.parse(res);
-        if(res.status == true){
+        if(res.status === true){
             alert(res.message);
         }else{
             

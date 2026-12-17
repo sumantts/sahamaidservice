@@ -1,4 +1,3 @@
-
 <?php
 # Connect DB
 include('assets/php/sql_conn.php');
