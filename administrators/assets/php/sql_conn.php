@@ -105,10 +105,10 @@
     }//end if
 	 
 	# Send message with PDF 
-    function sendWhatsAppMessagePdf($to, $template_name, $file_name, $file_path){
+    function sendWhatsAppMessagePdf($to, $template_name, $file_name, $file_path, $booking_id){
         $api_username = '1350182688181368';
         $apikey = '20fb1863-c6e8-11f1-afb3-02c8a5e042bd';
-		//$template_name = 'send_invoice_pdf';
+		//$template_name = 'send_invoice_pdf'; 'confirm_booking_with_invoice_pdf'
         $curl = curl_init();
     
 		curl_setopt_array($curl, array(
@@ -136,7 +136,7 @@
 						'parameters' => array(
 							array(
 								'type' => 'text',
-								'text' => '0012',
+								'text' => '#'.$booking_id,
 							),
 						),
 					),

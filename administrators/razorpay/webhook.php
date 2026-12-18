@@ -199,9 +199,15 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
                 $file_path = $response_data['file_path'] ?? '';
                 $file_name = $response_data['file_name'] ?? '';
             }
+            /*file_put_contents(
+                'webhook_log.txt',                
+                "file_path : " . $file_path . " file_name : " . $file_name . "\n\n",
+                FILE_APPEND | LOCK_EX
+            );*/
 
             # Send PDF file to client whatsapp number.
-            $whatsapp_response = sendWhatsAppMessagePdf($to, $template_name, $file_name, $file_path);
+            $template_name = 'send_invoice_pdf';
+            $whatsapp_response = sendWhatsAppMessagePdf($to, $template_name, $file_name, $file_path, $booking_id);
             file_put_contents(
                 'webhook_log.txt',
                 date('Y-m-d H:i:s') . "\n" .
@@ -217,10 +223,10 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             array_push($parameters, $param1); 
             $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
 
-            # Send Invoice to Client (update this part with original pdf)
-            $template_name = 'booking_confirm_with_invoice';  
+            # Send Invoice to Client (PHP HTML page link)
+            /*$template_name = 'booking_confirm_with_invoice';  
             $transaction_reference = base64_encode($booking_insert_id);
-            $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);
+            $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);*/
 
             # MSG to Worker
             $worker_name = $context_data->worker_name;
