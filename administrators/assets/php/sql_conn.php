@@ -39,8 +39,7 @@
 
 	
     
-    # Send Text Message
-	 
+    # Send Text Message	 
     function sendWhatsAppMessage($to, $template_name, $parameters){
         $api_username = '1350182688181368';
         $apikey = '20fb1863-c6e8-11f1-afb3-02c8a5e042bd';
@@ -105,6 +104,69 @@
         // return true; // For testing purposes, return true to indicate success
     }//end if
 	 
+	# Send message with PDF 
+    function sendWhatsAppMessagePdf($to, $template_name, $file_name, $file_path){
+        $api_username = '1350182688181368';
+        $apikey = '20fb1863-c6e8-11f1-afb3-02c8a5e042bd';
+		//$template_name = 'send_invoice_pdf';
+        $curl = curl_init();
+    
+		curl_setopt_array($curl, array(
+		CURLOPT_URL => 'https://partnersv1.pinbot.ai/v3/'.$api_username.'/messages',
+		CURLOPT_RETURNTRANSFER => true,
+		CURLOPT_ENCODING => '',
+		CURLOPT_MAXREDIRS => 10,
+		CURLOPT_TIMEOUT => 0,
+		CURLOPT_FOLLOWLOCATION => true,
+		CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+		CURLOPT_CUSTOMREQUEST => 'POST',
+		CURLOPT_POSTFIELDS => json_encode(array(
+			'messaging_product' => 'whatsapp',
+			'recipient_type' => 'individual',
+			'to' => $to,
+			'type' => 'template',
+			'template' => array(
+				'language' => array(
+					'code' => 'en',
+				),
+				'name' => $template_name,
+				'components' => array(
+					array(
+						'type' => 'body',
+						'parameters' => array(
+							array(
+								'type' => 'text',
+								'text' => '0012',
+							),
+						),
+					),
+					array(
+						'type' => 'header',
+						'parameters' => array(
+							array(
+								'type' => 'document',
+								'document' => array(
+									'link' => 'https://www.sahaservices.in/administrators/'.$file_path,
+									'filename' => $file_name,
+								),
+							),
+						),
+					),
+				),
+			),
+		)),
+		CURLOPT_HTTPHEADER => array(
+			'apikey: '.$apikey,
+			'Content-Type: application/json'
+		),
+		));
+		
+		$response = curl_exec($curl);
+		
+		curl_close($curl);
+		return $response;
+    }//end if
+
 
     # Send Image message via WhatsApp
     function sendWhatsAppImageMessage($to, $template_name, $parameters){

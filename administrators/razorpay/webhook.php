@@ -57,16 +57,6 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.authorize
 
     $authorized_response = json_encode($webhookData);
 
-    /*file_put_contents(
-        'webhook_log.txt',
-        date('Y-m-d H:i:s') . "\n" .
-        "event : " . $event . "\n\n".
-        "payment_id : " . $payment_id . "\n\n".
-        "order_id : " . $order_id . "\n\n".
-        "webhook_status : " . $webhook_status . "\n\n",
-        FILE_APPEND | LOCK_EX
-    );*/
-
     $update_sql3 = "UPDATE payments SET payment_id = '" . $payment_id . "', webhook_status = '" . $webhook_status . "', authorized_response = '" . $authorized_response . "', updated_at = '" . $updated_at . "' WHERE order_id = '" . $order_id . "'";
     mysqli_query($con, $update_sql3);
 }
@@ -79,17 +69,6 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
     $webhook_status = $webhookData['payload']['payment']['entity']['status'];
 
     $captured_response = json_encode($webhookData);
-
-
-    /*file_put_contents(
-        'webhook_log.txt',
-        date('Y-m-d H:i:s') . "\n" .
-        "event : " . $event . "\n\n".
-        "payment_id : " . $payment_id . "\n\n".
-        "order_id : " . $order_id . "\n\n".
-        "webhook_status : " . $webhook_status . "\n\n",
-        FILE_APPEND | LOCK_EX
-    );*/
 
     $update_sql4 = "UPDATE payments SET payment_id = '" . $payment_id . "', webhook_status = '" . $webhook_status . "',  captured_response = '" . $captured_response . "', updated_at = '" . $updated_at . "' WHERE order_id = '" . $order_id . "'";
     mysqli_query($con, $update_sql4);
@@ -189,8 +168,47 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $context_data_json = json_encode($context_data);   
             $update_sql9 = "UPDATE whatsapp_context SET context_data = '" . $context_data_json . "' WHERE transaction_reference = '" . $transaction_reference . "'";
             mysqli_query($con, $update_sql9);
+            
+            # create Invoice PDF from here
+            $curl = curl_init();
 
-            //$response_msg .= 'Your booking has been confirmed successfully! Your Booking ID is: #'.$booking_id.'. Thank you for booking with us!';
+            curl_setopt_array($curl, array(
+            CURLOPT_URL => 'https://www.sahaservices.in/administrators/generate_pdf.php',
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 0,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_POSTFIELDS =>'fn=generateInvoicePDF&log_id='.$booking_insert_id,
+            CURLOPT_HTTPHEADER => array(
+                'Content-Type: application/x-www-form-urlencoded; charset=UTF-8',
+                'Accept: application/json, text/javascript, */*; q=0.01',
+                'X-Requested-With: XMLHttpRequest',
+            ),
+            ));
+
+            $response = curl_exec($curl);
+            curl_close($curl);
+
+            $file_path = '';
+            $file_name = '';
+            $response_data = json_decode($response, true);
+            if (is_array($response_data) && ($response_data['status'] ?? false) === true) {
+                $file_path = $response_data['file_path'] ?? '';
+                $file_name = $response_data['file_name'] ?? '';
+            }
+
+            # Send PDF file to client whatsapp number.
+            $whatsapp_response = sendWhatsAppMessagePdf($to, $template_name, $file_name, $file_path);
+            file_put_contents(
+                'webhook_log.txt',
+                date('Y-m-d H:i:s') . "\n" .
+                "PDF sending response : " . $whatsapp_response . "\n\n",
+                FILE_APPEND | LOCK_EX
+            );
+
 
             # WhatsApp MSG to Client
             $template_name = 'booking_confirmtion_message';
@@ -199,7 +217,7 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             array_push($parameters, $param1); 
             $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
 
-            # Send Invoice to Client
+            # Send Invoice to Client (update this part with original pdf)
             $template_name = 'booking_confirm_with_invoice';  
             $transaction_reference = base64_encode($booking_insert_id);
             $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);
@@ -214,35 +232,6 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $booking_date_f = $context_data->booking_date_f;
             $from_time = $context_data->from_time;
             $to_time = $context_data->to_time;
-
-            /*
-            🔔 New Work Assigned
-
-            Dear {{1}} $worker_name,
-
-            A new service booking has been assigned to you.
-
-            📋 Booking Details:
-
-            🔹 Booking Number: {{2}} $booking_id
-            🔹 Service Name: {{3}} $service_name
-            🔹 Customer Name: {{4}} $full_name
-            🔹 Customer Phone: {{5}} $full_name
-            🔹 Customer Location: {{6}} $area_location_name
-            🔹 Customer Building: {{7}} $building_name
-            🔹 Scheduled Date: {{8}} $booking_date_f
-            🔹 Scheduled Time: {{9}} $from_time to $to_time
-
-            🔐 Work with: {{10}} $wrkr_strt_otp {Good Morning Sir}
-
-            Please reach the customer's location on time.
-
-            ⚠️ Important Instructions:
-            - Contact the customer before arriving.
-            - Verify the booking details.
-
-            Thank you,
-            Service Management Team */
 
             $worker_mobile = '8420359853';
             $to = '+91'.$worker_mobile;
@@ -276,13 +265,12 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $update_sql10 = "UPDATE whatsapp_context SET worker_whatsapp_response = '" . $worker_whatsapp_response . "' WHERE transaction_reference = '" . $transaction_reference . "'";
             mysqli_query($con, $update_sql10);
 
-
-            file_put_contents(
+            /*file_put_contents(
                 'webhook_log.txt',
                 date('Y-m-d H:i:s') . "\n" .
                 "whatsapp_response : " . $whatsapp_response . "\n\n",
                 FILE_APPEND | LOCK_EX
-            );
+            );*/
 
         }//end if
         
@@ -299,17 +287,6 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.failed' )
     $webhook_status = $webhookData['payload']['payment']['entity']['status'];
 
     $failed_response = json_encode($webhookData);
-
-
-    /*file_put_contents(
-        'webhook_log.txt',
-        date('Y-m-d H:i:s') . "\n" .
-        "event : " . $event . "\n\n".
-        "payment_id : " . $payment_id . "\n\n".
-        "order_id : " . $order_id . "\n\n".
-        "webhook_status : " . $webhook_status . "\n\n",
-        FILE_APPEND | LOCK_EX
-    );*/
 
     $update_sql5 = "UPDATE payments SET payment_id = '" . $payment_id . "', webhook_status = '" . $webhook_status . "',  failed_response = '" . $failed_response . "', updated_at = '" . $updated_at . "' WHERE order_id = '" . $order_id . "'";
     mysqli_query($con, $update_sql5);

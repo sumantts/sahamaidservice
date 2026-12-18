@@ -27,7 +27,7 @@ $client_id = ''; $client_name = ''; $client_mobile = ''; $area_location_id = '';
 
 $order_id = ''; $payment_id = ''; $created_at = ''; $payment_status = '';
 
-$sql = "SELECT * FROM schedule_log WHERE log_id = $log_id";
+$sql = "SELECT * FROM schedule_log WHERE log_id = '".$log_id. "'";
 $result = $con->query($sql);
 if ($result->num_rows > 0) {
     $status = true;
