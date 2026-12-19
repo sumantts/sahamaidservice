@@ -124,8 +124,15 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $service_id = $context_data->service_id;
             $service_name = $context_data->service_name;
             $service_rate_per_hour = $context_data->service_rate_per_hour;
-            $booking_date_f = date('Y-m-d', strtotime($context_data->booking_date_f));
-            $booking_date_t = date('Y-m-d', strtotime($context_data->booking_date_t));
+            
+            $booking_date_f = DateTime::createFromFormat('!d/m/Y', $context_data->booking_date_f);
+            $booking_date_t = DateTime::createFromFormat('!d/m/Y', $context_data->booking_date_t);
+            if ($booking_date_f === false || $booking_date_t === false) {
+                throw new UnexpectedValueException('Invalid booking date format; expected d/m/Y.');
+            }
+            $booking_date_f = $booking_date_f->format('Y-m-d');
+            $booking_date_t = $booking_date_t->format('Y-m-d');
+
             $from_time = $context_data->from_time;
             $to_time = $context_data->to_time;
             $total_hours = $context_data->total_hours;
@@ -199,6 +206,11 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
                 $file_path = $response_data['file_path'] ?? '';
                 $file_name = $response_data['file_name'] ?? '';
             }
+
+            # Update file name and file path into db 
+            $update_sql11 = "UPDATE schedule_log SET file_name = '" . $file_name . "', file_path = '" . $file_path . "' WHERE log_id = '" . $booking_insert_id . "'";
+            mysqli_query($con, $update_sql11);
+
             /*file_put_contents(
                 'webhook_log.txt',                
                 "file_path : " . $file_path . " file_name : " . $file_name . "\n\n",

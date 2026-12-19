@@ -449,7 +449,7 @@ try {
                 </tr> 
                 <tr>
                     <th>Service Rate per Hour</th>
-                    <td>₹'.$service_rate_per_hour.'</td>
+                    <td>Rs. '.$service_rate_per_hour.'</td>
                 </tr>
                 <tr>
                     <th>Total Hours</th>
@@ -457,11 +457,11 @@ try {
                 </tr>
                 <tr>
                     <th>CGST('.$cgst_percent.'%)</th>
-                    <td>₹'.$cgst_amount.'</td>
+                    <td>Rs. '.$cgst_amount.'</td>
                 </tr>
                 <tr>
                     <th>SGST('.$sgst_percent.'%)</th>
-                    <td>₹'.$sgst_amount.'</td>
+                    <td>Rs. '.$sgst_amount.'</td>
                 </tr>
                 <tr>
                     <th><strong>Total Amount Paid</strong></th>
