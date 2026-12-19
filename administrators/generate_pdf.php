@@ -495,7 +495,9 @@ try {
 
         // Generate unique PDF filename
         $padded_log_id = str_pad((string) $log_id, 4, '0', STR_PAD_LEFT);
-        $fileName = 'invoice_'.$padded_log_id.'.pdf';
+        $randomCode = bin2hex(random_bytes(4));
+        $timestamp = date('Ymd_His');
+        $fileName = 'invoice_'.$randomCode.'_'.$timestamp.'.pdf';
         $filePath = $uploadDir . $fileName;
 
         // Save PDF file

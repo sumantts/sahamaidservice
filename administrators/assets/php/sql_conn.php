@@ -136,7 +136,7 @@
 						'parameters' => array(
 							array(
 								'type' => 'text',
-								'text' => '#'.$booking_id,
+								'text' => $booking_id,
 							),
 						),
 					),

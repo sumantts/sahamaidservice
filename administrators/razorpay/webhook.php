@@ -206,7 +206,7 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             );*/
 
             # Send PDF file to client whatsapp number.
-            $template_name = 'send_invoice_pdf';
+            $template_name = 'send_booking_invoice';
             $whatsapp_response = sendWhatsAppMessagePdf($to, $template_name, $file_name, $file_path, $booking_id);
             file_put_contents(
                 'webhook_log.txt',
@@ -217,11 +217,11 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
 
 
             # WhatsApp MSG to Client
-            $template_name = 'booking_confirmtion_message';
+            /*$template_name = 'booking_confirmtion_message';
             $parameters = array();
             $param1 = '#'.$booking_id; 
             array_push($parameters, $param1); 
-            $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+            $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);*/
 
             # Send Invoice to Client (PHP HTML page link)
             /*$template_name = 'booking_confirm_with_invoice';  
