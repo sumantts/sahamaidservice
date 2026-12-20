@@ -79,18 +79,21 @@
 			if($log_id > 0){
 				$status = true;
             	$booking_id = str_pad($log_id, 4, '0', STR_PAD_LEFT);
+				//Start worker change part
+				$old_worker_name = '';
 				$old_worker_name = 'Tanu';
 				$old_worker_mobile = '8420359853';
 				$context_data = '';
 				$context_id = '';
 				
-				$sql_old = "SELECT schedule_log.worker_name AS old_worker_name, schedule_log.worker_mobile AS old_worker_mobile, whatsapp_context.id AS context_id, whatsapp_context.context_data 
+				$sql_old = "SELECT schedule_log.worker_id, schedule_log.worker_name AS old_worker_name, schedule_log.worker_mobile AS old_worker_mobile, whatsapp_context.id AS context_id, whatsapp_context.context_data 
 				FROM schedule_log 
 				LEFT OUTER JOIN whatsapp_context ON schedule_log.transaction_id = whatsapp_context.transaction_reference
 				WHERE schedule_log.log_id = '" .$log_id. "' ";
             	$result_old = mysqli_query($con, $sql_old);
 				if(mysqli_num_rows($result_old) > 0){ 
 					$row_old = mysqli_fetch_array($result_old);
+					$old_worker_id = $row_old['worker_id'];
 					$old_worker_name = $row_old['old_worker_name'];
 					$old_worker_mobile = $row_old['old_worker_mobile']; 
 					$context_id = $row_old['context_id']; 
@@ -108,56 +111,59 @@
 					$context_data->clint_strt_otp = $clint_strt_otp;
 				}//end if
 
-				if($context_id != ''){
-					$context_data1 = json_encode($context_data);
-					$sql_upd_context = "UPDATE whatsapp_context SET context_data = '" .$context_data1. "' WHERE id = '" .$context_id. "' ";
-					$result_upd_context = $con->query($sql_upd_context);
+				if($old_worker_id != $worker_id){
+					if($context_id != ''){
+						$context_data1 = json_encode($context_data);
+						$sql_upd_context = "UPDATE whatsapp_context SET context_data = '" .$context_data1. "' WHERE id = '" .$context_id. "' ";
+						$result_upd_context = $con->query($sql_upd_context);
+					}//end if
+
+					# send cancel message to old worker
+					/***
+						Dear {{1}},
+						Please be informed that Booking ID *#{{2}}* has been cancelled by the customer.
+						You are no longer required to attend this booking or provide the requested service.
+						Thank you for your cooperation.
+					***/
+					$old_to = '+91'.$old_worker_mobile;
+					$old_template_name = 'worker_booking_cancelled_notification';
+					$old_parameters = array();
+					$old_param1 = $old_worker_name;
+					$old_param2 = $booking_id;
+					array_push($old_parameters, $old_param1);
+					array_push($old_parameters, $old_param2);
+					$old_worker_whatsapp_response = sendWhatsAppMessage($old_to, $old_template_name, $old_parameters);
+
+					# send work schedule to new worker
+					$worker_mobile = '8420359853';
+					$to = '+91'.$worker_mobile;
+					$template_name = 'worker_booking_assigned_notification';
+					$parameters = array();
+
+					$param1 = $worker_name; 
+					$param2 = '#'.$booking_id; 
+					$param3 = $service_name; 
+
+					$param4 = $client_name; 
+					$param5 = $client_mobile; 
+					$param6 = $area_location_name; 
+					$param7 = $building_name; 
+
+					$param8 = $booking_date_f.' '.$from_time.' to '.$to_time;  
+					$param9 = $wrkr_strt_otp; 
+
+					array_push($parameters, $param1); 
+					array_push($parameters, $param2); 
+					array_push($parameters, $param3); 
+					array_push($parameters, $param4); 
+					array_push($parameters, $param5); 
+					array_push($parameters, $param6); 
+					array_push($parameters, $param7); 
+					array_push($parameters, $param8); 
+					array_push($parameters, $param9); 
+					$worker_whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
 				}//end if
-
-				# send cancel message to old worker
-				/***
-				 	Dear {{1}},
-					Please be informed that Booking ID *#{{2}}* has been cancelled by the customer.
-					You are no longer required to attend this booking or provide the requested service.
-					Thank you for your cooperation.
-				***/
-				$old_to = '+91'.$old_worker_mobile;
-				$old_template_name = 'worker_booking_cancelled_notification';
-				$old_parameters = array();
-				$old_param1 = $old_worker_name;
-				$old_param2 = $booking_id;
-				array_push($old_parameters, $old_param1);
-				array_push($old_parameters, $old_param2);
-				$old_worker_whatsapp_response = sendWhatsAppMessage($old_to, $old_template_name, $old_parameters);
-
-				# send work schedule to new worker
-				$worker_mobile = '8420359853';
-				$to = '+91'.$worker_mobile;
-				$template_name = 'worker_booking_assigned_notification';
-				$parameters = array();
-
-				$param1 = $worker_name; 
-				$param2 = '#'.$booking_id; 
-				$param3 = $service_name; 
-
-				$param4 = $client_name; 
-				$param5 = $client_mobile; 
-				$param6 = $area_location_name; 
-				$param7 = $building_name; 
-
-				$param8 = $booking_date_f.' '.$from_time.' to '.$to_time;  
-				$param9 = $wrkr_strt_otp; 
-
-				array_push($parameters, $param1); 
-				array_push($parameters, $param2); 
-				array_push($parameters, $param3); 
-				array_push($parameters, $param4); 
-				array_push($parameters, $param5); 
-				array_push($parameters, $param6); 
-				array_push($parameters, $param7); 
-				array_push($parameters, $param8); 
-				array_push($parameters, $param9); 
-				$worker_whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+				//End worker change part
 
 				$sql = "UPDATE schedule_log SET bill_status = '" .$order_status. "', bill_status_name = '" .$bill_status_name. "', paid_date = '" .$paid_date. "', payment_mode = '" .$payment_mode. "', transaction_id = '" .$transaction_id. "', worker_id = '" .$worker_id."', worker_mobile = '" .$worker_mobile."', worker_name = '" .$worker_name."' WHERE log_id = '" .$log_id. "' ";
 				$result = $con->query($sql);
@@ -173,8 +179,8 @@
 		}
 		$return_result['status'] = $status;
 		$return_result['log_id'] = $log_id;
-		$return_result['worker_whatsapp_response'] = $worker_whatsapp_response;
-		$return_result['old_worker_whatsapp_response'] = $old_worker_whatsapp_response;
+		$return_result['worker_whatsapp_response'] = json_decode($worker_whatsapp_response);
+		$return_result['old_worker_whatsapp_response'] = json_decode($old_worker_whatsapp_response);
 		echo json_encode($return_result);
 	}//Save function end	
 
@@ -185,12 +191,7 @@
 		$mainData = array();
 		$author_bio1 = '';
 		$sess_user_type = $_SESSION["user_type"];
-		$sess_user_id = $_SESSION["user_id"];
-
-		/*$where_condition = "WHERE assign_maid.assign_id > '0' ";
-		if($sess_user_type > 3){
-			$where_condition = " AND assign_maid.assign_by = '" .$sess_user_id. "' ";
-		}*/
+		$sess_user_id = $_SESSION["user_id"]; 
 
 		$sql = "SELECT * FROM schedule_log ORDER BY log_id DESC";
 
@@ -245,6 +246,7 @@
 			}
 			$review_comment = $row['review_comment'];
 			$rating_number = $row['rating_number'];
+			$file_name = $row['file_name'];
 
 			$stars = '';
 			for ($i = 1; $i <= 5; $i++) {
@@ -254,7 +256,11 @@
 					$stars .= '<span class="star">★</span>';
 				}
 			}
-				
+
+			$pdf_path = '';
+			if($file_name != ''){
+				$pdf_path = './uploads/pdf/'.$file_name;
+			}
 
 				$data[0] = $slno;
 				$data[1] = $order_channel_name.'_'.str_pad($log_id, 4, "0", STR_PAD_LEFT);
@@ -273,7 +279,13 @@
 				$data[14] = $bill_status_name;
 				$data[15] = $stars;
 				$data[16] = implode(' ', array_slice(explode(' ', $review_comment), 0, 5)) .'...';
-				$data[17] = "<a href='./schedule_log/booking_invoice.php?reference=".base64_encode($log_id)."' target='_blank' data-log_id=".$log_id."><i class='fa fa-print' aria-hidden='true' onclick='viewInvoice(".$log_id.")'></i></a> <a href='javascript: void(0)' data-log_id=".$log_id."><i class='fa fa-pencil' aria-hidden='true' onclick='editTableData(".$log_id.")'></i></a> <a href='javascript: void(0)' data-log_id='.$log_id.'><i class='fa fa-trash' aria-hidden='true' onclick='deleteTableData(".$log_id.")'></i></a>"; 
+
+				if($pdf_path != ''){
+					$data[17] = "<a href='$pdf_path' target='_blank' data-log_id=".$log_id."><i class='fa fa-print' aria-hidden='true' onclick='viewInvoice(".$log_id.")'></i></a> <a href='javascript: void(0)' data-log_id=".$log_id."><i class='fa fa-pencil' aria-hidden='true' onclick='editTableData(".$log_id.")'></i></a> <a href='javascript: void(0)' data-log_id='.$log_id.'><i class='fa fa-trash' aria-hidden='true' onclick='deleteTableData(".$log_id.")'></i></a>";
+				}else{
+					$data[17] = "<a href='javascript: void(0)' data-log_id=".$log_id."><i class='fa fa-pencil' aria-hidden='true' onclick='editTableData(".$log_id.")'></i></a> <a href='javascript: void(0)' data-log_id='.$log_id.'><i class='fa fa-trash' aria-hidden='true' onclick='deleteTableData(".$log_id.")'></i></a>";
+				}
+				
 				array_push($mainData, $data);
 				$slno++;
 			}
@@ -763,6 +775,8 @@
 		$return_array = array();
 		$status = true;
 		$mainData = array();
+		$available_workers = array();
+		$filtered_workers = array();
 		$from_date = $_POST['from_date'];
 		$to_date = $_POST['to_date'];
 		$from_time = $_POST['from_time'];
@@ -777,22 +791,73 @@
 				$data_obj->user_id = $row['user_id'];
 				$data_obj->full_name = $row['full_name']; 
 				$data_obj->phone_number = $row['phone_number']; 
+
+				$is_available = false;
+				if($row['schedule_lapses'] != ''){
+					$schedule_lapses = json_decode($row['schedule_lapses']);
+					$availableSchedule = $schedule_lapses->availableSchedule;
+					if(sizeof($availableSchedule) > 0){
+						for($i = 0; $i < sizeof($availableSchedule); $i++){
+							if($availableSchedule[$i]->status == true){
+								$lapses = array();
+								if(isset($availableSchedule[$i]->lapses)){
+									$lapses = $availableSchedule[$i]->lapses;
+									if(sizeof($lapses) > 0){
+										for($j = 0; $j < sizeof($lapses); $j++){
+											$from_add = $lapses[$j]->from_add;
+											$to_add = $lapses[$j]->to_add;
+											if($from_time >= $from_add && $to_time <= $to_add){
+												$is_available = true;
+											}//end if 5
+										}//end for 2
+									}//end if 4
+								}//end if
+							}//end if 3
+						}//end for 1
+					}//end if 2
+				}//end if 1
 				
-				array_push($mainData, $data_obj);
-			}
-			if(sizeof($mainData) > 0){
-				$status = true; 
-			}else{
-				$status = false;			
-			}
-			
-		}else{
-			$status = false;			
-		}
+				if($is_available == true){
+					array_push($available_workers, $data_obj);
+				}//end if
+			}//end while			
+		}//end if 0
+
+		//  AND (bill_status == '1' OR bill_status == '2' OR bill_status != '6' OR bill_status != '7' OR bill_status != '9') 
+		
+		if(sizeof($available_workers) > 0){
+			for($i = 0; $i < sizeof($available_workers); $i++){
+				$is_busy = false;
+				$worker_id = $available_workers[$i]->user_id;
+				$sql1 = "SELECT * FROM schedule_log WHERE worker_id = '" .$worker_id. "' AND booking_date_f <= '" .$to_date. "' AND booking_date_t >= '" .$from_date. "'";
+				$result1 = $con->query($sql1);
+				if ($result1->num_rows > 0) {
+					$status = true;
+					while($row1 = $result1->fetch_array()){
+						$booking_from_time = $row1['from_time'];
+						$booking_to_time = $row1['to_time'];
+						$booking_bill_status = $row1['bill_status'];
+
+						if(($from_time >= $booking_from_time && $from_time < $booking_to_time) || ($to_time > $booking_from_time && $to_time <= $booking_to_time)){
+							if($booking_bill_status == '1' || $booking_bill_status == '2' || $booking_bill_status != '6' || $booking_bill_status != '7' || $booking_bill_status != '9'){
+								$is_busy = true;
+							}//END IF
+						}//end if
+					}//end while
+				}//end if
+
+				if(!$is_busy){
+					array_push($filtered_workers, $available_workers[$i]);
+				}//end if
+			}//end for
+		}//end if 0
+
+
 
 		$return_array['status'] = $status;
-		$return_array['data'] = $mainData;
+		$return_array['data'] = $filtered_workers;
 		echo json_encode($return_array);
+		
 	}//function end
 
 	// Users

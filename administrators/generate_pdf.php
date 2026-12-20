@@ -465,7 +465,7 @@ try {
                 </tr>
                 <tr>
                     <th><strong>Total Amount Paid</strong></th>
-                    <td><strong>₹'.$total_amount_with_tax.'</strong></td>
+                    <td><strong>'.$total_amount_with_tax.'</strong></td>
                 </tr>
             </table>
 
@@ -506,6 +506,11 @@ try {
 
         if ($saved === false) {
             throw new Exception('Unable to save PDF file.');
+        }
+
+        $sql_update = "UPDATE schedule_log SET file_name = '" . $fileName . "', file_path = '" . $filePath . "' WHERE log_id = '" . $log_id . "'";
+        if (!$con->query($sql_update)) {
+            throw new Exception('Failed to update database with PDF path.');
         }
 
         // Return AJAX success response
