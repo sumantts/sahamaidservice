@@ -822,8 +822,6 @@
 				}//end if
 			}//end while			
 		}//end if 0
-
-		//  AND (bill_status == '1' OR bill_status == '2' OR bill_status != '6' OR bill_status != '7' OR bill_status != '9') 
 		
 		if(sizeof($available_workers) > 0){
 			for($i = 0; $i < sizeof($available_workers); $i++){
@@ -851,8 +849,6 @@
 				}//end if
 			}//end for
 		}//end if 0
-
-
 
 		$return_array['status'] = $status;
 		$return_array['data'] = $filtered_workers;

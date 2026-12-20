@@ -420,6 +420,101 @@
                         $to_time = $context_data->to_time;
 
                         $available_workers = array();
+                        $filtered_workers = array();
+
+                        $sql = "SELECT * FROM user_details WHERE user_type = '5' AND quick_service = '1' ";
+                        $result = $con->query($sql);
+
+                        if ($result->num_rows > 0) {
+                            while($row = $result->fetch_array()){
+                                $data_obj = new stdClass();
+                                $data_obj->user_id = $row['user_id'];
+                                $data_obj->full_name = $row['full_name']; 
+                                $data_obj->phone_number = $row['phone_number']; 
+
+                                $is_available = false;
+                                if($row['schedule_lapses'] != ''){
+                                    $schedule_lapses = json_decode($row['schedule_lapses']);
+                                    $availableSchedule = $schedule_lapses->availableSchedule;
+                                    if(sizeof($availableSchedule) > 0){
+                                        for($i = 0; $i < sizeof($availableSchedule); $i++){
+                                            if($availableSchedule[$i]->status == true){
+                                                $lapses = array();
+                                                if(isset($availableSchedule[$i]->lapses)){
+                                                    $lapses = $availableSchedule[$i]->lapses;
+                                                    if(sizeof($lapses) > 0){
+                                                        for($j = 0; $j < sizeof($lapses); $j++){
+                                                            $from_add = $lapses[$j]->from_add;
+                                                            $to_add = $lapses[$j]->to_add;
+                                                            if($from_time >= $from_add && $to_time <= $to_add){
+                                                                $is_available = true;
+                                                            }//end if 5
+                                                        }//end for 2
+                                                    }//end if 4
+                                                }//end if
+                                            }//end if 3
+                                        }//end for 1
+                                    }//end if 2
+                                }//end if 1
+                                
+                                if($is_available == true){
+                                    array_push($available_workers, $data_obj);
+                                }//end if
+                            }//end while			
+                        }//end if 0
+                        
+                        if(sizeof($available_workers) > 0){
+                            for($i = 0; $i < sizeof($available_workers); $i++){
+                                $is_busy = false;
+                                $worker_id = $available_workers[$i]->user_id;
+                                $sql1 = "SELECT * FROM schedule_log WHERE worker_id = '" .$worker_id. "' AND booking_date_f <= '" .$to_date. "' AND booking_date_t >= '" .$from_date. "'";
+                                $result1 = $con->query($sql1);
+                                if ($result1->num_rows > 0) {
+                                    $status = true;
+                                    while($row1 = $result1->fetch_array()){
+                                        $booking_from_time = $row1['from_time'];
+                                        $booking_to_time = $row1['to_time'];
+                                        $booking_bill_status = $row1['bill_status'];
+
+                                        if(($from_time >= $booking_from_time && $from_time < $booking_to_time) || ($to_time > $booking_from_time && $to_time <= $booking_to_time)){
+                                            if($booking_bill_status == '1' || $booking_bill_status == '2' || $booking_bill_status != '6' || $booking_bill_status != '7' || $booking_bill_status != '9'){
+                                                $is_busy = true;
+                                            }//END IF
+                                        }//end if
+                                    }//end while
+                                }//end if
+
+                                if(!$is_busy){
+                                    array_push($filtered_workers, $available_workers[$i]);
+                                }//end if
+                            }//end for
+                        }//end if 0
+
+
+                        if(sizeof($filtered_workers) > 0){
+                            $context_data->available_workers = $filtered_workers;
+                            $worker = $filtered_workers[0];
+                            $context_data->worker_id = $worker->user_id;
+                            $context_data->worker_name = $worker->full_name;
+                            $context_data->worker_mobile = $worker->phone_number;
+                            $response_msg .= 'Worker assigned: ' . $worker->full_name . '. Mobile: ' . $worker->phone_number. "\n";
+                        }else{
+                            $context_data->confirm_time = '';
+                            $context_data->booking_date_f = '';
+                            $context_data->booking_date_t = '';
+                            $context_data->from_time = '';
+                            $context_data->to_time = '';
+
+                            $context_data->available_workers = array();
+                            $response_msg .= 'No available workers for the selected time slot. Please try a different time.'; 
+                    
+                            # WhatsApp
+                            $template_name = 'no_available_workers';
+                            $parameters = array();
+                            $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);                           		
+                        }  //end if 1
+
+                        /*****
                         $sql = "SELECT * FROM user_details WHERE user_type = '5' AND quick_service = '1' ";
                         $result = $con->query($sql);
 
@@ -433,29 +528,9 @@
                                 array_push($available_workers, $data_obj);
                             }//end while
 
-                            if(sizeof($available_workers) > 0){
-                                $context_data->available_workers = $available_workers;
-                                $worker = $available_workers[0];
-                                $context_data->worker_id = $worker->user_id;
-                                $context_data->worker_name = $worker->full_name;
-                                $context_data->worker_mobile = $worker->phone_number;
-                                $response_msg .= 'Worker assigned: ' . $worker->full_name . '. Mobile: ' . $worker->phone_number. "\n";
-                            }else{
-                                $context_data->confirm_time = '';
-                                $context_data->booking_date_f = '';
-                                $context_data->booking_date_t = '';
-                                $context_data->from_time = '';
-                                $context_data->to_time = '';
-
-                                $context_data->available_workers = array();
-                                $response_msg .= 'No available workers for the selected time slot. Please try a different time.'; 
-                        
-                                # WhatsApp
-                                $template_name = 'no_available_workers';
-                                $parameters = array();
-                                $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);                           		
-                            }                        
+                                                  
                         }//end if 
+                        ****/
 
                         ## Calculate total hour
                         $from_datetime = strtotime($from_date . ' ' . $from_time);
