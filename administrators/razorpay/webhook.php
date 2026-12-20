@@ -251,7 +251,7 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $from_time = $context_data->from_time;
             $to_time = $context_data->to_time;
 
-            $worker_mobile = '8420359853';
+            //$worker_mobile = '8420359853';
             $to = '+91'.$worker_mobile;
             $template_name = 'worker_booking_assigned_notification';
             $parameters = array();

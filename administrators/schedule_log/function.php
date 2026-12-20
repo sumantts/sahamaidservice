@@ -81,8 +81,8 @@
             	$booking_id = str_pad($log_id, 4, '0', STR_PAD_LEFT);
 				//Start worker change part
 				$old_worker_name = '';
-				$old_worker_name = 'Tanu';
-				$old_worker_mobile = '8420359853';
+				$old_worker_name = '';//'Tanu';
+				$old_worker_mobile = '';//'8420359853';
 				$context_data = '';
 				$context_id = '';
 				
@@ -135,7 +135,7 @@
 					$old_worker_whatsapp_response = sendWhatsAppMessage($old_to, $old_template_name, $old_parameters);
 
 					# send work schedule to new worker
-					$worker_mobile = '8420359853';
+					//$worker_mobile = '8420359853';
 					$to = '+91'.$worker_mobile;
 					$template_name = 'worker_booking_assigned_notification';
 					$parameters = array();
