@@ -8,7 +8,7 @@ $(document).on("blur", ".form-control", function(){
 
     $serial_number = $('#serial_number').val();
 
-    if(fieldValue != '' && fieldId != 'inv_month' && fieldId != 'terms_condi' && fieldId != 'gst_percentage' && fieldId != 'paid_amount' && fieldId != 'transaction_id' && fieldId != 'bank_id' && fieldId != 'inv_id' && fieldId != 'normal_gst' && fieldId != 'qs_id' && fieldId != 'sa_id' && fieldId != 'sa_id_child'){
+    if(fieldValue != '' && fieldId != 'inv_month' && fieldId != 'terms_condi' && fieldId != 'gst_percentage' && fieldId != 'paid_amount' && fieldId != 'transaction_id' && fieldId != 'bank_id' && fieldId != 'inv_id' && fieldId != 'normal_gst' && fieldId != 'qs_id' && fieldId != 'sa_id' && fieldId != 'sa_id_child' && fieldId != 'monday_from_add' && fieldId != 'monday_to_add' && fieldId != 'tuesday_from_add' && fieldId != 'tuesday_to_add' && fieldId != 'wednesday_from_add' && fieldId != 'wednesday_to_add' && fieldId != 'thursday_from_add' && fieldId != 'thursday_to_add' && fieldId != 'friday_from_add' && fieldId != 'friday_to_add' && fieldId != 'saturday_from_add' && fieldId != 'saturday_to_add' && fieldId != 'sunday_from_add' && fieldId != 'sunday_to_add'){
         $.ajax({
             type: "POST",
             url: "users/function.php",
@@ -325,15 +325,15 @@ function configureServiceAreaDd(){
 
             if($rows.length > 0){
                 $('#sa_id').html('');
-                $html = "<option value=''>Select</option>";
+                $html = "<option value=''>Select Service Area</option>";
                 for($i = 0; $i < $rows.length; $i++){ 
-                    $html += "<option value='"+$rows[$i].id+"'>"+$rows[$i].name+"</option>";   
+                    $html += "<option value='"+$rows[$i].id+"'>"+$rows[$i].name+", Pin: "+$rows[$i].pincode+", Landmark:"+$rows[$i].landmark+" </option>";   
                                     
                 }//end for                
                 $('#sa_id').html($html);
             }else{
                 $('#sa_id').html('');
-                $html = "<option value=''>Select</option>";
+                $html = "<option value=''>Select Service Area</option>";
                 $('#sa_id').html($html);
             }//end if
         }        
@@ -341,7 +341,7 @@ function configureServiceAreaDd(){
 }//end 
 
 
-$('#qs_id, #sa_id').on('change', function(){
+/*$('#qs_id, #sa_id').on('change', function(){
     $qs_id = $('#qs_id').val();
     $sa_id = $('#sa_id').val(); 
 
@@ -395,7 +395,7 @@ $('#qs_id, #sa_id').on('change', function(){
             }//end if
         }
     });//end ajax
-});
+});*/
 
 $('#country_id').on('change', function(){
     configureStatesDd();    
@@ -1157,34 +1157,7 @@ function editTabledata(sl){
     })
     .done(function( res ) {
         $res1 = JSON.parse(res); 
-        if($res1.status == true){ 
-            $schedule_lapses = [];
-            $availableAreas = [];
-            $('#qs_id').val('').trigger('change');
-            $('#sa_id').val('').trigger('change');
-
-            $schedule_lapses = $res1.schedule_lapses;
-            $quick_service = $res1.quick_service;
-            $availableAreas = $schedule_lapses && Array.isArray($schedule_lapses.availableAreas)
-                ? $schedule_lapses.availableAreas
-                : [];
-            $availableSchedule = $schedule_lapses && Array.isArray($schedule_lapses.availableSchedule)
-                ? $schedule_lapses.availableSchedule
-                : [];
-            populateScheduleLapses($availableSchedule);
-
-            $('#quick_service').prop('checked', $quick_service == '1');
-            $('#quick_service_details').toggle($('#quick_service').is(':checked'));
-
-            if ($availableAreas.length > 0) {
-                setTimeout(function(){
-                    $('#qs_id').val($availableAreas[0].qs_id).trigger('change');
-                },1500);
-                setTimeout(function(){
-                    $('#sa_id').val($availableAreas[0].sa_id).trigger('change');
-                },2000);
-            }
-            
+        if($res1.status == true){            
             $('#serial_number').val($res1.user_id);
             
 			$('#username').val($res1.username); 
@@ -1306,6 +1279,28 @@ function editTabledata(sl){
             },200);
 			$('#caste').val($res1.caste); 
 			$('#age_category').val($res1.age_category); 
+
+            // Quick Service 
+            $quick_service = $res1.quick_service;
+            $('#quick_service').prop('checked', $quick_service == '1');
+            $('#quick_service_details').toggle($('#quick_service').is(':checked'));
+
+            //Service Area
+            $sa_id = $res1.sa_id;
+            $sa_id_child = $res1.sa_id_child;
+            $qs_id = $res1.qs_id;
+            setTimeout(function(){
+                $('#sa_id').val($sa_id).trigger('change'); 
+            },2000);
+            
+            setTimeout(function(){
+                $('#sa_id_child').val($sa_id_child).trigger('change'); 
+            },2500);
+            
+            setTimeout(function(){
+                $('#qs_id').val($qs_id).trigger('change'); 
+            },3000);
+
         }        
     });//end ajax
 }//end if 
@@ -1858,11 +1853,11 @@ function addScheduleLapse(day) {
         return;
     }
 
-    appendScheduleLapse(day, from, to);
+    appendScheduleLapse(day, from, to, null);
     $('#' + day + '_from_add, #' + day + '_to_add').val('');
 }
 
-function appendScheduleLapse(day, from, to) {
+function appendScheduleLapse(day, from, to, wsl_id) {
     var $row = $('<div>', { class: 'row mt-2' });
     var $fromInput = $('<input>', {
         type: 'time',
@@ -1880,7 +1875,8 @@ function appendScheduleLapse(day, from, to) {
     });
     var $removeLink = $('<a>', {
         href: 'javascript: void(0);',
-        class: 'schedule-lapse-remove'
+        class: 'schedule-lapse-remove',
+        'data-wsl-id': wsl_id || ''
     }).append($('<i>', { class: 'fas fa-trash' }));
 
     $row.append($('<div>', { class: 'col-md-4' }).append($fromInput));
@@ -1922,7 +1918,7 @@ function populateScheduleLapses(availableSchedule) {
         for (var lapseIndex = 0; lapseIndex < schedule.lapses.length; lapseIndex++) {
             var lapse = schedule.lapses[lapseIndex];
             if (lapse && lapse.from_add && lapse.to_add) {
-                appendScheduleLapse(schedule.day, lapse.from_add, lapse.to_add);
+                appendScheduleLapse(schedule.day, lapse.from_add, lapse.to_add, lapse.wsl_id);
             }
         }
     }
@@ -1950,11 +1946,61 @@ $(document).ready(function () {
     $(document).on('click', '.schedule-lapse-remove', function (event) {
         event.preventDefault();
         $(this).closest('.row').remove();
+
+        // call ajax with wsl_id to delete from database if needed
+        var wsl_id = $(this).data('wsl-id');
+        if (wsl_id) {
+            $.ajax({
+                type: "POST",
+                url: "users/function.php",
+                dataType: "json",
+                data: { fn: "deleteScheduleLapse", wsl_id: wsl_id }
+            })
+            .done(function( res ) {
+                if(res.status !== true){
+                    alert('Error deleting schedule lapse: ' + res.error_message);
+                }
+            });
+        }
     });
 });
 
+// Get Building names based on selected Quick Service and Service Area
+$('#sa_id').on('change', function () {
+    $user_id = $('#serial_number').val();
+    $sa_id = $('#sa_id').val();
+    $('#qs_id').val('').trigger('change'); // Reset Quick Service selection
+
+    console.log('Selected Service Area ID:', $sa_id);
+
+    if (parseInt($sa_id) > 0) {
+        $.ajax({
+            type: "POST",
+            url: "users/function.php",
+            dataType: "json",
+            data: { fn: "getBuildingNames", user_id: $user_id, sa_id: $sa_id }
+        })
+        .done(function( res ) {
+            if(res.status == true){
+                var serviceAreas = res.data;
+                var $sa_id_child = $('#sa_id_child');
+                $sa_id_child.empty();
+                $sa_id_child.append('<option value="">Select Building Name</option>');
+                serviceAreas.forEach(function(area) {
+                    $sa_id_child.append('<option value="' + area.sa_id + '">' + area.building_name + '</option>');
+                });
+            } else {
+                alert('Error: ' + res.error_message);
+            }
+        });
+    }
+});
+
+
+
+
 // $availableAreas
-$('#sa_id_child').on('change', function () {
+/*$('#sa_id_child').on('change', function () {
     $qs_id = $('#qs_id').val();
     $sa_id = $('#sa_id').val();
     $areaisAvailable = false;
@@ -1981,6 +2027,35 @@ $('#sa_id_child').on('change', function () {
         };
         $availableAreas.push($availableArea);
     }
+});*/
+
+// Get schedule lapses based on selected Quick Service and Service Area
+$('#sa_id, #sa_id_child, #qs_id').on('change', function(){
+    $user_id = $('#serial_number').val();
+    $sa_id = $('#sa_id').val();
+    $sa_id_child = $('#sa_id_child').val();
+    $qs_id = $('#qs_id').val();
+
+    console.log('Selected Service Area ID:', $sa_id);
+    console.log('Selected Building Name ID:', $sa_id_child);
+    console.log('Selected Quick Service ID:', $qs_id);
+
+    if(parseInt($sa_id) > 0 && parseInt($qs_id) > 0){
+        $.ajax({
+            type: "POST",
+            url: "users/function.php",
+            dataType: "json",
+            data: { fn: "getScheduleLapses", sa_id: $sa_id, sa_id_child: $sa_id_child, qs_id: $qs_id, user_id: $user_id }
+        })
+        .done(function( res ) {
+            if(res.status == true){
+                var availableSchedule = res.availableSchedule;
+                populateScheduleLapses(availableSchedule);
+            } else {
+                alert('Error: ' + res.error_message);
+            }
+        });
+    }
 });
 
 $('#submitForm').on('click', function () {
@@ -1990,7 +2065,9 @@ $('#submitForm').on('click', function () {
         $current_tab = activeTab.id;
         $serial_number = $('#serial_number').val();
         if($current_tab == 'worker'){
-
+            $qs_id = $('#qs_id').val(); //Quick Services
+            $sa_id = $('#sa_id').val(); //Service Area
+            $sa_id_child = $('#sa_id_child').val(); //Building Name
             $quick_service = $('#quick_service').is(':checked');
 
             $availableSchedule = [];
@@ -2031,7 +2108,7 @@ $('#submitForm').on('click', function () {
                 type: "POST",
                 url: "users/function.php",
                 dataType: "json",
-                data: { fn: "savescheduleLapses", user_id: $serial_number, scheduleLapses: $scheduleLapses, quick_service: $quick_service }
+                data: { fn: "savescheduleLapses", qs_id: $qs_id, sa_id: $sa_id, sa_id_child: $sa_id_child, user_id: $serial_number, scheduleLapses: $scheduleLapses, quick_service: $quick_service }
             })
             .done(function( res ) {
                 //console.log(JSON.stringify(res))

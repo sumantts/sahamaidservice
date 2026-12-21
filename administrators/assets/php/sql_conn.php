@@ -8,7 +8,7 @@
 		$host = 'localhost';
 		$username = 'root';
 		$password = '';
-		$dbname = 'sahamaidservice';
+		$dbname = 'sahaserv_sahamaidservice';
 	}else{	
 		$host = 'localhost';
 		$username = 'sahaserv_sahamaidservice';

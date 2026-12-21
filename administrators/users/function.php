@@ -230,7 +230,6 @@
 					$user_img = '<div style="display:inline-block;margin:4px;"><img src="users/uploads/'.$user_photo.'" width="75" height="56" style="border:1px solid #ddd;border-radius:4px;"></div>';
 				}  
 				
-				//$action_button = "<i class='fa fa-edit' aria-hidden='true' onclick='editTableData(".$user_id.")'></i> <i class='fa fa-trash' aria-hidden='true' onclick='deleteTableData(".$user_id.")'></i>";
 				$action_button = '';
 				$action_button .= '<a href="#!" data-toggle="modal" data-target="#exampleModalLong" class="action-icon" onClick="editTabledata('.$user_id.')"> <i class="fa fa-edit"></i></a>';
 				$action_button .= '<a href="javascript: void(0);" class="action-icon" onClick="deleteTabledata('.$user_id.')"> <i class="fa fa-trash"></i></a>';
@@ -361,6 +360,7 @@
 		$status = true; 
 		$serial_no = $_POST['serial_no'];		
 		
+		
 		$sql = "SELECT * FROM user_details WHERE user_id = '" .$serial_no. "' ";
 		$result = $con->query($sql);
 		if ($result->num_rows > 0) {
@@ -423,9 +423,9 @@
 			$return_array['lc_id'] = $row['lc_id'];		 
 			$return_array['quick_service'] = $row['quick_service'];							
 			$return_array['schedule_lapses'] = '';		
-			if($row['schedule_lapses'] != ''){				
+			/*if($row['schedule_lapses'] != ''){				
 				$return_array['schedule_lapses'] = json_decode($row['schedule_lapses']);
-			}				
+			}*/				
 			 
 			$return_array['wh_id'] = $row['wh_id'];			 
 			$return_array['religion'] = $row['religion'];			 
@@ -445,10 +445,32 @@
 			$return_array['prev_feed'] = $row['prev_feed'];
 			$return_array['property'] = $row['property']; 
 			$return_array['caste'] = $row['caste']; 
-			$return_array['age_category'] = $row['age_category']; 
+			$return_array['age_category'] = $row['age_category'];
 		}else{
 			$status = true; 
 		}
+
+		if($status == true){			
+			$return_array['sa_id'] = '';
+			$return_array['sa_id_child'] = '';
+			$return_array['qs_id'] = '';
+			
+			//Service Area
+			$sql_01_svc = "SELECT * FROM worker_schedule_laps WHERE user_id = '" .$serial_no. "' GROUP BY sa_id LIMIT 1";
+			$result_01_svc = $mysqli->query($sql_01_svc);
+			if ($result_01_svc->num_rows > 0) {
+				$service_area = array();
+				while($row_01_svc = $result_01_svc->fetch_array()){
+					$return_array['sa_id'] = $row_01_svc['sa_id'];
+					$return_array['sa_id_child'] = $row_01_svc['sa_id_child'];
+					$return_array['qs_id'] = $row_01_svc['qs_id'];
+				}
+			}
+
+			//Building Name
+
+			//Quick Services
+		}//end if
 
 		$return_array['status'] = $status;		
     	echo json_encode($return_array);
@@ -1322,6 +1344,15 @@
 		$sess_user_id = $_SESSION["user_id"];
 
 		$user_id = $_POST['user_id'];
+		$qs_id = $_POST['qs_id'];
+		$sa_id = $_POST['sa_id'];
+		$sa_id_child = isset($_POST['sa_id_child']) ? $_POST['sa_id_child'] : array();
+		if(!is_array($sa_id_child)){
+			$sa_id_child = array($sa_id_child);
+		}
+		$sa_id_child = array_filter($sa_id_child, function($child_id){
+			return $child_id !== '';
+		});
 		$scheduleLapses = $_POST['scheduleLapses'];
 		if($_POST['quick_service'] == true){
 			$quick_service = 1;
@@ -1329,10 +1360,78 @@
 			$quick_service = 0;
 		}
 
-		if($user_id > 0){ 
+		if(sizeof($sa_id_child) == 0){
+			$return_result['status'] = false;
+			$return_result['error_message'] = 'Select at least one building.';
+			echo json_encode($return_result);
+			exit;
+		}
+
+		// INSERT INTO `worker_schedule_laps` (`wsl_id`, `user_id`, `qs_id`, `sa_id`, `sa_id_child`, `day_name`, `day_name_status`, `from_time`, `to_time`) VALUES (NULL, '334', '9', '22', '25', 'monday', '1', '08:00:00', '10:00:00');
+
+		$find_schedule = $con->prepare("SELECT wsl_id FROM worker_schedule_laps WHERE user_id = ? AND qs_id = ? AND sa_id = ? AND sa_id_child = ? AND day_name = ? AND from_time = ? LIMIT 1");
+		$update_schedule = $con->prepare("UPDATE worker_schedule_laps SET day_name_status = ?, from_time = ?, to_time = ? WHERE wsl_id = ?");
+		$insert_schedule = $con->prepare("INSERT INTO worker_schedule_laps (user_id, qs_id, sa_id, sa_id_child, day_name, day_name_status, from_time, to_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+
+		if(!$find_schedule || !$update_schedule || !$insert_schedule){
+			$return_result['status'] = false;
+			$return_result['error_message'] = 'Unable to save schedule.';
+			echo json_encode($return_result);
+			exit;
+		}
+
+		$availableSchedule = $scheduleLapses['availableSchedule'];
+
+		if(sizeof($availableSchedule) > 0){
+			for($i = 0; $i < sizeof($availableSchedule); $i++){
+				$day_name = $availableSchedule[$i]['day'];
+				$day_name_status = ($availableSchedule[$i]['status'] == 'true') ? 1 : 0;
+				$lapses = array();
+				if(isset($availableSchedule[$i]['lapses'])){
+					$lapses = $availableSchedule[$i]['lapses'];
+				}//end if 2
+
+				if(sizeof($lapses) > 0){
+					for($j = 0; $j < sizeof($lapses); $j++){
+						$from_time = $lapses[$j]['from_add'];
+						$to_time = $lapses[$j]['to_add'];
+
+						foreach($sa_id_child as $child_id){
+							$find_schedule->bind_param("iiiiss", $user_id, $qs_id, $sa_id, $child_id, $day_name, $from_time);
+							if(!$find_schedule->execute()){
+								$status = false;
+							}else{
+								$find_schedule->store_result();
+								if($find_schedule->num_rows > 0){
+									$find_schedule->bind_result($wsl_id);
+									$find_schedule->fetch();
+									$find_schedule->free_result();
+									$update_schedule->bind_param("issi", $day_name_status, $from_time, $to_time, $wsl_id);
+									$status = $update_schedule->execute();
+								}else{
+									$find_schedule->free_result();
+									$insert_schedule->bind_param("iiiisiss", $user_id, $qs_id, $sa_id, $child_id, $day_name, $day_name_status, $from_time, $to_time);
+									$status = $insert_schedule->execute();
+								}
+							}
+
+							if(!$status){
+								$return_result['error_message'] = 'Unable to save schedule.';
+								break;
+							}
+						}
+						if(!$status){ break; }
+					}
+				}//end if
+				if(!$status){ break; }
+
+			}//end for 1
+		}//end if 1
+
+		/*if($user_id > 0){ 
 			$sql1 = "UPDATE user_details SET quick_service = '" .$quick_service. "', schedule_lapses = '" .json_encode($scheduleLapses). "' WHERE user_id = '" .$user_id. "' ";
 			$result1 = $con->query($sql1);
-		}
+		}*/
 		
 		$return_result['status'] = $status;
 		
@@ -1457,4 +1556,151 @@
     	echo json_encode($return_array);
 	}//function end
 
-?>
+	# Get Building Names
+	if($fn == 'getBuildingNames'){ 
+		$return_array = array();
+		$status = true;
+		$mainData = array();
+
+		$user_id = $_POST['user_id'];
+		$sa_id = $_POST['sa_id'];
+				
+		$sql = "SELECT * FROM service_area WHERE parent_sa_id = '" .$sa_id. "' AND sa_status = '1' ORDER BY building_name ASC";
+		$result = $con->query($sql);
+
+		if ($result->num_rows > 0) {
+			$status = true;
+			$slno = 1;
+
+			while($row = $result->fetch_array()){
+				$sa_id = $row['sa_id']; 
+				$building_name = $row['building_name']; 
+
+				$data_obj = new stdClass();
+				$data_obj->sa_id = $sa_id; 
+				$data_obj->building_name = $building_name; 
+				array_push($mainData, $data_obj);
+			}
+		}
+
+		$return_array['status'] = $status;
+		$return_array['data'] = $mainData;
+    	echo json_encode($return_array);
+
+	}//end if
+
+	# Get Schedule Lapses
+	if($fn == 'getScheduleLapses'){ 
+		$return_array = array();
+		$status = true;
+
+		$user_id = isset($_POST['user_id']) ? (int)$_POST['user_id'] : 0;
+		$sa_id = isset($_POST['sa_id']) ? (int)$_POST['sa_id'] : 0;
+		$qs_id = isset($_POST['qs_id']) ? (int)$_POST['qs_id'] : 0;
+		$posted_child_ids = isset($_POST['sa_id_child']) ? $_POST['sa_id_child'] : array();
+		if(!is_array($posted_child_ids)){
+			$posted_child_ids = array($posted_child_ids);
+		}
+
+		$child_ids = array();
+		foreach($posted_child_ids as $child_id){
+			if(is_scalar($child_id) && (int)$child_id > 0){
+				$child_ids[] = (int)$child_id;
+			}
+		}
+		$child_ids = array_values(array_unique($child_ids));
+
+		$week_days = array('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday');
+		$available_schedule = array();
+		$day_indexes = array();
+		$seen_lapses = array();
+		foreach($week_days as $day_name){
+			$day_indexes[$day_name] = sizeof($available_schedule);
+			$available_schedule[] = array(
+				'status' => 'false',
+				'day' => $day_name,
+				'lapses' => array()
+			);
+			$seen_lapses[$day_name] = array();
+		}
+
+		if($user_id > 0 && $sa_id > 0 && $qs_id > 0 && sizeof($child_ids) > 0){
+			$schedule_stmt = $con->prepare("SELECT wsl_id, day_name, day_name_status, TIME_FORMAT(from_time, '%H:%i') AS from_time, TIME_FORMAT(to_time, '%H:%i') AS to_time FROM worker_schedule_laps WHERE user_id = ? AND sa_id = ? AND sa_id_child = ? AND qs_id = ? ORDER BY day_name, from_time");
+			if(!$schedule_stmt){
+				$status = false;
+				$return_array['error_message'] = 'Unable to load schedule.';
+			}else{
+				$child_id = 0;
+				$schedule_stmt->bind_param("iiii", $user_id, $sa_id, $child_id, $qs_id);
+				$schedule_stmt->bind_result($wsl_id, $day_name, $day_name_status, $from_time, $to_time);
+
+				foreach($child_ids as $child_id){
+					if(!$schedule_stmt->execute()){
+						$status = false;
+						$return_array['error_message'] = 'Unable to load schedule.';
+						break;
+					}
+
+					$schedule_stmt->store_result();
+					while($schedule_stmt->fetch()){
+						if(!isset($day_indexes[$day_name])){
+							continue;
+						}
+
+						$day_index = $day_indexes[$day_name];
+						if((int)$day_name_status === 1){
+							$available_schedule[$day_index]['status'] = 'true';
+						}
+
+						$lapse_key = $from_time.'|'.$to_time;
+						if(!isset($seen_lapses[$day_name][$lapse_key])){
+							$seen_lapses[$day_name][$lapse_key] = true;
+							$available_schedule[$day_index]['lapses'][] = array(
+								'wsl_id' => (int)$wsl_id,
+								'from_add' => $from_time,
+								'to_add' => $to_time
+							);
+						}
+					}
+					$schedule_stmt->free_result();
+				}
+			}
+		}
+
+		foreach($available_schedule as $day_index => $schedule_day){
+			usort($available_schedule[$day_index]['lapses'], function($left, $right){
+				return strcmp($left['from_add'], $right['from_add']);
+			});
+		}
+
+		$return_array['status'] = $status;
+		$return_array['availableSchedule'] = $available_schedule;
+    	echo json_encode($return_array);
+
+	}//end if
+
+	# Delete Schedule Lapses
+	if($fn == 'deleteScheduleLapse'){
+		$return_result = array();
+		$status = true;
+		$error_message = '';
+
+		$wsl_id = isset($_POST['wsl_id']) ? (int)$_POST['wsl_id'] : 0;
+
+		if($wsl_id > 0){
+			$delete_stmt = $con->prepare("DELETE FROM worker_schedule_laps WHERE wsl_id = ?");
+			if(!$delete_stmt){
+				$status = false;
+				$error_message = 'Unable to delete schedule lapse.';
+			}else{
+				$delete_stmt->bind_param("i", $wsl_id);
+				if(!$delete_stmt->execute()){
+					$status = false;
+					$error_message = 'Unable to delete schedule lapse.';
+				}
+			}
+		}else{
+			$status = false;
+			$error_message = 'Invalid schedule lapse ID.';
+		}
+	}

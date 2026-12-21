@@ -621,12 +621,6 @@ if($sess_user_type > 3){
 
                                     <div class="col-md-12" id="quick_service_details" style="display: none;">
                                         <div class="form-row"> 
-                                            <div class="col-md-4 mb-2">
-                                                <label for="qs_id" class="form-label text-danger">Quick Services*</label>
-                                                <select class="form-control" id="qs_id" name="qs_id" required>
-                                                    <option value="">Select</option> 
-                                                </select>
-                                            </div>
                                             
                                             <div class="col-md-4 mb-2">
                                                 <label for="sa_id" class="form-label text-danger">Service Area*</label>
@@ -637,10 +631,17 @@ if($sess_user_type > 3){
                                             
                                             <div class="col-md-4 mb-2">
                                                 <label for="sa_id_child" class="form-label text-danger">Building Name*</label>
-                                                <select class="form-control" id="sa_id_child" name="sa_id_child" required multiple>
+                                                <select class="form-control" id="sa_id_child" name="sa_id_child" required>
                                                     <option value="">Select</option> 
                                                 </select>
                                             </div>  
+                                            
+                                            <div class="col-md-4 mb-2">
+                                                <label for="qs_id" class="form-label text-danger">Quick Services*</label>
+                                                <select class="form-control" id="qs_id" name="qs_id" required>
+                                                    <option value="">Select</option> 
+                                                </select>
+                                            </div>
                                         </div> <!-- End form row -->
 
                                         <h6>Available Schedule</h6>
@@ -651,272 +652,7 @@ if($sess_user_type > 3){
                                         </div>
                                         <hr>
                                         <div id="schedule_lapses"></div>
-
-                                        <!-- 
-                                        <div class="form-row mb-2">
-                                            <div class="col-md-2">
-                                                <input type="checkbox" id="monday_status" name="monday_status" value="" >
-                                            </div>  
-                                            <div class="col-md-4">Monday</div>  
-                                            <div class="col-md-6">
-                                                <div class="row">
-                                                    <div class="col-md-4">
-                                                        <input type="time" class="form-control form-control-sm" name="mon_from" id="mon_from" value="">
-                                                    </div>
-                                                    <div class="col-md-2 text-center">to</div>
-                                                    <div class="col-md-4">
-                                                        <input type="time" class="form-control form-control-sm" name="mon_to" id="mon_to" value="">
-                                                    </div>
-                                                    <div class="col-md-2 text-center">
-                                                        <a href="javascript: void(0);" id="mon_lapses_add"><i class="fas fa-plus"></i></a>
-                                                    </div>
-                                                </div>  
-
-                                                <div id="mon_lapses_list">
-                                                    <div class="row mt-2" >
-                                                        <div class="col-md-4">
-                                                            <input type="time" class="form-control form-control-sm" name="mon_from" id="mon_from" value="12:00">
-                                                        </div>
-                                                        <div class="col-md-2 text-center">to</div>
-                                                        <div class="col-md-4">
-                                                            <input type="time" class="form-control form-control-sm" name="mon_to" id="mon_to" value="23:59">
-                                                        </div>
-                                                        <div class="col-md-2 text-center">
-                                                            <a href="javascript: void(0);" id="mon_lapses_remove"><i class="fas fa-trash"></i></a>
-                                                        </div>
-                                                    </div>  
-                                                </div>  
-
-                                            </div> 
-                                        </div> 
-
-                                        <hr>    
-                                        <div class="form-row mb-2">
-                                            <div class="col-md-2">
-                                                <input type="checkbox" id="tuesday_status" name="tuesday_status" value="" >
-                                            </div>  
-                                            <div class="col-md-4">Tuesday</div>  
-                                            <div class="col-md-6">
-                                                <div class="row">
-                                                    <div class="col-md-4">
-                                                        <input type="time" class="form-control form-control-sm" name="tue_from" id="tue_from" value="">
-                                                    </div>
-                                                    <div class="col-md-2 text-center">to</div>
-                                                    <div class="col-md-4">
-                                                        <input type="time" class="form-control form-control-sm" name="tue_to" id="tue_to" value="">
-                                                    </div>
-                                                    <div class="col-md-2 text-center">
-                                                        <a href="javascript: void(0);" id="tue_lapses_add"><i class="fas fa-plus"></i></a>
-                                                    </div>
-                                                </div>  
-
-                                                <div id="tue_lapses_list">
-                                                    <div class="row mt-2" >
-                                                        <div class="col-md-4">
-                                                            <input type="time" class="form-control form-control-sm" name="tue_from" id="tue_from" value="12:00">
-                                                        </div>
-                                                        <div class="col-md-2 text-center">to</div>
-                                                        <div class="col-md-4">
-                                                            <input type="time" class="form-control form-control-sm" name="tue_to" id="tue_to" value="23:59">
-                                                        </div>
-                                                        <div class="col-md-2 text-center">
-                                                            <a href="javascript: void(0);" id="tue_lapses_remove"><i class="fas fa-trash"></i></a>
-                                                        </div>
-                                                    </div>  
-                                                </div>  
-
-                                            </div> 
-                                        </div> 
-
-                                        <hr>    
-                                        <div class="form-row mb-2">
-                                            <div class="col-md-2">
-                                                <input type="checkbox" id="wednesday_status" name="wednesday_status" value="" >
-                                            </div>  
-                                            <div class="col-md-4">Wednesday</div>  
-                                            <div class="col-md-6">
-                                                <div class="row">
-                                                    <div class="col-md-4">
-                                                        <input type="time" class="form-control form-control-sm" name="wed_from" id="wed_from" value="">
-                                                    </div>
-                                                    <div class="col-md-2 text-center">to</div>
-                                                    <div class="col-md-4">
-                                                        <input type="time" class="form-control form-control-sm" name="wed_to" id="wed_to" value="">
-                                                    </div>
-                                                    <div class="col-md-2 text-center">
-                                                        <a href="javascript: void(0);" id="wed_lapses_add"><i class="fas fa-plus"></i></a>
-                                                    </div>
-                                                </div>  
-
-                                                <div id="wed_lapses_list">
-                                                    <div class="row mt-2" >
-                                                        <div class="col-md-4">
-                                                            <input type="time" class="form-control form-control-sm" name="wed_from" id="wed_from" value="12:00">
-                                                        </div>
-                                                        <div class="col-md-2 text-center">to</div>
-                                                        <div class="col-md-4">
-                                                            <input type="time" class="form-control form-control-sm" name="wed_to" id="wed_to" value="23:59">
-                                                        </div>
-                                                        <div class="col-md-2 text-center">
-                                                            <a href="javascript: void(0);" id="wed_lapses_remove"><i class="fas fa-trash"></i></a>
-                                                        </div>
-                                                    </div>  
-                                                </div>  
-
-                                            </div> 
-                                        </div> 
-
-                                        <hr>    
-                                        <div class="form-row mb-2">
-                                            <div class="col-md-2">
-                                                <input type="checkbox" id="thursday_status" name="thursday_status" value="" >
-                                            </div>  
-                                            <div class="col-md-4">Thursday</div>  
-                                            <div class="col-md-6">
-                                                <div class="row">
-                                                    <div class="col-md-4">
-                                                        <input type="time" class="form-control form-control-sm" name="thu_from" id="thu_from" value="">
-                                                    </div>
-                                                    <div class="col-md-2 text-center">to</div>
-                                                    <div class="col-md-4">
-                                                        <input type="time" class="form-control form-control-sm" name="thu_to" id="thu_to" value="">
-                                                    </div>
-                                                    <div class="col-md-2 text-center">
-                                                        <a href="javascript: void(0);" id="thu_lapses_add"><i class="fas fa-plus"></i></a>
-                                                    </div>
-                                                </div>  
-
-                                                <div id="thu_lapses_list">
-                                                    <div class="row mt-2" >
-                                                        <div class="col-md-4">
-                                                            <input type="time" class="form-control form-control-sm" name="thu_from" id="thu_from" value="12:00">
-                                                        </div>
-                                                        <div class="col-md-2 text-center">to</div>
-                                                        <div class="col-md-4">
-                                                            <input type="time" class="form-control form-control-sm" name="thu_to" id="thu_to" value="23:59">
-                                                        </div>
-                                                        <div class="col-md-2 text-center">
-                                                            <a href="javascript: void(0);" id="thu_lapses_remove"><i class="fas fa-trash"></i></a>
-                                                        </div>
-                                                    </div>  
-                                                </div>  
-
-                                            </div> 
-                                        </div> 
-
-                                        <hr>    
-                                        <div class="form-row mb-2">
-                                            <div class="col-md-2">
-                                                <input type="checkbox" id="friday_status" name="friday_status" value="" >
-                                            </div>  
-                                            <div class="col-md-4">Friday</div>  
-                                            <div class="col-md-6">
-                                                <div class="row">
-                                                    <div class="col-md-4">
-                                                        <input type="time" class="form-control form-control-sm" name="friday_from" id="friday_from" value="">
-                                                    </div>
-                                                    <div class="col-md-2 text-center">to</div>
-                                                    <div class="col-md-4">
-                                                        <input type="time" class="form-control form-control-sm" name="friday_to" id="friday_to" value="">
-                                                    </div>
-                                                    <div class="col-md-2 text-center">
-                                                        <a href="javascript: void(0);" id="friday_lapses_add"><i class="fas fa-plus"></i></a>
-                                                    </div>
-                                                </div>  
-
-                                                <div id="friday_lapses_list">
-                                                    <div class="row mt-2" >
-                                                        <div class="col-md-4">
-                                                            <input type="time" class="form-control form-control-sm" name="friday_from" id="friday_from" value="12:00">
-                                                        </div>
-                                                        <div class="col-md-2 text-center">to</div>
-                                                        <div class="col-md-4">
-                                                            <input type="time" class="form-control form-control-sm" name="friday_to" id="friday_to" value="23:59">
-                                                        </div>
-                                                        <div class="col-md-2 text-center">
-                                                            <a href="javascript: void(0);" id="friday_lapses_remove"><i class="fas fa-trash"></i></a>
-                                                        </div>
-                                                    </div>  
-                                                </div>  
-
-                                            </div> 
-                                        </div> 
-
-                                        <hr>    
-                                        <div class="form-row mb-2">
-                                            <div class="col-md-2">
-                                                <input type="checkbox" id="saturday_status" name="saturday_status" value="" >
-                                            </div>  
-                                            <div class="col-md-4">Saturday</div>  
-                                            <div class="col-md-6">
-                                                <div class="row">
-                                                    <div class="col-md-4">
-                                                        <input type="time" class="form-control form-control-sm" name="saturday_from" id="saturday_from" value="">
-                                                    </div>
-                                                    <div class="col-md-2 text-center">to</div>
-                                                    <div class="col-md-4">
-                                                        <input type="time" class="form-control form-control-sm" name="saturday_to" id="saturday_to" value="">
-                                                    </div>
-                                                    <div class="col-md-2 text-center">
-                                                        <a href="javascript: void(0);" id="saturday_lapses_add"><i class="fas fa-plus"></i></a>
-                                                    </div>
-                                                </div>  
-
-                                                <div id="saturday_lapses_list">
-                                                    <div class="row mt-2" >
-                                                        <div class="col-md-4">
-                                                            <input type="time" class="form-control form-control-sm" name="saturday_from" id="saturday_from" value="12:00">
-                                                        </div>
-                                                        <div class="col-md-2 text-center">to</div>
-                                                        <div class="col-md-4">
-                                                            <input type="time" class="form-control form-control-sm" name="saturday_to" id="saturday_to" value="23:59">
-                                                        </div>
-                                                        <div class="col-md-2 text-center">
-                                                            <a href="javascript: void(0);" id="saturday_lapses_remove"><i class="fas fa-trash"></i></a>
-                                                        </div>
-                                                    </div>  
-                                                </div>  
-
-                                            </div> 
-                                        </div> 
-
-                                        <hr>    
-                                        <div class="form-row mb-2">
-                                            <div class="col-md-2">
-                                                <input type="checkbox" id="sunday_status" name="sunday_status" value="" >
-                                            </div>  
-                                            <div class="col-md-4">Sunday</div>  
-                                            <div class="col-md-6">
-                                                <div class="row">
-                                                    <div class="col-md-4">
-                                                        <input type="time" class="form-control form-control-sm" name="sunday_from" id="sunday_from" value="">
-                                                    </div>
-                                                    <div class="col-md-2 text-center">to</div>
-                                                    <div class="col-md-4">
-                                                        <input type="time" class="form-control form-control-sm" name="sunday_to" id="sunday_to" value="">
-                                                    </div>
-                                                    <div class="col-md-2 text-center">
-                                                        <a href="javascript: void(0);" id="sunday_lapses_add"><i class="fas fa-plus"></i></a>
-                                                    </div>
-                                                </div>  
-
-                                                <div id="sunday_lapses_list">
-                                                    <div class="row mt-2" >
-                                                        <div class="col-md-4">
-                                                            <input type="time" class="form-control form-control-sm" name="sunday_from" id="sunday_from" value="12:00">
-                                                        </div>
-                                                        <div class="col-md-2 text-center">to</div>
-                                                        <div class="col-md-4">
-                                                            <input type="time" class="form-control form-control-sm" name="sunday_to" id="sunday_to" value="23:59">
-                                                        </div>
-                                                        <div class="col-md-2 text-center">
-                                                            <a href="javascript: void(0);" id="sunday_lapses_remove"><i class="fas fa-trash"></i></a>
-                                                        </div>
-                                                    </div>  
-                                                </div>  
-
-                                            </div> 
-                                        </div> -->
+                                        
                                         
                                     </div> 
                                 </div> 
