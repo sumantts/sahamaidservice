@@ -728,7 +728,7 @@ $('#building_id').on('change', function(){
                     $('#service_id').html('');
                     $html = "<option value=''>Select</option>";
                     for($i = 0; $i < $rows.length; $i++){
-                        $html += "<option value='"+$rows[$i].src_id+"' data-rate_first='"+$rows[$i].rate_first+"' data-rate_normal='"+$rows[$i].rate_normal+"'>"+$rows[$i].service_name+"</option>";   
+                        $html += "<option value='"+$rows[$i].qs_id+"' data-rate_first='"+$rows[$i].rate_first+"' data-rate_normal='"+$rows[$i].rate_normal+"'>"+$rows[$i].service_name+"</option>";   
                     }//end for
                     $('#service_id').html($html);
                 }else{
@@ -772,6 +772,11 @@ $('#booking_date_f, #from_time, #booking_date_t, #to_time').on('blur', function(
     const toDate = $('#booking_date_t').val();
     const toTime = $('#to_time').val();
 
+    $area_location_id = $('#area_location_id').val();
+    $building_id = $('#building_id').val();
+    $service_id = $('#service_id').val();
+
+
     if(!fromDate || !fromTime || !toDate || !toTime){
         $('#total_hours').val('');
         return;
@@ -792,7 +797,7 @@ $('#booking_date_f, #from_time, #booking_date_t, #to_time').on('blur', function(
     $.ajax({
         method: "POST",
         url: "schedule_log/function.php",
-        data: { fn: "getAvailableWorkerForQuickService", from_date: fromDate, from_time: fromTime, to_date: toDate, to_time: toTime }
+        data: { fn: "getAvailableWorkerForQuickService", from_date: fromDate, from_time: fromTime, to_date: toDate, to_time: toTime, area_location_id: $area_location_id, building_id: $building_id, service_id: $service_id  }
     })
     .done(function( res ) {
         $res1 = JSON.parse(res);

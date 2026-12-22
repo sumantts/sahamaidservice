@@ -418,66 +418,60 @@
                         $to_date = date('Y-m-d', strtotime(str_replace('/', '-', $context_data->booking_date_t)));
                         $from_time = $context_data->from_time;
                         $to_time = $context_data->to_time;
+                        $from_time = substr($context_data->from_time, 0, 5);
+                        $to_time = substr($context_data->to_time, 0, 5);
+		                $day_name_entered = '';
+		
+                        $area_location_id = $context_data->area_location_id;
+                        $building_id = $context_data->building_id;
+                        $service_id = $context_data->service_id;
 
                         $available_workers = array();
                         $filtered_workers = array();
 
-                        $sql = "SELECT * FROM user_details WHERE user_type = '5' AND quick_service = '1' ";
-                        $result = $con->query($sql);
+                        # Get day name
+                        $day_name_entered = date('l', strtotime($from_date));
 
+                        $sql = "SELECT worker_schedule_laps.from_time, worker_schedule_laps.to_time,
+                        user_details.user_id, user_details.full_name, user_details.phone_number
+                        FROM worker_schedule_laps 
+                        LEFT OUTER JOIN user_details ON worker_schedule_laps.user_id = user_details.user_id
+                        WHERE worker_schedule_laps.qs_id = '" . $service_id . "' AND worker_schedule_laps.sa_id = '".$area_location_id."' AND worker_schedule_laps.sa_id_child = '".$building_id."' AND worker_schedule_laps.day_name = '".$day_name_entered."' AND worker_schedule_laps.day_name_status = '1' ";
+                        $result = $con->query($sql);
+                        
                         if ($result->num_rows > 0) {
                             while($row = $result->fetch_array()){
                                 $data_obj = new stdClass();
+                                $data_obj->from_time = $row['from_time'];
+                                $data_obj->to_time = $row['to_time'];
                                 $data_obj->user_id = $row['user_id'];
                                 $data_obj->full_name = $row['full_name']; 
                                 $data_obj->phone_number = $row['phone_number']; 
 
-                                $is_available = false;
-                                if($row['schedule_lapses'] != ''){
-                                    $schedule_lapses = json_decode($row['schedule_lapses']);
-                                    $availableSchedule = $schedule_lapses->availableSchedule;
-                                    if(sizeof($availableSchedule) > 0){
-                                        for($i = 0; $i < sizeof($availableSchedule); $i++){
-                                            if($availableSchedule[$i]->status == true){
-                                                $lapses = array();
-                                                if(isset($availableSchedule[$i]->lapses)){
-                                                    $lapses = $availableSchedule[$i]->lapses;
-                                                    if(sizeof($lapses) > 0){
-                                                        for($j = 0; $j < sizeof($lapses); $j++){
-                                                            $from_add = $lapses[$j]->from_add;
-                                                            $to_add = $lapses[$j]->to_add;
-                                                            if($from_time >= $from_add && $to_time <= $to_add){
-                                                                $is_available = true;
-                                                            }//end if 5
-                                                        }//end for 2
-                                                    }//end if 4
-                                                }//end if
-                                            }//end if 3
-                                        }//end for 1
-                                    }//end if 2
-                                }//end if 1
-                                
-                                if($is_available == true){
+                                $from_add = substr($row['from_time'], 0, 5);
+                                $to_add = substr($row['to_time'], 0, 5);
+                                if($from_time >= $from_add && $to_time <= $to_add){
                                     array_push($available_workers, $data_obj);
-                                }//end if
-                            }//end while			
-                        }//end if 0
+                                }
+                            }
+                        }//end if
+                        
                         
                         if(sizeof($available_workers) > 0){
                             for($i = 0; $i < sizeof($available_workers); $i++){
                                 $is_busy = false;
                                 $worker_id = $available_workers[$i]->user_id;
-                                $sql1 = "SELECT * FROM schedule_log WHERE worker_id = '" .$worker_id. "' AND booking_date_f <= '" .$to_date. "' AND booking_date_t >= '" .$from_date. "'";
+                                $sql1 = "SELECT * FROM schedule_log WHERE worker_id = '" .$worker_id. "' AND booking_date_f = '" .$from_date. "'";
                                 $result1 = $con->query($sql1);
                                 if ($result1->num_rows > 0) {
                                     $status = true;
                                     while($row1 = $result1->fetch_array()){
-                                        $booking_from_time = $row1['from_time'];
-                                        $booking_to_time = $row1['to_time'];
+                                        $booking_from_time = substr($row1['from_time'], 0, 5);
+                                        $booking_to_time = substr($row1['to_time'], 0, 5);
                                         $booking_bill_status = $row1['bill_status'];
 
-                                        if(($from_time >= $booking_from_time && $from_time < $booking_to_time) || ($to_time > $booking_from_time && $to_time <= $booking_to_time)){
-                                            if($booking_bill_status == '1' || $booking_bill_status == '2' || $booking_bill_status != '6' || $booking_bill_status != '7' || $booking_bill_status != '9'){
+                                        if($from_time < $booking_to_time && $to_time > $booking_from_time){
+                                            if($booking_bill_status != '6' && $booking_bill_status != '7' && $booking_bill_status != '9'){
                                                 $is_busy = true;
                                             }//END IF
                                         }//end if
@@ -512,25 +506,7 @@
                             $template_name = 'no_available_workers';
                             $parameters = array();
                             $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);                           		
-                        }  //end if 1
-
-                        /*****
-                        $sql = "SELECT * FROM user_details WHERE user_type = '5' AND quick_service = '1' ";
-                        $result = $con->query($sql);
-
-                        if ($result->num_rows > 0) {
-                            while($row = $result->fetch_array()){
-                                $data_obj = new stdClass();
-                                $data_obj->user_id = $row['user_id'];
-                                $data_obj->full_name = $row['full_name']; 
-                                $data_obj->phone_number = $row['phone_number']; 
-                                
-                                array_push($available_workers, $data_obj);
-                            }//end while
-
-                                                  
-                        }//end if 
-                        ****/
+                        }  //end if 1 
 
                         ## Calculate total hour
                         $from_datetime = strtotime($from_date . ' ' . $from_time);
