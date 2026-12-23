@@ -4,7 +4,7 @@
 	ini_set('display_errors', 1);
 	//error_reporting(0);
 
-	if($_SERVER['HTTP_HOST'] == 'localhost'){
+	if(isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] == 'localhost'){
 		$host = 'localhost';
 		$username = 'root';
 		$password = '';
