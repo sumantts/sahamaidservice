@@ -1,117 +1,58 @@
 <?php
-/*if (PHP_SAPI !== 'cli') {
-    http_response_code(404);
-    exit;
-}*/
-
 require_once __DIR__ . '/sql_conn.php';
 
 $bookingDate = date('Y-m-d');
-$sql = "
-    SELECT
-        s.log_id,
-        s.client_name,
-        s.client_mobile,
-        s.area_location_name,
-        s.building_name,
-        s.service_name,
-        s.booking_date_f,
-        s.from_time,
-        s.to_time,
-        s.worker_name,
-        s.worker_mobile,
-        (
-            SELECT context_data
-            FROM whatsapp_context
-            WHERE transaction_reference = s.transaction_id
-            ORDER BY id DESC
-            LIMIT 1
-        ) AS context_data
-    FROM schedule_log AS s
-    WHERE s.booking_date_f = ?
-      AND s.bill_status = 1
-      AND s.worker_id > 0
-      AND s.worker_mobile <> ''
-    ORDER BY s.from_time, s.log_id
-";
+$sql = "SELECT * FROM schedule_log WHERE booking_date_f = '$bookingDate'";
+$result = $mysqli->query($sql);
+if($result->num_rows > 0){
+    while($row = $result->fetch_assoc()){
+        $log_id = $row['log_id'];
+        $booking_id = str_pad($log_id, 4, '0', STR_PAD_LEFT);        
 
-$statement = $mysqli->prepare($sql);
-$statement->bind_param('s', $bookingDate);
-$statement->execute();
-$statement->bind_result(
-    $logId,
-    $clientName,
-    $clientMobile,
-    $areaLocationName,
-    $buildingName,
-    $serviceName,
-    $scheduledDate,
-    $fromTime,
-    $toTime,
-    $workerName,
-    $workerMobile,
-    $contextJson
-);
+        # MSG to Worker
+        $worker_name = $row['worker_name'];
+        $worker_mobile = $row['worker_mobile'];
+        $service_name = $row['service_name'];
+        $client_name = $row['client_name'];
+        $client_mobile = $row['client_mobile'];
+        $area_location_name = $row['area_location_name'];
+        $building_name = $row['building_name']; 
+        $booking_date_f = $row['booking_date_f'];
+        $from_time = $row['from_time'];
+        $to_time = $row['to_time'];
+        $wrkr_strt_otp = $row['wrkr_strt_otp'];
 
-$sent = 0;
-$failed = 0;
-$skipped = 0;
-$workerMobile = '9733935161'; // Hardcoded for testing purposes
+        //$worker_mobile = '8420359853';
+        $to = '+91'.$worker_mobile;
+        $template_name = 'worker_booking_reminder_notification';
+        $parameters = array();
 
-while ($statement->fetch()) {
-    $contextData = json_decode((string) $contextJson);
-    if (!is_object($contextData) || empty($contextData->wrkr_strt_otp)) {
-        fwrite(STDERR, "Skipped booking #{$logId}: worker start OTP is unavailable.\n");
-        $skipped++;
-        continue;
-    }
+        $param1 = $worker_name; 
+        $param2 = '#'.$booking_id; 
+        $param3 = $service_name; 
 
-    $workerMobile = trim((string) $workerMobile);
-    if (preg_match('/^\d{10}$/', $workerMobile) !== 1) {
-        fwrite(STDERR, "Skipped booking #{$logId}: worker mobile number is invalid.\n");
-        $skipped++;
-        continue;
-    }
+        $param4 = $client_name; 
+        $param5 = $client_mobile; 
+        $param6 = $area_location_name; 
+        $param7 = $building_name; 
 
-    $bookingId = str_pad((string) $logId, 4, '0', STR_PAD_LEFT);
-    $parameters = array(
-        $workerName,
-        '#' . $bookingId,
-        $serviceName,
-        $clientName,
-        $clientMobile,
-        $areaLocationName,
-        $buildingName,
-        $scheduledDate . ' ' . $fromTime . ' to ' . $toTime,
-        $contextData->wrkr_strt_otp
-    );
+        $param8 = $booking_date_f.' '.$from_time.' to '.$to_time;  
+        $param9 = $wrkr_strt_otp; 
 
-    $response = sendWhatsAppMessage(
-        '+91' . $workerMobile,
-        'worker_booking_assigned_notification',
-        $parameters
-    );
-    echo $response;
-    $responseData = is_string($response) ? json_decode($response, true) : null;
+        array_push($parameters, $param1); 
+        array_push($parameters, $param2); 
+        array_push($parameters, $param3); 
+        array_push($parameters, $param4); 
+        array_push($parameters, $param5); 
+        array_push($parameters, $param6); 
+        array_push($parameters, $param7); 
+        array_push($parameters, $param8); 
+        array_push($parameters, $param9); 
 
-    if ($response === false || !is_array($responseData) || isset($responseData['error'])) {
-        $errorMessage = is_array($responseData) && is_array($responseData['error'] ?? null) && isset($responseData['error']['message'])
-            ? $responseData['error']['message']
-            : 'WhatsApp provider returned an unsuccessful response.';
-        fwrite(STDERR, "Failed booking #{$logId}: {$errorMessage}\n");
-        $failed++;
-        continue;
-    }
+        //echo json_encode($parameters);
+        $worker_whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+        
+    }//end while
+}//end if
 
-    fwrite(STDOUT, "Reminder sent for booking #{$logId}.\n");
-    $sent++;
-}
-
-$statement->close();
-//fwrite(STDOUT, "Worker reminder run complete for {$bookingDate}: {$sent} sent, {$skipped} skipped, {$failed} failed.\n");
-
-echo "Worker reminder run complete for $bookingDate: $sent sent, $skipped skipped, $failed failed.\n";
-
-if ($failed > 0 || $skipped > 0) {
-    exit(1);
-}
+?>
