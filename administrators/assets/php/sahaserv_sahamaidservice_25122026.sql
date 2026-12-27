@@ -2301,6 +2301,7 @@ CREATE TABLE `schedule_log` (
   `paid_date` date NOT NULL,
   `payment_mode` tinyint(1) NOT NULL DEFAULT '1' COMMENT '1=cash 2=UPI',
   `transaction_id` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
+  `wrkr_strt_otp` varchar(6) COLLATE utf8mb4_general_ci NOT NULL DEFAULT '',
   `file_name` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
   `file_path` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
   `review_comment` text COLLATE utf8mb4_general_ci NOT NULL,

@@ -11,12 +11,12 @@ $webhook_secret = 'WV7HsV1MGtryEm8U9siDq26Y';
 // Get raw webhook request
 $webhook_body = file_get_contents('php://input');
 
-file_put_contents(
+/*file_put_contents(
     'webhook_log.txt',
     date('Y-m-d H:i:s') . "\n" .
     $webhook_body . "\n\n",
     FILE_APPEND | LOCK_EX
-);
+);*/
 
 
 // Get signature
@@ -86,7 +86,7 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
     }
 
     
-    file_put_contents('webhook_log.txt', 'transaction_reference: '.$transaction_reference . PHP_EOL, FILE_APPEND);
+    /*file_put_contents('webhook_log.txt', 'transaction_reference: '.$transaction_reference . PHP_EOL, FILE_APPEND);*/
 
     if($transaction_reference != ''){
         $find_sql2 = "SELECT * FROM whatsapp_context WHERE transaction_reference = '" . $transaction_reference . "'";
@@ -112,9 +112,9 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
         }        
         $customer_phone_number = substr((string) $phone_number, 2);
         
-        file_put_contents('webhook_log.txt', 'customer_phone_number: '.$customer_phone_number . PHP_EOL, FILE_APPEND);
+        /*file_put_contents('webhook_log.txt', 'customer_phone_number: '.$customer_phone_number . PHP_EOL, FILE_APPEND);*/
         
-        file_put_contents('webhook_log.txt', 'context_data: '.json_encode($context_data) . PHP_EOL, FILE_APPEND);
+        /*file_put_contents('webhook_log.txt', 'context_data: '.json_encode($context_data) . PHP_EOL, FILE_APPEND);*/
         
         # Configure payment data
         if($context_data != ''){
@@ -173,17 +173,43 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
 
             $wrkr_strt_otp = generateTransactionReferenceSix(6);
 
-            file_put_contents('webhook_log.txt', 'wrkr_strt_otp: '.$wrkr_strt_otp . PHP_EOL, FILE_APPEND);
+            /*file_put_contents('webhook_log.txt', 'wrkr_strt_otp: '.$wrkr_strt_otp . PHP_EOL, FILE_APPEND);*/
 
             $sql = "INSERT INTO schedule_log (client_id, client_name, client_mobile, area_location_id, area_location_name, building_id, building_name, service_id, service_name, service_rate_per_hour, booking_date_f, booking_date_t, from_time, to_time, total_hours, total_amount, bill_type, cgst_percent, cgst_amount, sgst_percent, sgst_amount, total_amount_with_tax, amount_paid, amount_due, worker_id, worker_name, worker_mobile, bill_status, bill_status_name, order_placed_date, order_placed_time, order_placed_by, order_placed_by_name, order_channel_name, paid_date, payment_mode, transaction_id, wrkr_strt_otp) VALUES ('" .$client_id. "', '" .$client_name."', '" .$client_mobile."', '" .$area_location_id."', '" .$area_location_name."', '" .$building_id."', '" .$building_name."', '" .$service_id."', '" .$service_name."', '" .$service_rate_per_hour."', '" .$booking_date_f."', '" .$booking_date_t."', '" .$from_time."', '" .$to_time."', '" .$total_hours."', '" .$total_amount."', '" .$bill_type."', '" .$cgst_percent."', '" .$cgst_amount."', '" .$sgst_percent."', '" .$sgst_amount."', '" .$total_amount_with_tax."', '" .$amount_paid."', '" .$amount_due."', '" .$worker_id."', '" .$worker_name."', '" .$worker_mobile."', '" .$order_status."', '" .$bill_status_name."', '" .$order_placed_date."', '" .$order_placed_time. "', '" .$order_placed_by. "', '" .$order_placed_by_name. "', '" .$order_channel_name. "', '" .$paid_date. "', '" .$payment_mode. "', '" .$transaction_reference. "', '" .$wrkr_strt_otp. "')";
-            $result = $con->query($sql);
+            $webhook_log = __DIR__ . '/webhook_log.txt';
+            //file_put_contents($webhook_log, 'sql: '.$sql . PHP_EOL, FILE_APPEND | LOCK_EX);
+
+            try {
+                $result = $con->query($sql);
+            } catch (mysqli_sql_exception $exception) {
+                /*file_put_contents(
+                    $webhook_log,
+                    'schedule_log insert failed: '.$exception->getMessage() . PHP_EOL,
+                    FILE_APPEND | LOCK_EX
+                );*/
+                http_response_code(500);
+                exit('Booking insert failed');
+            }
+
+            if($result === false){
+                /*file_put_contents(
+                    $webhook_log,
+                    'schedule_log insert failed: '.$con->error . PHP_EOL,
+                    FILE_APPEND | LOCK_EX
+                );*/
+                http_response_code(500);
+                exit('Booking insert failed');
+            }
+
             $booking_insert_id = mysqli_insert_id($con);
             $booking_id = str_pad($booking_insert_id, 4, '0', STR_PAD_LEFT);
             $context_data->booking_id = $booking_id;
-        
-        file_put_contents('webhook_log.txt', 'sql: '.$sql . PHP_EOL, FILE_APPEND);
-        
-        file_put_contents('webhook_log.txt', 'booking_insert_id: '.$booking_insert_id . PHP_EOL, FILE_APPEND);
+
+            /*file_put_contents(
+                $webhook_log,
+                'booking_insert_id: '.$booking_insert_id . PHP_EOL,
+                FILE_APPEND | LOCK_EX
+            );*/
 
             
             $clint_strt_otp = ''; 
@@ -239,12 +265,12 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             # Send PDF file to client whatsapp number.
             $template_name = 'send_booking_invoice';
             $whatsapp_response = sendWhatsAppMessagePdf($to, $template_name, $file_name, $file_path, $booking_id);
-            file_put_contents(
+            /*file_put_contents(
                 'webhook_log.txt',
                 date('Y-m-d H:i:s') . "\n" .
                 "PDF sending response : " . $whatsapp_response . "\n\n",
                 FILE_APPEND | LOCK_EX
-            );
+            );*/
 
 
             # WhatsApp MSG to Client
