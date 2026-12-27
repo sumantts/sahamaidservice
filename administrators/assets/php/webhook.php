@@ -341,11 +341,12 @@
                         if ($result->num_rows > 0) {
                             $row = $result->fetch_array();
                             $src_id = $row['src_id'];   
+                            $qs_id = $row['qs_id'];   
                             $service_name = $row['service_name'];   
                             $rate_first = $row['rate_first'];   
                             $rate_normal = $row['rate_normal'];
 
-                            $context_data->service_id = $src_id;
+                            $context_data->service_id = $qs_id;
                             $context_data->service_name = $service_name; 
                             
                         }//end if
@@ -414,8 +415,12 @@
                     if($message_text == 'Proceed'){  
                         $personal_chat = false;
                         $context_data->confirm_time = $message_text;
-                        $from_date = date('Y-m-d', strtotime(str_replace('/', '-', $context_data->booking_date_f)));
-                        $to_date = date('Y-m-d', strtotime(str_replace('/', '-', $context_data->booking_date_t)));
+                        /*$from_date = date('Y-m-d', strtotime(str_replace('/', '-', $context_data->booking_date_f)));
+                        $to_date = date('Y-m-d', strtotime(str_replace('/', '-', $context_data->booking_date_t)));*/
+                        
+                        $from_date = $context_data->booking_date_f;
+                        $to_date = $context_data->booking_date_t;
+
                         $from_time = $context_data->from_time;
                         $to_time = $context_data->to_time;
                         $from_time = substr($context_data->from_time, 0, 5);
@@ -437,6 +442,9 @@
                         FROM worker_schedule_laps 
                         LEFT OUTER JOIN user_details ON worker_schedule_laps.user_id = user_details.user_id
                         WHERE worker_schedule_laps.qs_id = '" . $service_id . "' AND worker_schedule_laps.sa_id = '".$area_location_id."' AND worker_schedule_laps.sa_id_child = '".$building_id."' AND worker_schedule_laps.day_name = '".$day_name_entered."' AND worker_schedule_laps.day_name_status = '1' ";
+
+        file_put_contents('webhook_log.txt', $sql . PHP_EOL, FILE_APPEND);
+
                         $result = $con->query($sql);
                         
                         if ($result->num_rows > 0) {
@@ -860,8 +868,14 @@
                         $whatsapp_response = sendOptionListMessage($to, $header_text, $body_text, $footer_text, $button_text, $section_title, $section_rows);
                     }//end if
 
-                }else if($context_data->booking_date_f == ''){
-                    if($booking_date_invalid){
+                }else if($context_data->booking_date_f == ''){                    
+                    $template_name = 'booking_schedule_request'; 
+                    
+                    # Button Message
+                    # Date input page link: https://www.sahaservices.in/administrators/assets/php/input_start_date_time.php
+                    $transaction_reference = base64_encode($id);
+                    $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);
+                    /*if($booking_date_invalid){
                         $response_msg .= 'The date entered is invalid. Please provide a valid date in DD/MM/YYYY format to proceed.';
 
                         # WhatsApp
@@ -875,7 +889,7 @@
                         $template_name = 'enter_start_date';
                         $parameters = array();
                         $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
-                    }
+                    }*/
                 }else if($context_data->from_time == ''){
                     if($from_time_invalid){
                         $response_msg .= 'The time entered is invalid. Please provide a valid start time in 24-hour HH:MM format (00:00 to 23:59).';
