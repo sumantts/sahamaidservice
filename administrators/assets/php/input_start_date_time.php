@@ -36,7 +36,7 @@
                 $context_data->from_time = explode('T', $start_datetime)[1]; // 16:11
 
                 $date = new DateTime($start_datetime);
-                $date->modify('+2 hours');
+                $date->modify('+' . $hours . ' hours');
 
                 $endDateTime = $date->format('Y-m-d\TH:i');
                 
@@ -68,52 +68,7 @@
         $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
 
     }//end if
-
-    //booking_schedule_request
-
-    /*if($reference != ''){
-        $work_done_requested = 1;
-        $work_done_requested_at = date('Y-m-d H:i:s');
-        $bill_status = '5';
-        $bill_status_name = 'Service is Delivered by Worker';
-
-        $update_sql_9 = "UPDATE schedule_log SET bill_status = '" .$bill_status."', bill_status_name = '" .$bill_status_name."', work_done_requested = '" .$work_done_requested."', work_done_requested_at = '" .$work_done_requested_at. "' WHERE transaction_id = '" .$reference. "' ";
-        mysqli_query($con, $update_sql_9);
-
-        $context_data = new stdClass();
-        $phone_number = '';
-
-        # check the number is exists or not
-        $find_sql2 = "SELECT * FROM whatsapp_context WHERE transaction_reference = '" . $reference . "'";
-        $result2 = mysqli_query($con, $find_sql2);
-
-        if(mysqli_num_rows($result2) > 0){
-            // Number exists, update context
-            $row2 = mysqli_fetch_array($result2);
-            $id = $row2['id'];
-            $user_id = $row2['user_id'];
-            $full_name = $row2['full_name'];
-            $phone_number = $row2['phone_number'];
-            if($row2['context_data'] != ''){
-                $context_data = json_decode($row2['context_data']);
-            }
-        }
-        
-        # send message to client Workdone approved
-        // Your service has been marked as completed by the assigned worker. Please confirm whether you have received the service properly by clicking the button below.
-        $to = '+'.$phone_number; 
-        $template_name = 'press_work_done_approve_button';
-        $parameters = array();
-        $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
-
-        $context_data->work_done_requested = $work_done_requested;
-        $context_data->work_done_requested_at = $work_done_requested_at;
-        
-        $context_data_json = json_encode($context_data);
-        $update_sql_10 = "UPDATE whatsapp_context SET context_data = '" . $context_data_json . "' WHERE transaction_reference = '" . $reference . "'";
-        mysqli_query($con, $update_sql_10);
-
-    }*///end if
+    
 
 ?>
 

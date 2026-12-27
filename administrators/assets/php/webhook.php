@@ -944,9 +944,9 @@
                     # WhatsApp
                     $template_name = 'confirm_date_time';
                     $parameters = array();
-                    $param1 = $context_data->booking_date_f;
+                    $param1 = date('d-F-Y', strtotime($context_data->booking_date_f));
                     $param2 = $context_data->from_time; //date('h:m A', strtotime($context_data->from_time));
-                    $param3 = $context_data->booking_date_t;
+                    $param3 = date('d-F-Y', strtotime($context_data->booking_date_t));
                     $param4 = $context_data->to_time; //date('h:m A', strtotime($context_data->to_time));
 
                     array_push($parameters, $param1);
