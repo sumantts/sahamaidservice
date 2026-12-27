@@ -246,6 +246,24 @@
                 padding-top: 16px;
             }
         }
+
+        
+
+        .next-step {
+            margin-top: 28px;
+            padding: 16px;
+            border: 1px solid #cfe7f5;
+            border-radius: 10px;
+            background: #f0f8fc;
+            color: #28536d;
+            font-size: 15px;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .next-step strong {
+            color: #173b57;
+        }
     </style>
 </head>
 <body>
@@ -260,7 +278,12 @@
         </div>
         <p class="status-label">Successfully Sent</p>
         <h1>Booking Date and Time Recorded</h1> 
-        <p class="message">Your request has been sent successfully. Please close the window and go back to the WhatsApp.</p>
+        <p class="message">Your request has been sent successfully.</p>
+        
+        <div class="next-step">
+            <strong>What to do next</strong><br>
+            Close this WhatsApp in-app browser to return to WhatsApp.
+        </div>
     </main>
     <?php }else{?>
     <main class="confirmation-card"> 

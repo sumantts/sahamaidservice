@@ -85,6 +85,9 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
         $transaction_reference = $row4['transaction_reference'];
     }
 
+    
+    file_put_contents('webhook_log.txt', 'transaction_reference: '.$transaction_reference . PHP_EOL, FILE_APPEND);
+
     if($transaction_reference != ''){
         $find_sql2 = "SELECT * FROM whatsapp_context WHERE transaction_reference = '" . $transaction_reference . "'";
         $result2 = mysqli_query($con, $find_sql2);
@@ -109,6 +112,10 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
         }        
         $customer_phone_number = substr((string) $phone_number, 2);
         
+        file_put_contents('webhook_log.txt', 'customer_phone_number: '.$customer_phone_number . PHP_EOL, FILE_APPEND);
+        
+        file_put_contents('webhook_log.txt', 'context_data: '.json_encode($context_data) . PHP_EOL, FILE_APPEND);
+        
         # Configure payment data
         if($context_data != ''){
             $context_data->upi_payment = '1';
@@ -125,13 +132,18 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $service_name = $context_data->service_name;
             $service_rate_per_hour = $context_data->service_rate_per_hour;
             
-            $booking_date_f = DateTime::createFromFormat('!d/m/Y', $context_data->booking_date_f);
-            $booking_date_t = DateTime::createFromFormat('!d/m/Y', $context_data->booking_date_t);
-            if ($booking_date_f === false || $booking_date_t === false) {
+            /*$booking_date_f = DateTime::createFromFormat('!d/m/Y', $context_data->booking_date_f);
+            $booking_date_t = DateTime::createFromFormat('!d/m/Y', $context_data->booking_date_t);*/
+
+            $booking_date_f = $context_data->booking_date_f;
+            $booking_date_t = $context_data->booking_date_t;
+
+
+            /*if ($booking_date_f === false || $booking_date_t === false) {
                 throw new UnexpectedValueException('Invalid booking date format; expected d/m/Y.');
             }
             $booking_date_f = $booking_date_f->format('Y-m-d');
-            $booking_date_t = $booking_date_t->format('Y-m-d');
+            $booking_date_t = $booking_date_t->format('Y-m-d');*/
 
             $from_time = $context_data->from_time;
             $to_time = $context_data->to_time;
@@ -161,11 +173,17 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
 
             $wrkr_strt_otp = generateTransactionReferenceSix(6);
 
+            file_put_contents('webhook_log.txt', 'wrkr_strt_otp: '.$wrkr_strt_otp . PHP_EOL, FILE_APPEND);
+
             $sql = "INSERT INTO schedule_log (client_id, client_name, client_mobile, area_location_id, area_location_name, building_id, building_name, service_id, service_name, service_rate_per_hour, booking_date_f, booking_date_t, from_time, to_time, total_hours, total_amount, bill_type, cgst_percent, cgst_amount, sgst_percent, sgst_amount, total_amount_with_tax, amount_paid, amount_due, worker_id, worker_name, worker_mobile, bill_status, bill_status_name, order_placed_date, order_placed_time, order_placed_by, order_placed_by_name, order_channel_name, paid_date, payment_mode, transaction_id, wrkr_strt_otp) VALUES ('" .$client_id. "', '" .$client_name."', '" .$client_mobile."', '" .$area_location_id."', '" .$area_location_name."', '" .$building_id."', '" .$building_name."', '" .$service_id."', '" .$service_name."', '" .$service_rate_per_hour."', '" .$booking_date_f."', '" .$booking_date_t."', '" .$from_time."', '" .$to_time."', '" .$total_hours."', '" .$total_amount."', '" .$bill_type."', '" .$cgst_percent."', '" .$cgst_amount."', '" .$sgst_percent."', '" .$sgst_amount."', '" .$total_amount_with_tax."', '" .$amount_paid."', '" .$amount_due."', '" .$worker_id."', '" .$worker_name."', '" .$worker_mobile."', '" .$order_status."', '" .$bill_status_name."', '" .$order_placed_date."', '" .$order_placed_time. "', '" .$order_placed_by. "', '" .$order_placed_by_name. "', '" .$order_channel_name. "', '" .$paid_date. "', '" .$payment_mode. "', '" .$transaction_reference. "', '" .$wrkr_strt_otp. "')";
             $result = $con->query($sql);
             $booking_insert_id = mysqli_insert_id($con);
             $booking_id = str_pad($booking_insert_id, 4, '0', STR_PAD_LEFT);
             $context_data->booking_id = $booking_id;
+        
+        file_put_contents('webhook_log.txt', 'sql: '.$sql . PHP_EOL, FILE_APPEND);
+        
+        file_put_contents('webhook_log.txt', 'booking_insert_id: '.$booking_insert_id . PHP_EOL, FILE_APPEND);
 
             
             $clint_strt_otp = ''; 
