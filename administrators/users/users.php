@@ -8,7 +8,7 @@ if($sess_user_type > 3){
     header("location:?p=signin");
 }*/
 
-
+$limit = 20;
 $current_tab = 'admin';
 $sess_user_type = '1';
 
@@ -47,10 +47,10 @@ $where_condition .= ' AND user_details.user_type = '.$user_type_by_tab[$current_
 $count_sql = "SELECT COUNT(*) AS total_users FROM user_details $where_condition";
 $count_result = $mysqli->query($count_sql);
 $total_users = (int)$count_result->fetch_assoc()['total_users'];
-$total_pages = max(1, (int)ceil($total_users / 50));
+$total_pages = max(1, (int)ceil($total_users / $limit));
 $page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
 $page = min($page, $total_pages);
-$offset = ($page - 1) * 50;
+$offset = ($page - 1) * $limit;
 
 $sql = "SELECT user_details.user_id, user_details.username, user_details.password, user_details.user_type, user_details.added_by, user_details.full_name, user_details.fat_hus_name, user_details.email_id, user_details.phone_number, user_details.alt_phone_number, user_details.m_id, user_details.date_of_birth, user_details.gender, user_details.address, user_details.curr_address, user_details.city_id, user_details.state_id, user_details.country_id, user_details.pincode, user_details.adhar_card, user_details.adhar_card_img, user_details.adhar_card_back_img, user_details.pan_card, user_details.pan_card_img, user_details.voter_id_card, user_details.voter_id_card_img, user_details.voter_id_card_back_img, user_details.user_photo, user_details.wt_id, user_details.work_type_others, user_details.work_exp, user_details.earlier_work_city, user_details.last_emplr_name, user_details.sk_id, user_details.nr_id, user_details.l_id, user_details.work_loc, user_details.st_id, user_details.exp_salary, user_details.available_from, user_details.wf_id, user_details.il_id, user_details.pv_id, user_details.ch_id, user_details.emg_cont_person, user_details.relation, user_details.emg_cont_number, user_details.bank_details, user_details.bank_details_img, user_details.highest_edu, user_details.declaration, user_details.lc_id, user_details.wh_id, user_details.religion, user_details.nationality, user_details.family_bg_info, user_details.inserted_by, user_details.updated_by, user_details.insert_date, user_details.update_date,
     gender_master.gender_name,
@@ -66,7 +66,7 @@ $sql = "SELECT user_details.user_id, user_details.username, user_details.passwor
     LEFT OUTER JOIN cities ON user_details.city_id = cities.id
     $where_condition
     ORDER BY user_details.full_name ASC
-    LIMIT 50 OFFSET $offset";
+    LIMIT $limit OFFSET $offset";
 $result = $mysqli->query($sql);
 $user_rows_html = '';
 $serial_number = $offset + 1;
@@ -190,10 +190,15 @@ include('common/head.php');
 
 </script>
 <style>
-    table td {
-        word-break: break-word;
-        vertical-align: top;
-        white-space: normal !important;
+    .tab-content .table-responsive > table {
+        min-width: 1700px;
+    }
+
+    .tab-content .table-responsive > table th,
+    .tab-content .table-responsive > table td {
+        word-break: normal;
+        vertical-align: middle;
+        white-space: nowrap !important;
     }
 </style>
 

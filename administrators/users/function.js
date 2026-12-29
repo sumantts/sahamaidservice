@@ -265,7 +265,7 @@ function configureCountrysDd(){
 
 // Quick Services 
 function configureQuickServicesDd(){
-    $.ajax({
+    return $.ajax({
         method: "POST",
         url: "service_rate_chart/function.php",
         data: { fn: "configureQuickServicesDd" }
@@ -294,7 +294,7 @@ function configureQuickServicesDd(){
 
 // service area 
 function configureServiceAreaDd(){
-    $.ajax({
+    return $.ajax({
         method: "POST",
         url: "service_rate_chart/function.php",
         data: { fn: "configureServiceAreaDd" }
@@ -1264,20 +1264,25 @@ function editTabledata(sl){
             $('#quick_service_details').toggle($('#quick_service').is(':checked'));
 
             //Service Area
-            $sa_id = $res1.sa_id;
-            $sa_id_child = $res1.sa_id_child;
-            $qs_id = $res1.qs_id;
-            setTimeout(function(){
-                $('#sa_id').val($sa_id).trigger('change'); 
-            },2000);
-            
-            setTimeout(function(){
-                $('#sa_id_child').val($sa_id_child).trigger('change'); 
-            },2500);
-            
-            setTimeout(function(){
-                $('#qs_id').val($qs_id).trigger('change'); 
-            },3000);
+            var savedServiceAreaId = $res1.sa_id;
+            var savedBuildingId = $res1.sa_id_child;
+            var savedQuickServiceId = $res1.qs_id;
+
+            $.when(configureServiceAreaDd(), configureQuickServicesDd()).done(function(){
+                $('#sa_id').val(savedServiceAreaId).trigger('change');
+
+                if(buildingNamesRequest){
+                    buildingNamesRequest.done(function(){
+                        $('#sa_id_child').val(savedBuildingId).trigger('change');
+                        $('#qs_id').val(savedQuickServiceId).trigger('change');
+                    });
+                }else{
+                    $('#sa_id_child').val(savedBuildingId).trigger('change');
+                    $('#qs_id').val(savedQuickServiceId).trigger('change');
+                }
+            }).fail(function(){
+                alert('Unable to load service areas or quick services.');
+            });
 
         }        
     });//end ajax
@@ -1942,20 +1947,24 @@ $(document).ready(function () {
     });
 });
 
+var buildingNamesRequest = null;
+
 // Get Building names based on selected Quick Service and Service Area
 $('#sa_id').on('change', function () {
-    $user_id = $('#serial_number').val();
-    $sa_id = $('#sa_id').val();
+    var userId = $('#serial_number').val();
+    var serviceAreaId = $('#sa_id').val();
     $('#qs_id').val('').trigger('change'); // Reset Quick Service selection
+    $('#sa_id_child').empty().append('<option value="">Select Building Name</option>');
 
-    console.log('Selected Service Area ID:', $sa_id);
+    console.log('Selected Service Area ID:', serviceAreaId);
 
-    if (parseInt($sa_id) > 0) {
-        $.ajax({
+    buildingNamesRequest = null;
+    if (parseInt(serviceAreaId, 10) > 0) {
+        buildingNamesRequest = $.ajax({
             type: "POST",
             url: "users/function.php",
             dataType: "json",
-            data: { fn: "getBuildingNames", user_id: $user_id, sa_id: $sa_id }
+            data: { fn: "getBuildingNames", user_id: userId, sa_id: serviceAreaId }
         })
         .done(function( res ) {
             if(res.status == true){
@@ -1969,6 +1978,9 @@ $('#sa_id').on('change', function () {
             } else {
                 alert('Error: ' + res.error_message);
             }
+        })
+        .fail(function(){
+            alert('Unable to load building names.');
         });
     }
 });
