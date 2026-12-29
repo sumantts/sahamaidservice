@@ -65,7 +65,7 @@ $sql = "SELECT user_details.user_id, user_details.username, user_details.passwor
     LEFT OUTER JOIN states ON user_details.state_id = states.id
     LEFT OUTER JOIN cities ON user_details.city_id = cities.id
     $where_condition
-    ORDER BY user_details.full_name ASC
+    ORDER BY user_details.user_id DESC
     LIMIT $limit OFFSET $offset";
 $result = $mysqli->query($sql);
 $user_rows_html = '';
