@@ -44,7 +44,20 @@ $user_type_by_tab = array(
 );
 $where_condition .= ' AND user_details.user_type = '.$user_type_by_tab[$current_tab];
 
-$count_sql = "SELECT COUNT(*) AS total_users FROM user_details $where_condition";
+$session_user_type = isset($_SESSION['user_type']) ? (int)$_SESSION['user_type'] : 0;
+$session_user_id = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0;
+if($session_user_type == 2 || $session_user_type == 3){
+    $where_condition .= ' AND user_details.inserted_by = '.$session_user_id;
+}
+
+$search_term = isset($_GET['search']) ? trim((string)$_GET['search']) : '';
+$search_condition = '';
+if($search_term !== ''){
+    $search_value = $mysqli->real_escape_string($search_term);
+    $search_condition = " AND (user_details.full_name LIKE '%".$search_value."%' OR user_details.phone_number LIKE '%".$search_value."%')";
+}
+
+$count_sql = "SELECT COUNT(*) AS total_users FROM user_details $where_condition $search_condition";
 $count_result = $mysqli->query($count_sql);
 $total_users = (int)$count_result->fetch_assoc()['total_users'];
 $total_pages = max(1, (int)ceil($total_users / $limit));
@@ -65,6 +78,7 @@ $sql = "SELECT user_details.user_id, user_details.username, user_details.passwor
     LEFT OUTER JOIN states ON user_details.state_id = states.id
     LEFT OUTER JOIN cities ON user_details.city_id = cities.id
     $where_condition
+    $search_condition
     ORDER BY user_details.user_id DESC
     LIMIT $limit OFFSET $offset";
 $result = $mysqli->query($sql);
@@ -154,7 +168,7 @@ while($row = $result->fetch_assoc()){
 $pagination_html = '';
 if($total_pages > 1){
     $pagination_html .= '<nav aria-label="User list pages"><ul class="pagination justify-content-end">';
-    $pagination_url = '?p=users&gr=setup&ct='.urlencode($current_tab).'&page=';
+    $pagination_url = '?p=users&gr=setup&ct='.urlencode($current_tab).'&search='.urlencode($search_term).'&page=';
     $page_window_start = max(2, $page - 1);
     $page_window_end = min($total_pages - 1, $page + 1);
 
@@ -264,7 +278,25 @@ include('common/head.php');
                     </div>
                     <div class="card-body"> 
                         <button type="button" class="btn btn-primary mb-2 float-right" data-toggle="modal" data-target="#exampleModalLong" id="addNewBtn">Add New</button>
-                        
+
+                        <!-- Search panel -->
+                        <form method="get" action="">
+                            <input type="hidden" name="p" value="users">
+                            <input type="hidden" name="gr" value="setup">
+                            <input type="hidden" name="ct" value="<?=htmlspecialchars($current_tab, ENT_QUOTES, 'UTF-8')?>">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="search" name="search" value="<?=htmlspecialchars($search_term, ENT_QUOTES, 'UTF-8')?>" placeholder="Search by name or phone...">
+                                            <div class="input-group-append">
+                                                <button type="submit" class="btn btn-secondary" id="searchBtn">Search</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
 
                         <!-- Nav -->
                         <div class="nav-tabs">
