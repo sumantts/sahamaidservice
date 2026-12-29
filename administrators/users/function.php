@@ -17,8 +17,8 @@
 		$return_array = array();
 		$status = true;
 		$error_message = ''; 
-		$sess_user_type = $_SESSION["user_type"];
-		$sess_user_id = $_SESSION["user_id"];
+		$sess_user_type = ''; //$_SESSION["user_type"];
+		$sess_user_id = ''; //$_SESSION["user_id"];
 
 		$field_id = $_POST['field_id']; 
 		$field_val = $_POST['field_val'];  
@@ -111,8 +111,8 @@
 	//function start
 	if($fn == 'getuserDetails'){
 		$current_tab = $_GET['current_tab'];
-		$sess_user_id = $_SESSION["user_id"];
-		$sess_user_type = $_SESSION["user_type"];
+		$sess_user_id = ''; //$_SESSION["user_id"];
+		$sess_user_type = ''; //$_SESSION["user_type"];
 
 		$return_array = array();
 		$status = true;
@@ -179,7 +179,8 @@
         LEFT OUTER JOIN states ON user_details.state_id = states.id
         LEFT OUTER JOIN cities ON user_details.city_id = cities.id
 		$where_condition 
-		ORDER BY user_details.full_name ASC";
+		ORDER BY user_details.full_name ASC
+		LIMIT 100";
 		//echo $sql;
 
 		$result = $mysqli->query($sql);
@@ -247,7 +248,7 @@
 				}
 
 				$lead_conf = '';
-				if($current_tab == 'client' || $current_tab == 'worker'){	
+				/*if($current_tab == 'client' || $current_tab == 'worker'){	
 					if($lc_id > 0){
 						$sql_21 = "SELECT * FROM lead_confirm_master WHERE lc_id = '" .$lc_id. "' ";
 						$result_21 = $mysqli->query($sql_21);
@@ -256,44 +257,17 @@
 							$lead_conf = $row_21['name'];
 						}
 					}
-				} 
+				} */
 
 				# Skills 
 				$skills_text = '';
-				if($current_tab == 'worker'){
+				/*if($current_tab == 'worker'){
 					if(sizeof($sk_id) > 0){
 						$ids = implode(',', $sk_id);
 						$skills_text = getSkillList($mysqli, $ids);
 					} 
-				}
-
-				// $data[0] = $sl;
-				// $data[1] = $full_name;
-				// $data[2] = $email_id;
-				// $data[3] = $phone_number;
-				// $data[4] = $adhar_card;
-				// $data[5] = $pan_card;
-				// $data[6] = $voter_id_card;
-				// $data[7] = $state_name;
-				// $data[8] = $city_name;
-				// $data[9] = $pincode;
-				// if($current_tab == 'client'){
-				// 	$data[10] = $lead_conf;
-				// 	$data[11] = $user_img;
-				// 	$data[12] = $action_button;				
-				// }
-
-				// if($current_tab == 'worker'){
-				// 	$data[10] = $skills_text;
-				// 	$data[11] = $lead_conf;
-				// 	$data[12] = $user_img;
-				// 	$data[13] = $action_button;
-				// }
+				}*/
 				
-				// if($current_tab != 'client' && $current_tab != 'worker'){
-				// 	$data[10] = $user_img;
-				// 	$data[11] = $action_button;
-				// }
 
 				//Client
 				if($current_tab == 'client'){
@@ -348,7 +322,7 @@
 		$mysqli->close();
 		
 		$return_array['data'] = $mainData;
-		$return_array['data'] = $mainData;
+		//$return_array['data'] = $mainData;
     	echo json_encode($return_array);
 	}//function end
 
@@ -457,7 +431,9 @@
 			
 			//Service Area
 			$sql_01_svc = "SELECT * FROM worker_schedule_laps WHERE user_id = '" .$serial_no. "' GROUP BY sa_id LIMIT 1";
-			$result_01_svc = $mysqli->query($sql_01_svc);
+			//$result_01_svc = $mysqli->query($sql_01_svc); // Old Case
+			
+			$result_01_svc = $con->query($sql_01_svc); // New case
 			if ($result_01_svc->num_rows > 0) {
 				$service_area = array();
 				while($row_01_svc = $result_01_svc->fetch_array()){
@@ -1310,7 +1286,7 @@
 	if($fn == 'saveInvoiceData'){
 		$return_result = array();
 		$status = true;
-		$sess_user_id = $_SESSION["user_id"];
+		$sess_user_id = ''; //$_SESSION["user_id"];
 
 		$user_id = $_POST['user_id'];
 		$bill_id = $_POST['bill_id'];
@@ -1341,7 +1317,7 @@
 	if($fn == 'savescheduleLapses'){
 		$return_result = array();
 		$status = true;
-		$sess_user_id = $_SESSION["user_id"];
+		$sess_user_id = ''; //$_SESSION["user_id"];
 
 		$user_id = $_POST['user_id'];
 		$qs_id = $_POST['qs_id'];

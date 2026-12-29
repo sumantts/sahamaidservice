@@ -2,12 +2,166 @@
 if(!$_SESSION["user_id"]){
     header("location:?p=signin");
 }
-include('common/head.php'); 
-$sess_user_type = $_SESSION["user_type"];
+/*$sess_user_type = $_SESSION["user_type"];
 
 if($sess_user_type > 3){
     header("location:?p=signin");
+}*/
+
+
+$current_tab = 'admin';
+$sess_user_type = '1';
+
+$ct = '';
+if(isset($_GET['ct'])){
+    $ct = $_GET['ct'];
 }
+
+if($ct == 'admin'){
+    $current_tab = 'admin';
+    $sess_user_type = '1';
+}else if($ct == 'manager'){
+    $current_tab = 'manager';
+    $sess_user_type = '1';
+}else if($ct == 'employee'){
+    $current_tab = 'employee';
+    $sess_user_type = '1';
+}else if($ct == 'client'){
+    $current_tab = 'client';
+    $sess_user_type = '1';
+}else if($ct == 'worker'){
+    $current_tab = 'worker';
+    $sess_user_type = '1';
+}else{}
+
+$where_condition = 'WHERE user_details.user_id > 0';
+$user_type_by_tab = array(
+    'admin' => 1,
+    'manager' => 2,
+    'employee' => 3,
+    'client' => 4,
+    'worker' => 5
+);
+$where_condition .= ' AND user_details.user_type = '.$user_type_by_tab[$current_tab];
+
+$count_sql = "SELECT COUNT(*) AS total_users FROM user_details $where_condition";
+$count_result = $mysqli->query($count_sql);
+$total_users = (int)$count_result->fetch_assoc()['total_users'];
+$total_pages = max(1, (int)ceil($total_users / 50));
+$page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+$page = min($page, $total_pages);
+$offset = ($page - 1) * 50;
+
+$sql = "SELECT user_details.user_id, user_details.username, user_details.password, user_details.user_type, user_details.added_by, user_details.full_name, user_details.fat_hus_name, user_details.email_id, user_details.phone_number, user_details.alt_phone_number, user_details.m_id, user_details.date_of_birth, user_details.gender, user_details.address, user_details.curr_address, user_details.city_id, user_details.state_id, user_details.country_id, user_details.pincode, user_details.adhar_card, user_details.adhar_card_img, user_details.adhar_card_back_img, user_details.pan_card, user_details.pan_card_img, user_details.voter_id_card, user_details.voter_id_card_img, user_details.voter_id_card_back_img, user_details.user_photo, user_details.wt_id, user_details.work_type_others, user_details.work_exp, user_details.earlier_work_city, user_details.last_emplr_name, user_details.sk_id, user_details.nr_id, user_details.l_id, user_details.work_loc, user_details.st_id, user_details.exp_salary, user_details.available_from, user_details.wf_id, user_details.il_id, user_details.pv_id, user_details.ch_id, user_details.emg_cont_person, user_details.relation, user_details.emg_cont_number, user_details.bank_details, user_details.bank_details_img, user_details.highest_edu, user_details.declaration, user_details.lc_id, user_details.wh_id, user_details.religion, user_details.nationality, user_details.family_bg_info, user_details.inserted_by, user_details.updated_by, user_details.insert_date, user_details.update_date,
+    gender_master.gender_name,
+    marital_status_master.m_status_name,
+    working_hour_master.wh_name,
+    states.name AS state_name,
+    cities.city AS city_name
+    FROM user_details
+    LEFT OUTER JOIN gender_master ON user_details.gender = gender_master.g_id
+    LEFT OUTER JOIN marital_status_master ON user_details.m_id = marital_status_master.m_id
+    LEFT OUTER JOIN working_hour_master ON user_details.wh_id = working_hour_master.wh_id
+    LEFT OUTER JOIN states ON user_details.state_id = states.id
+    LEFT OUTER JOIN cities ON user_details.city_id = cities.id
+    $where_condition
+    ORDER BY user_details.full_name ASC
+    LIMIT 50 OFFSET $offset";
+$result = $mysqli->query($sql);
+$user_rows_html = '';
+$serial_number = $offset + 1;
+
+while($row = $result->fetch_assoc()){
+    $user_id = (int)$row['user_id'];
+    $user_img = $row['user_photo'] == ''
+        ? '<div style="display:inline-block;margin:4px;"><img src="users/uploads/no_images.png" width="75" height="56" style="border:1px solid #ddd;border-radius:4px;"></div>'
+        : '<div style="display:inline-block;margin:4px;"><img src="users/uploads/'.htmlspecialchars($row['user_photo'], ENT_QUOTES, 'UTF-8').'" width="75" height="56" style="border:1px solid #ddd;border-radius:4px;"></div>';
+    $action_button = '<a href="#!" data-toggle="modal" data-target="#exampleModalLong" class="action-icon" onClick="editTabledata('.$user_id.')"> <i class="fa fa-edit"></i></a>';
+    $action_button .= '<a href="javascript: void(0);" class="action-icon" onClick="deleteTabledata('.$user_id.')"> <i class="fa fa-trash"></i></a>';
+
+    if($current_tab == 'worker'){
+        $action_button .= '<br><a href="javascript: void(0);" class="action-icon" onClick="printTabledataF('.$user_id.')"><i class="fa fa-print"></i></a>';
+        $action_button .= '<a href="javascript: void(0);" class="action-icon" onClick="printTabledataB('.$user_id.')"> <i class="fa fa-print"></i></a>';
+    }
+
+    if($current_tab == 'client'){
+        $action_button .= ' <a href="javascript: void(0);" class="action-icon" onClick="printTabledataC('.$user_id.')"><i class="fa fa-print"></i></a>';
+        $action_button .= ' <a href="javascript: void(0);" class="action-icon" onClick="onBillModal('.$user_id.')"><i class="fa fa-money-bill"></i></a>';
+    }
+
+    $state_name = htmlspecialchars($row['state_name'] === null ? '' : $row['state_name'], ENT_QUOTES, 'UTF-8');
+    $city_name = htmlspecialchars($row['city_name'] === null ? '' : $row['city_name'], ENT_QUOTES, 'UTF-8');
+    $lead_conf = '';
+    $skills_text = '';
+
+    if($current_tab == 'client'){
+        $data = array(
+            $serial_number,
+            htmlspecialchars($row['full_name'], ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars($row['email_id'], ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars($row['phone_number'], ENT_QUOTES, 'UTF-8'),
+            $state_name,
+            $city_name,
+            htmlspecialchars($row['pincode'], ENT_QUOTES, 'UTF-8'),
+            $lead_conf,
+            $user_img,
+            $action_button
+        );
+    }else if($current_tab == 'worker'){
+        $data = array(
+            $serial_number,
+            htmlspecialchars($row['full_name'], ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars($row['email_id'], ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars($row['phone_number'], ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars($row['adhar_card'], ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars($row['pan_card'], ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars($row['voter_id_card'], ENT_QUOTES, 'UTF-8'),
+            $state_name,
+            $city_name,
+            htmlspecialchars($row['pincode'], ENT_QUOTES, 'UTF-8'),
+            $skills_text,
+            $lead_conf,
+            $user_img,
+            $action_button
+        );
+    }else{
+        $data = array(
+            $serial_number,
+            htmlspecialchars($row['full_name'], ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars($row['email_id'], ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars($row['phone_number'], ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars($row['adhar_card'], ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars($row['pan_card'], ENT_QUOTES, 'UTF-8'),
+            htmlspecialchars($row['voter_id_card'], ENT_QUOTES, 'UTF-8'),
+            $state_name,
+            $city_name,
+            htmlspecialchars($row['pincode'], ENT_QUOTES, 'UTF-8'),
+            $user_img,
+            $action_button
+        );
+    }
+
+    $user_rows_html .= '<tr>';
+    foreach($data as $cell){
+        $user_rows_html .= '<td>'.$cell.'</td>';
+    }
+    $user_rows_html .= '</tr>';
+    $serial_number++;
+}
+
+//echo $user_rows_html;
+
+$pagination_html = '';
+if($total_pages > 1){
+    $pagination_html .= '<nav aria-label="User list pages"><ul class="pagination justify-content-end">';
+    for($page_number = 1; $page_number <= $total_pages; $page_number++){
+        $active_class = $page_number == $page ? ' active' : '';
+        $pagination_html .= '<li class="page-item'.$active_class.'"><a class="page-link" href="?p=users&gr=setup&ct='.urlencode($current_tab).'&page='.$page_number.'">'.$page_number.'</a></li>';
+    }
+    $pagination_html .= '</ul></nav>';
+}
+
+include('common/head.php');
 ?>
 <script type="text/javascript">   
 
@@ -86,19 +240,29 @@ if($sess_user_type > 3){
 
                         <!-- Nav -->
                         <div class="nav-tabs">
-                            <input type="hidden" name="sess_user_type" id="sess_user_type" value="<?=$sess_user_type?>">
-                            <button class="tab-btn btn btn-primary <?php if($sess_user_type == '1'){?> active <?php } if($sess_user_type > 1){?>d-none<?php } ?>" data-tab="admin">Admin</button>
-                            <button class="tab-btn btn btn-secondary <?php if($sess_user_type == '2'){?> active <?php } if($sess_user_type > 2){?>d-none<?php } ?>" data-tab="manager">Manager</button>
-                            <button class="tab-btn btn btn-success <?php if($sess_user_type == '3'){?> active <?php } if($sess_user_type > 3){?>d-none<?php } ?>" data-tab="employee">Employee</button>
-                            <?php if($sess_user_type == '1' || $sess_user_type == '2' || $sess_user_type == '3'){?>
-                            <button class="tab-btn btn btn-warning" data-tab="client">Client</button>
-                            <button class="tab-btn btn btn-info" data-tab="worker">Worker</button>
+                            <input type="hidden" name="sess_user_type" id="sess_user_type" value="<?=$user_type_by_tab[$current_tab]?>">
+                            <a href="?p=users&gr=setup&ct=admin">
+                                <button class="tab-btn btn btn-primary <?php if($current_tab == 'admin'){?> active <?php } if($sess_user_type > 1){?>d-none<?php } ?>" data-tab="admin">Admin</button>
+                            </a>
+                            <a href="?p=users&gr=setup&ct=manager">
+                                <button class="tab-btn btn btn-secondary <?php if($current_tab == 'manager'){?> active <?php } if($sess_user_type > 2){?>d-none<?php } ?>" data-tab="manager">Manager</button>
+                            </a>
+                            <a href="?p=users&gr=setup&ct=employee">
+                                <button class="tab-btn btn btn-success <?php if($current_tab == 'employee'){?> active <?php } if($sess_user_type > 3){?>d-none<?php } ?>" data-tab="employee">Employee</button>
+                            </a>
+                            <?php if($sess_user_type == '1' || $sess_user_type == '2' || $sess_user_type == '3' || $sess_user_type == '4' || $sess_user_type == '5'){?>
+                            <a href="?p=users&gr=setup&ct=client">
+                                <button class="tab-btn btn btn-warning <?php if($current_tab == 'client'){?>active<?php } ?>" data-tab="client">Client</button>
+                            </a>
+                            <a href="?p=users&gr=setup&ct=worker">
+                                <button class="tab-btn btn btn-info <?php if($current_tab == 'worker'){?>active<?php } ?>" data-tab="worker">Worker</button>
+                            </a>
                             <?php } ?>
                         </div>
 
                         <!-- Tab Content -->
                         <div class="tab-content">
-                            <div class="tab-pane  <?php if($sess_user_type == '1'){?> active <?php } ?>" id="admin">
+                            <div class="tab-pane  <?php if($current_tab == 'admin'){?> active <?php } ?>" id="admin">
                                 <h4>Admin List</h4>
                                 <div class="table-responsive">
                                     <table id="admin_list" class="table table-striped" style="width:100%">
@@ -117,12 +281,13 @@ if($sess_user_type > 3){
                                                 <th>Profile Photo</th>
                                                 <th>Action</th>
                                             </tr>
-                                        </thead> 
+                                        </thead>
+                                        <tbody><?php if($current_tab == 'admin'){ echo $user_rows_html; } ?></tbody>
                                     </table>
                                 </div> 
                             </div>
 
-                            <div class="tab-pane <?php if($sess_user_type == '2'){?> active <?php } ?>" id="manager">
+                            <div class="tab-pane <?php if($current_tab == 'manager'){?> active <?php } ?>" id="manager">
                                 <h4>Manager List</h4> 
                                 <div class="table-responsive">
                                     <table id="manager_list" class="table table-striped" style="width:100%">
@@ -141,12 +306,13 @@ if($sess_user_type > 3){
                                                 <th>Profile Photo</th>
                                                 <th>Action</th>
                                             </tr>
-                                        </thead> 
+                                        </thead>
+                                        <tbody><?php if($current_tab == 'manager'){ echo $user_rows_html; } ?></tbody>
                                     </table>
                                 </div> 
                             </div>
 
-                            <div class="tab-pane <?php if($sess_user_type == '3'){?> active <?php } ?>" id="employee">
+                            <div class="tab-pane <?php if($current_tab == 'employee'){?> active <?php } ?>" id="employee">
                                 <h4>Employee List</h4>
                                 <div class="table-responsive">
                                     <table id="employee_list" class="table table-striped" style="width:100%">
@@ -165,7 +331,8 @@ if($sess_user_type > 3){
                                                 <th>Profile Photo</th>
                                                 <th>Action</th>
                                             </tr>
-                                        </thead> 
+                                        </thead>
+                                        <tbody><?php if($current_tab == 'employee'){ echo $user_rows_html; } ?></tbody>
                                     </table>
                                 </div>  
                             </div>
@@ -181,7 +348,7 @@ if($sess_user_type > 3){
                             any caste issue/ 
                             Age category. 
                             Ye sara option client details me add karna h . -->
-                            <div class="tab-pane <?php if($sess_user_type == '4'){?> active <?php } ?>" id="client">
+                            <div class="tab-pane <?php if($current_tab == 'client'){?> active <?php } ?>" id="client">
                                 <h4>Client List</h4> 
                                 <div class="table-responsive">
                                     <table id="client_list" class="table table-striped" style="width:100%">
@@ -202,11 +369,12 @@ if($sess_user_type > 3){
                                                 <th>Action</th>
                                             </tr>
                                         </thead> 
+                                        <tbody><?php if($current_tab == 'client'){ echo $user_rows_html; } ?></tbody>
                                     </table>
                                 </div> 
                             </div>
 
-                            <div class="tab-pane" id="worker">
+                            <div class="tab-pane <?php if($current_tab == 'worker'){?> active <?php } ?>" id="worker">
                                 <h4>Worker List</h4> 
                                 <div class="table-responsive">
                                     <table id="worker_list" class="table table-striped" style="width:100%">
@@ -228,10 +396,12 @@ if($sess_user_type > 3){
                                                 <th>Action</th>
                                             </tr>
                                         </thead> 
+                                        <tbody><?php if($current_tab == 'worker'){ echo $user_rows_html; } ?></tbody>
                                     </table>
                                 </div> 
                             </div>
                         </div>
+                        <?=$pagination_html?>
                     
                     </div>
                 </div>

@@ -19,7 +19,6 @@ $(document).on("blur", ".form-control", function(){
             if(res.status == true){    
                 $serial_number = res.serial_number;
                 $('#serial_number').val($serial_number); 
-                //populateDataTable(); 
             }else{
                 alert('Error: ' + res.error_message);
             }        
@@ -31,7 +30,6 @@ $(document).on("blur", ".form-control", function(){
 $('#cancelForm').on('click', function(){
     $('#serial_number').val('0');
     $("#myForm")[0].reset(); 
-    populateDataTable(); 
 })
 
 
@@ -96,23 +94,6 @@ $("#partNineSwitch").click(function(){
 $("#partTenSwitch").click(function(){
     $("#partTenBoard").toggle('slow');
 });
-
-function populateDataTable(){
-    $table_id = $current_tab+'_list';
-
-    $('#'+$table_id).dataTable().fnClearTable();
-    $('#'+$table_id).dataTable().fnDestroy();
-
-    $('#'+$table_id).DataTable({ 
-        responsive: true,
-        serverMethod: 'GET',
-        ajax: {'url': 'users/function.php?fn=getuserDetails&current_tab='+$current_tab },
-        dom: 'Bfrtip',
-        buttons: [],
-        order: [[0, 'desc']],
-    });
-}//end fun
-
 
 // Gender 
 function configureGenderDd(){
@@ -761,13 +742,11 @@ $(document).ready(function () {
         $current_tab = 'employee';
     }else if($sess_user_type == '4'){
         $current_tab = 'client';
+    }else if($sess_user_type == '5'){
+        $current_tab = 'worker';
     }else{}
     
     setTimeout(function(){ 
-        $table_id = $current_tab+'_list';
-        console.log('table_id: '+$table_id);
-        populateDataTable();
-
         // Dropdown List
         configureGenderDd();
         configureWorkingHoursDd();
@@ -821,8 +800,7 @@ buttons.forEach(button => {
         let activeTab = document.querySelector('.tab-pane.active');
         if (activeTab) {
             console.log(activeTab.id);
-            $current_tab = activeTab.id;                
-            populateDataTable();
+            $current_tab = activeTab.id;
 
             if($current_tab == 'client' || $current_tab == 'worker'){
                 $('#col_lc_id').removeClass('d-none');
@@ -1115,7 +1093,7 @@ function deleteTabledata(sl){
         .done(function( res ) {
             $res1 = JSON.parse(res); 
             if($res1.status == true){                 
-                populateDataTable();
+                window.location.reload();
                 //alert('Data Deleted successfully');
             }        
         });//end ajax
@@ -1375,7 +1353,6 @@ $("#declaration").change(function(){
         if(res.status == true){    
             $serial_number = res.serial_number;
             $('#serial_number').val($serial_number); 
-            //populateDataTable(); 
         }else{
             alert('Error: ' + res.error_message);
         }        
