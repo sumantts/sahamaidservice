@@ -154,10 +154,33 @@ while($row = $result->fetch_assoc()){
 $pagination_html = '';
 if($total_pages > 1){
     $pagination_html .= '<nav aria-label="User list pages"><ul class="pagination justify-content-end">';
-    for($page_number = 1; $page_number <= $total_pages; $page_number++){
-        $active_class = $page_number == $page ? ' active' : '';
-        $pagination_html .= '<li class="page-item'.$active_class.'"><a class="page-link" href="?p=users&gr=setup&ct='.urlencode($current_tab).'&page='.$page_number.'">'.$page_number.'</a></li>';
+    $pagination_url = '?p=users&gr=setup&ct='.urlencode($current_tab).'&page=';
+    $page_window_start = max(2, $page - 1);
+    $page_window_end = min($total_pages - 1, $page + 1);
+
+    $first_disabled = $page == 1 ? ' disabled' : '';
+    $pagination_html .= '<li class="page-item'.$first_disabled.'"><a class="page-link" href="'.$pagination_url.'1">First</a></li>';
+
+    $first_active = $page == 1 ? ' active' : '';
+    $pagination_html .= '<li class="page-item'.$first_active.'"><a class="page-link" href="'.$pagination_url.'1">1</a></li>';
+
+    if($page_window_start > 2){
+        $pagination_html .= '<li class="page-item disabled"><span class="page-link">&hellip;</span></li>';
     }
+
+    for($page_number = $page_window_start; $page_number <= $page_window_end; $page_number++){
+        $active_class = $page_number == $page ? ' active' : '';
+        $pagination_html .= '<li class="page-item'.$active_class.'"><a class="page-link" href="'.$pagination_url.$page_number.'">'.$page_number.'</a></li>';
+    }
+
+    if($page_window_end < $total_pages - 1){
+        $pagination_html .= '<li class="page-item disabled"><span class="page-link">&hellip;</span></li>';
+    }
+
+    $last_active = $page == $total_pages ? ' active' : '';
+    $last_disabled = $page == $total_pages ? ' disabled' : '';
+    $pagination_html .= '<li class="page-item'.$last_active.'"><a class="page-link" href="'.$pagination_url.$total_pages.'">'.$total_pages.'</a></li>';
+    $pagination_html .= '<li class="page-item'.$last_disabled.'"><a class="page-link" href="'.$pagination_url.$total_pages.'">Last</a></li>';
     $pagination_html .= '</ul></nav>';
 }
 
