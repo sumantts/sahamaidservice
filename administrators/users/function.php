@@ -1322,6 +1322,8 @@
 		$user_id = $_POST['user_id'];
 		$qs_id = $_POST['qs_id'];
 		$sa_id = $_POST['sa_id'];
+		$quick_service = $_POST['quick_service'];
+
 		$sa_id_child = isset($_POST['sa_id_child']) ? $_POST['sa_id_child'] : array();
 		if(!is_array($sa_id_child)){
 			$sa_id_child = array($sa_id_child);
@@ -1404,10 +1406,10 @@
 			}//end for 1
 		}//end if 1
 
-		/*if($user_id > 0){ 
-			$sql1 = "UPDATE user_details SET quick_service = '" .$quick_service. "', schedule_lapses = '" .json_encode($scheduleLapses). "' WHERE user_id = '" .$user_id. "' ";
+		if($user_id > 0){ 
+			$sql1 = "UPDATE user_details SET quick_service = '" .$quick_service. "' WHERE user_id = '" .$user_id. "' ";
 			$result1 = $con->query($sql1);
-		}*/
+		}
 		
 		$return_result['status'] = $status;
 		
