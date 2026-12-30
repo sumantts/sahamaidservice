@@ -732,7 +732,6 @@ function configureLeadConfirmDD(){
 }//end 
 
 $(document).ready(function () {
-    $current_tab = 'admin';
     $sess_user_type = $('#sess_user_type').val();
     if($sess_user_type == '1'){
         $current_tab = 'admin';
@@ -745,62 +744,13 @@ $(document).ready(function () {
     }else if($sess_user_type == '5'){
         $current_tab = 'worker';
     }else{}
+    $current_tab = $('#hidden_current_tab').val(); //'admin';
+    //alert('Current Tab: ' + $current_tab);
+
+
+
     
-    setTimeout(function(){ 
-        // Dropdown List
-        configureGenderDd();
-        configureWorkingHoursDd();
-        configureMaritalStatusDd();
-        configureCountrysDd();
-        configureWorkTypeDd();
-        configureSkillsDd();
-        configureLanguagesKnownDd();
-        configureNursesDd();
-        configureStayTypeDd();
-        configureWeeklyOffDd();
-        configureMajorIllnessDd();
-        configurePoliceVerificationDd();
-        configureCriminalHistoryDd();
-        configureLeadConfirmDD(); 
-        configureBankAccountsDd();
-        configurePropertyTypeDd();
-        
-        configureQuickServicesDd();
-        configureServiceAreaDd();
-
-        $availableAreas = [];
-        $availableSchedule = [];
-        populateScheduleLapse();
-
-    },300);
-});
-
-
-// Select all tab buttons
-const buttons = document.querySelectorAll('.tab-btn');
-const panes = document.querySelectorAll('.tab-pane');
-
-buttons.forEach(button => {
-    button.addEventListener('click', function () {
-
-        // Remove active class from all buttons
-        buttons.forEach(btn => btn.classList.remove('active'));
-
-        // Hide all tab panes
-        panes.forEach(pane => pane.classList.remove('active'));
-
-        // Add active class to clicked button
-        this.classList.add('active');
-
-        // Show corresponding tab pane
-        const tabId = this.getAttribute('data-tab');
-        document.getElementById(tabId).classList.add('active');
-
-        // Active Tab Name
-        let activeTab = document.querySelector('.tab-pane.active');
-        if (activeTab) {
-            console.log(activeTab.id);
-            $current_tab = activeTab.id;
+            $current_tab = $('#hidden_current_tab').val(); //activeTab.id;
 
             if($current_tab == 'client' || $current_tab == 'worker'){
                 $('#col_lc_id').removeClass('d-none');
@@ -1074,6 +1024,63 @@ buttons.forEach(button => {
                 $('#cf_7').addClass('d-none');
                 $('#cf_8').addClass('d-none');
             }
+
+            
+    
+    setTimeout(function(){ 
+        // Dropdown List
+        configureGenderDd();
+        configureWorkingHoursDd();
+        configureMaritalStatusDd();
+        configureCountrysDd();
+        configureWorkTypeDd();
+        configureSkillsDd();
+        configureLanguagesKnownDd();
+        configureNursesDd();
+        configureStayTypeDd();
+        configureWeeklyOffDd();
+        configureMajorIllnessDd();
+        configurePoliceVerificationDd();
+        configureCriminalHistoryDd();
+        configureLeadConfirmDD(); 
+        configureBankAccountsDd();
+        configurePropertyTypeDd();
+        
+        configureQuickServicesDd();
+        configureServiceAreaDd();
+
+        $availableAreas = [];
+        $availableSchedule = [];
+        populateScheduleLapse();
+
+    },300);
+});
+
+
+// Select all tab buttons
+const buttons = document.querySelectorAll('.tab-btn');
+const panes = document.querySelectorAll('.tab-pane');
+
+buttons.forEach(button => {
+    button.addEventListener('click', function () {
+
+        // Remove active class from all buttons
+        buttons.forEach(btn => btn.classList.remove('active'));
+
+        // Hide all tab panes
+        panes.forEach(pane => pane.classList.remove('active'));
+
+        // Add active class to clicked button
+        this.classList.add('active');
+
+        // Show corresponding tab pane
+        const tabId = this.getAttribute('data-tab');
+        document.getElementById(tabId).classList.add('active');
+
+        // Active Tab Name
+        let activeTab = true;//document.querySelector('.tab-pane.active');
+        if (activeTab) {
+            console.log(activeTab.id);
 
         }//end active tab
 
@@ -2092,21 +2099,25 @@ $('#submitForm').on('click', function () {
 
             console.log('scheduleLapses:', JSON.stringify($scheduleLapses));
 
-            // Send the data to the server     
-            $.ajax({
-                type: "POST",
-                url: "users/function.php",
-                dataType: "json",
-                data: { fn: "savescheduleLapses", qs_id: $qs_id, sa_id: $sa_id, sa_id_child: $sa_id_child, user_id: $serial_number, scheduleLapses: $scheduleLapses, quick_service: $quick_service }
-            })
-            .done(function( res ) {
-                //console.log(JSON.stringify(res))
-                if(res.status == true){  
-                    alert('Data updated successfully');
-                }else{
-                    alert('Error: ' + res.error_message);
-                }        
-            });//end ajax
+            // Send the data to the server    
+            if(parseInt($sa_id_child) > 0){ 
+                $.ajax({
+                    type: "POST",
+                    url: "users/function.php",
+                    dataType: "json",
+                    data: { fn: "savescheduleLapses", qs_id: $qs_id, sa_id: $sa_id, sa_id_child: $sa_id_child, user_id: $serial_number, scheduleLapses: $scheduleLapses, quick_service: $quick_service }
+                })
+                .done(function( res ) {
+                    //console.log(JSON.stringify(res))
+                    if(res.status == true){  
+                        alert('Data updated successfully');
+                    }else{
+                        alert('Error: ' + res.error_message);
+                    }        
+                });//end ajax
+            }else{ 
+                alert('Data updated successfully');        
+            }//end if
         }else{ 
             alert('Data updated successfully');        
         }//end if

@@ -2,15 +2,24 @@
 if(!$_SESSION["user_id"]){
     header("location:?p=signin");
 }
-/*$sess_user_type = $_SESSION["user_type"];
 
-if($sess_user_type > 3){
+$sess_user_type = '1';
+
+if(!$_SESSION["user_type"]){
+    header("location:?p=signin");
+}else{
+    $sess_user_type = $_SESSION["user_type"];
+}
+
+//echo 'sess_user_type: ' . $sess_user_type;
+//exit();
+
+/*if($sess_user_type > 3){
     header("location:?p=signin");
 }*/
 
 $limit = 20;
 $current_tab = 'admin';
-$sess_user_type = '1';
 
 $ct = '';
 if(isset($_GET['ct'])){
@@ -19,19 +28,19 @@ if(isset($_GET['ct'])){
 
 if($ct == 'admin'){
     $current_tab = 'admin';
-    $sess_user_type = '1';
+    //$sess_user_type = '1';
 }else if($ct == 'manager'){
     $current_tab = 'manager';
-    $sess_user_type = '1';
+    //$sess_user_type = '1';
 }else if($ct == 'employee'){
     $current_tab = 'employee';
-    $sess_user_type = '1';
+    //$sess_user_type = '1';
 }else if($ct == 'client'){
     $current_tab = 'client';
-    $sess_user_type = '1';
+    //$sess_user_type = '1';
 }else if($ct == 'worker'){
     $current_tab = 'worker';
-    $sess_user_type = '1';
+    //$sess_user_type = '1';
 }else{}
 
 $where_condition = 'WHERE user_details.user_id > 0';
@@ -901,6 +910,7 @@ include('common/head.php');
                             </div>
                             <div class="modal-footer">
                                 <input type="hidden" name="serial_number" id="serial_number" value="0">
+                                <input type="hidden" name="hidden_current_tab" id="hidden_current_tab" value="<?= $current_tab ?>">
                                 <button type="submit" class="btn btn-primary" id="submitForm">Save</button>                            
                                 <button type="button" class="btn btn-dark" id="cancelForm">Clear</button>
                             </div>
@@ -1037,11 +1047,6 @@ include('common/head.php');
                             
                             <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="$('#invModalLong').modal('hide')">Close</button>
                             <button type="button" class="btn btn-primary" id="savePrint">Save & Print</button>
-                            <!-- <button class="btn  btn-primary d-block" type="button" id="submitForm">
-                                <span class="spinner-border spinner-border-sm" role="status" style="display: none;" id="submitForm_spinner"></span>
-                                <span class="load-text" style="display: none;" id="submitForm_spinner_text">Loading...</span>
-                                <span class="btn-text" id="submitForm_text">Save</span>
-                            </button> -->
                         </div>
                     </div>
                 </div>
