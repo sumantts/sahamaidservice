@@ -17,8 +17,8 @@
 		$return_array = array();
 		$status = true;
 		$error_message = ''; 
-		$sess_user_type = ''; //$_SESSION["user_type"];
-		$sess_user_id = ''; //$_SESSION["user_id"];
+		$sess_user_type = $_SESSION["user_type"];
+		$sess_user_id = $_SESSION["user_id"];
 
 		$field_id = $_POST['field_id']; 
 		$field_val = $_POST['field_val'];  
@@ -111,8 +111,8 @@
 	//function start
 	if($fn == 'getuserDetails'){
 		$current_tab = $_GET['current_tab'];
-		$sess_user_id = ''; //$_SESSION["user_id"];
-		$sess_user_type = ''; //$_SESSION["user_type"];
+		$sess_user_id = $_SESSION["user_id"];
+		$sess_user_type = $_SESSION["user_type"];
 
 		$return_array = array();
 		$status = true;
@@ -1286,7 +1286,7 @@
 	if($fn == 'saveInvoiceData'){
 		$return_result = array();
 		$status = true;
-		$sess_user_id = ''; //$_SESSION["user_id"];
+		$sess_user_id = $_SESSION["user_id"];
 
 		$user_id = $_POST['user_id'];
 		$bill_id = $_POST['bill_id'];
@@ -1317,7 +1317,7 @@
 	if($fn == 'savescheduleLapses'){
 		$return_result = array();
 		$status = true;
-		$sess_user_id = ''; //$_SESSION["user_id"];
+		$sess_user_id = $_SESSION["user_id"];
 
 		$user_id = $_POST['user_id'];
 		$qs_id = $_POST['qs_id'];

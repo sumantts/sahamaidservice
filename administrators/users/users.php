@@ -14,7 +14,7 @@ if (empty($_SESSION["user_type"])) {
 }
 
 //echo 'sess_user_type: ' . $sess_user_type;
-//exit();
+
 
 /*if($sess_user_type > 3){
     header("location:?p=signin");
@@ -95,6 +95,8 @@ $sql = "SELECT user_details.user_id, user_details.username, user_details.passwor
 $result = $mysqli->query($sql);
 $user_rows_html = '';
 $serial_number = $offset + 1;
+
+//exit();
 
 while($row = $result->fetch_assoc()){
     $user_id = (int)$row['user_id'];
