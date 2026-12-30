@@ -1,13 +1,15 @@
-<?php 
-if(!$_SESSION["user_id"]){
-    header("location:?p=signin");
+<?php
+if (empty($_SESSION["user_id"])) {
+    header("Location: ?p=signin");
+    exit;
 }
 
 $sess_user_type = '1';
 
-if(!$_SESSION["user_type"]){
-    header("location:?p=signin");
-}else{
+if (empty($_SESSION["user_type"])) {
+    header("Location: ?p=signin");
+    exit;
+} else {
     $sess_user_type = $_SESSION["user_type"];
 }
 

@@ -1,10 +1,5 @@
-<?php  
-if (empty($_SESSION["user_type"])) {
-	header("Location: ?p=signin");
-	//exit;
-}
-
-$sess_user_type = $_SESSION["user_type"];
+<?php
+$sess_user_type = isset($_SESSION["user_type"]) ? $_SESSION["user_type"] : '';
 $chat_unread_count = 0;
 if (in_array((string) $sess_user_type, array('1', '2', '3'), true)) {
 	$chat_unread_result = $mysqli->query("SELECT COUNT(*) AS unread_count FROM whatsapp_context WHERE read_unread = '0'");
