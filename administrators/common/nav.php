@@ -80,38 +80,12 @@ if (in_array((string) $sess_user_type, array('1', '2', '3'), true)) {
 						</ul>
 					</li>
 
-					<?php if($sess_user_type == '1' || $sess_user_type == '2' || $sess_user_type == '3'){?>
+					<?php if($sess_user_type == '1'){?>
 					<li class="nav-item <?php if($p == 'chat'){ ?> active <?php } ?>">
 					    <a href="?p=chat&gr=setup" class="nav-link "><span class="pcoded-micon"><i class="feather icon-file-text"></i></span><span class="pcoded-mtext">Chat</span><span id="chatUnreadBadge" role="status" aria-label="<?=$chat_unread_count?> unread chats" style="display:<?=$chat_unread_count > 0 ? 'inline-block' : 'none'?>; margin-left:8px; padding:2px 6px; border-radius:10px; background:#dc3545; color:#fff; font-size:11px; line-height:1.2;"><?=$chat_unread_count > 99 ? '99+' : $chat_unread_count?></span></a>
 					</li>
 					<?php } ?>
-
-					<!-- <li class="nav-item pcoded-hasmenu <?php if($p == 'deposit' || $p == 'loan'){ ?> active pcoded-trigger <?php } ?>">
-					    <a href="#!" class="nav-link "><span class="pcoded-micon"><i class="feather icon-layout"></i></span><span class="pcoded-mtext">Product</span></a>
-					    <ul class="pcoded-submenu">
-					        <li <?php if($p == 'deposit'){ ?> class="active" <?php } ?> ><a href="?p=deposit&gr=setup">Deposit</a></li>
-					        <li <?php if($p == 'loan'){ ?> class="active" <?php } ?> ><a href="?p=loan&gr=setup" >Loan</a></li>
-					    </ul>
-					</li>
-
-					<li class="nav-item pcoded-hasmenu <?php if($p == 'member' || $p == 'group' || $p == 'staff' || $p == 'member_kyc_form'){ ?> active pcoded-trigger <?php } ?>">
-						<a href="#!" class="nav-link "><span class="pcoded-micon"><i class="feather icon-layout"></i></span><span class="pcoded-mtext">Profile</span></a>
-						<ul class="pcoded-submenu">
-							<li <?php if($p == 'member'){ ?> class="active" <?php } ?>><a href="?p=member&gr=setup">Member</a></li>
-							<li <?php if($p == 'group'){ ?> class="active" <?php } ?>><a href="?p=group&gr=setup">Group</a></li>
-							<li <?php if($p == 'staff'){ ?> class="active" <?php } ?>><a href="?p=staff&gr=setup">Staff</a></li>
-							<li <?php if($p == 'member_kyc_form'){ ?> class="active" <?php } ?>><a href="?p=member_kyc_form&gr=setup">Member KYC Form</a></li>
-						</li>						
-						</ul>
-					</li>
-
-					<li class="nav-item <?php if($p == 'commission_setup'){ ?> active <?php } ?>">
-					    <a href="?p=commission_setup&gr=setup" class="nav-link "><span class="pcoded-micon"><i class="feather icon-file-text"></i></span><span class="pcoded-mtext">Commission Setup</span></a>
-					</li>
-
-					<li class="nav-item <?php if($p == 'extra_information'){ ?> active <?php } ?>">
-					    <a href="?p=extra_information&gr=setup" class="nav-link "><span class="pcoded-micon"><i class="feather icon-file-text"></i></span><span class="pcoded-mtext">Extra Information</span></a>
-					</li>-->								
+													
 
 				</ul>				
 				
