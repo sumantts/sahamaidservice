@@ -479,7 +479,7 @@
                                         $booking_bill_status = $row1['bill_status'];
 
                                         if($from_time < $booking_to_time && $to_time > $booking_from_time){
-                                            if($booking_bill_status != '6' && $booking_bill_status != '7' && $booking_bill_status != '9'){
+                                            if($booking_bill_status == '1' || $booking_bill_status == '2' || $booking_bill_status == '7' || $booking_bill_status == '9'){
                                                 $is_busy = true;
                                             }//END IF
                                         }//end if
@@ -987,18 +987,14 @@
 
                     $total_amount_with_tax = $context_data->total_amount_with_tax;
                     $response_msg .= 'Please complete your payment of ₹' . $total_amount_with_tax . ' securely by Clicking on the RazorPay button. Once the payment is successful, you will receive a payment confirmation. Thank you for choosing our service!';
-
                     
-
                     # Display payment button with a random transaction reference
-                    $template_name = 'proceed_to_pay_button_new';  
+                    $template_name = 'proceed_with_razorpay_button';//'proceed_to_pay_button_new';  
                     $transaction_reference = $user_id .''. generateTransactionReference(8);
                     $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);
 
-
                     $update_sql3 = "UPDATE whatsapp_context SET total_amount_with_tax = '" . $total_amount_with_tax . "', transaction_reference = '" . $transaction_reference . "' WHERE id = '" . $id . "'";
                     mysqli_query($con, $update_sql3);
-
 
                 }else if($context_data->transaction_reference != '' && $context_data->clint_strt_otp == ''){ 
                     $response_msg .= '⚠️ *Verification Required* You have not entered the six-digit work starting code yet. Please ask the assigned worker for the code and enter it to authorize the start of the work. The work cannot be started until the verification is completed. Thank you for your cooperation! 🙏';
@@ -1056,6 +1052,12 @@
             $insert_sql_n1 = "INSERT INTO whatsapp_chat (contact_number, contact_name, incoming_message, incoming_message_date_time) VALUES ('" . $phone_number . "', '" . $full_name . "', '" . $message_text . "', '" . $incoming_message_date_time . "')";
             mysqli_query($con, $insert_sql_n1);
         }
+
+        # Clear the context data if the user has exited the session
+        if($context_data->rating_number != ''){            
+            $update_sql = "DELETE FROM whatsapp_context WHERE id = '" . $id . "'";
+            mysqli_query($con, $update_sql);
+        }//end if
     
         // Always reply with a 200 OK status immediately to acknowledge receipt to Meta
         http_response_code(200);

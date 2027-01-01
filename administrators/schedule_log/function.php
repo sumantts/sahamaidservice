@@ -829,7 +829,7 @@
 						$booking_bill_status = $row1['bill_status'];
 
 						if($from_time < $booking_to_time && $to_time > $booking_from_time){
-							if($booking_bill_status != '6' && $booking_bill_status != '7' && $booking_bill_status != '9'){
+							if($booking_bill_status == '1' || $booking_bill_status == '2' || $booking_bill_status == '7' || $booking_bill_status == '9'){
 								$is_busy = true;
 							}//END IF
 						}//end if
