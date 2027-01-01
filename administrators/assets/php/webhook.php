@@ -161,7 +161,7 @@
                 $context_data->order_placed_time = '';
                 $context_data->order_channel_name = 'whatsapp';
                 $context_data->paid_date = '';
-                $context_data->payment_mode = 'whatsapp payment';
+                $context_data->payment_mode = 'RazorPay';
                 $context_data->transaction_id = '';
                 $context_data->review_comment = '';
                 $context_data->rating_number = '';
@@ -198,6 +198,82 @@
                 $template_name = 'exit_message';
                 $parameters = array();
                 $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+            }//end if
+
+            # Hi Hello Comment
+            if(strtolower($message_text) == 'hi' || strtolower($message_text) == 'hello' || strtolower($message_text) == 'hey'){
+                $personal_chat = false;
+                $do_exit = false;    
+                $full_name = $contact_obj['profile']['name'];
+                
+                # Create context data for new user
+                $context_data->user_id = $user_id;
+                $context_data->full_name = $full_name;
+                $context_data->phone_number = $phone_number;
+                $context_data->email_id = $email_id;
+                $context_data->first_message = '';
+                $context_data->area_location_id = ''; // Location ID
+                $context_data->area_location_name = '';
+                $context_data->area_location_page_no = '';
+                $context_data->area_location_slno = '';
+                $context_data->area_loc_current_page = '1';
+                $context_data->area_loc_total_page = '';
+                $context_data->building_id = ''; //Building ID
+                $context_data->building_name = '';
+                $context_data->building_name_page_no = '';
+                $context_data->building_slno = ''; 
+                $context_data->building_current_page = '1';
+                $context_data->building_total_page = '';
+                $context_data->service_id = ''; //Service ID
+                $context_data->service_name = '';
+                $context_data->service_name_page_no = ''; 
+                $context_data->service_slno = ''; 
+                $context_data->service_current_page = '1';
+                $context_data->service_total_page = '';
+                $context_data->service_rate_per_hour = '';
+                $context_data->booking_date_f = ''; //Booking Date
+                $context_data->booking_date_t = '';
+                $context_data->from_time = '';
+                $context_data->to_time = '';
+                $context_data->confirm_time = '';
+                $context_data->total_hours = '';
+                $context_data->total_amount = '';
+                $context_data->bill_type = '1'; // 1=gst 2=nonGST
+                $context_data->cgst_percent = '9';
+                $context_data->cgst_amount = '';
+                $context_data->sgst_percent = '9';
+                $context_data->sgst_amount = '';
+                $context_data->total_amount_with_tax = '';
+                $context_data->amount_paid = '';
+                $context_data->worker_id = '';
+                $context_data->worker_name = '';
+                $context_data->worker_mobile = '';
+                $context_data->bill_status = '';
+                $context_data->bill_status_name = '';
+                $context_data->order_placed_date = '';
+                $context_data->order_placed_time = '';
+                $context_data->order_channel_name = 'whatsapp';
+                $context_data->paid_date = '';
+                $context_data->payment_mode = 'RazorPay';
+                $context_data->transaction_id = '';
+                $context_data->review_comment = '';
+                $context_data->rating_number = '';
+                $context_data->area_locations = array();
+                $context_data->buildings = array();
+                $context_data->services = array();
+                $context_data->available_workers = array();
+                $context_data->proceed_to_pay = '';
+                $context_data->booking_id = '';
+                $context_data->upi_payment = '';
+                $context_data->transaction_reference = '';
+                $context_data->wrkr_strt_otp = '';
+                $context_data->clint_strt_otp = '';
+                $context_data->wrkr_end_otp = '';
+                $context_data->clint_end_otp = '';
+                $context_data->work_done_requested = '';
+                $context_data->work_done_requested_at = '';
+                $context_data->work_done_approved = '';
+                $context_data->work_done_approved_at = '';
             }//end if
             
             if($do_exit == false){
