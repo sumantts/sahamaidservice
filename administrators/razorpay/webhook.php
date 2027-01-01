@@ -84,7 +84,6 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
         $row4 = mysqli_fetch_array($result4);
         $transaction_reference = $row4['transaction_reference'];
     }
-
     
     /*file_put_contents('webhook_log.txt', 'transaction_reference: '.$transaction_reference . PHP_EOL, FILE_APPEND);*/
 
@@ -112,10 +111,6 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
         }        
         $customer_phone_number = substr((string) $phone_number, 2);
         
-        /*file_put_contents('webhook_log.txt', 'customer_phone_number: '.$customer_phone_number . PHP_EOL, FILE_APPEND);*/
-        
-        /*file_put_contents('webhook_log.txt', 'context_data: '.json_encode($context_data) . PHP_EOL, FILE_APPEND);*/
-        
         # Configure payment data
         if($context_data != ''){
             $context_data->upi_payment = '1';
@@ -131,19 +126,9 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $service_id = $context_data->service_id;
             $service_name = $context_data->service_name;
             $service_rate_per_hour = $context_data->service_rate_per_hour;
-            
-            /*$booking_date_f = DateTime::createFromFormat('!d/m/Y', $context_data->booking_date_f);
-            $booking_date_t = DateTime::createFromFormat('!d/m/Y', $context_data->booking_date_t);*/
 
             $booking_date_f = $context_data->booking_date_f;
             $booking_date_t = $context_data->booking_date_t;
-
-
-            /*if ($booking_date_f === false || $booking_date_t === false) {
-                throw new UnexpectedValueException('Invalid booking date format; expected d/m/Y.');
-            }
-            $booking_date_f = $booking_date_f->format('Y-m-d');
-            $booking_date_t = $booking_date_t->format('Y-m-d');*/
 
             $from_time = $context_data->from_time;
             $to_time = $context_data->to_time;
@@ -182,21 +167,11 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             try {
                 $result = $con->query($sql);
             } catch (mysqli_sql_exception $exception) {
-                /*file_put_contents(
-                    $webhook_log,
-                    'schedule_log insert failed: '.$exception->getMessage() . PHP_EOL,
-                    FILE_APPEND | LOCK_EX
-                );*/
                 http_response_code(500);
                 exit('Booking insert failed');
             }
 
             if($result === false){
-                /*file_put_contents(
-                    $webhook_log,
-                    'schedule_log insert failed: '.$con->error . PHP_EOL,
-                    FILE_APPEND | LOCK_EX
-                );*/
                 http_response_code(500);
                 exit('Booking insert failed');
             }
@@ -204,13 +179,6 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $booking_insert_id = mysqli_insert_id($con);
             $booking_id = str_pad($booking_insert_id, 4, '0', STR_PAD_LEFT);
             $context_data->booking_id = $booking_id;
-
-            /*file_put_contents(
-                $webhook_log,
-                'booking_insert_id: '.$booking_insert_id . PHP_EOL,
-                FILE_APPEND | LOCK_EX
-            );*/
-
             
             $clint_strt_otp = ''; 
             $context_data->wrkr_strt_otp = $wrkr_strt_otp;
@@ -256,34 +224,9 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $update_sql11 = "UPDATE schedule_log SET file_name = '" . $file_name . "', file_path = '" . $file_path . "' WHERE log_id = '" . $booking_insert_id . "'";
             mysqli_query($con, $update_sql11);
 
-            /*file_put_contents(
-                'webhook_log.txt',                
-                "file_path : " . $file_path . " file_name : " . $file_name . "\n\n",
-                FILE_APPEND | LOCK_EX
-            );*/
-
             # Send PDF file to client whatsapp number.
             $template_name = 'send_booking_invoice';
             $whatsapp_response = sendWhatsAppMessagePdf($to, $template_name, $file_name, $file_path, $booking_id);
-            /*file_put_contents(
-                'webhook_log.txt',
-                date('Y-m-d H:i:s') . "\n" .
-                "PDF sending response : " . $whatsapp_response . "\n\n",
-                FILE_APPEND | LOCK_EX
-            );*/
-
-
-            # WhatsApp MSG to Client
-            /*$template_name = 'booking_confirmtion_message';
-            $parameters = array();
-            $param1 = '#'.$booking_id; 
-            array_push($parameters, $param1); 
-            $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);*/
-
-            # Send Invoice to Client (PHP HTML page link)
-            /*$template_name = 'booking_confirm_with_invoice';  
-            $transaction_reference = base64_encode($booking_insert_id);
-            $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);*/
 
             # MSG to Worker
             $worker_name = $context_data->worker_name;
