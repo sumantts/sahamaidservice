@@ -711,7 +711,7 @@
                     $sql_review_comm = "UPDATE schedule_log SET review_comment = '" .$message_text. "' WHERE transaction_id = '" .$transaction_id. "' ";
                     $result = $con->query($sql_review_comm);
                 }else if($context_data->work_done_approved == 'Completed' && $context_data->rating_number == ''){ 
-                    if($message_text == 'Excellent' || $message_text == 'Great' || $message_text == 'Good' || $message_text == 'Average' || $message_text == 'Poor'){
+                    if($message_text == 'Excellent' || $message_text == 'Great' || $message_text == 'Good' || $message_text == 'Average' || $message_text == 'Unsatisfactory'){
                         $personal_chat = false;
                         $rating_number = '';
                         if($message_text == 'Excellent'){
@@ -722,7 +722,7 @@
                             $rating_number = '3';
                         }else if($message_text == 'Average'){
                             $rating_number = '2';
-                        }else if($message_text == 'Poor'){
+                        }else if($message_text == 'Unsatisfactory'){
                             $rating_number = '1';
                         }
                         $context_data->rating_number = $rating_number;
