@@ -20,7 +20,7 @@
         $data = json_decode($raw_input, true);
     
         // Optional: Log the payload for debugging/inspection
-        file_put_contents('webhook_log.txt', $raw_input . PHP_EOL, FILE_APPEND);
+        // file_put_contents('webhook_log.txt', $raw_input . PHP_EOL, FILE_APPEND);
     
         // Extract message data safely from Meta's payload structure
         if (isset($data['entry'][0]['changes'][0]['value']['messages'][0])) {
@@ -443,7 +443,7 @@
                         LEFT OUTER JOIN user_details ON worker_schedule_laps.user_id = user_details.user_id
                         WHERE worker_schedule_laps.qs_id = '" . $service_id . "' AND worker_schedule_laps.sa_id = '".$area_location_id."' AND worker_schedule_laps.sa_id_child = '".$building_id."' AND worker_schedule_laps.day_name = '".$day_name_entered."' AND worker_schedule_laps.day_name_status = '1' ";
 
-        file_put_contents('webhook_log.txt', $sql . PHP_EOL, FILE_APPEND);
+                        //file_put_contents('webhook_log.txt', $sql . PHP_EOL, FILE_APPEND);
 
                         $result = $con->query($sql);
                         
@@ -1063,8 +1063,8 @@
         http_response_code(200);
         echo $response_msg;
         echo $whatsapp_response;
-        file_put_contents('webhook_log.txt', $response_msg . PHP_EOL, FILE_APPEND);
-        file_put_contents('webhook_log.txt', $whatsapp_response . PHP_EOL, FILE_APPEND); 
+        // file_put_contents('webhook_log.txt', $response_msg . PHP_EOL, FILE_APPEND);
+        // file_put_contents('webhook_log.txt', $whatsapp_response . PHP_EOL, FILE_APPEND); 
         
     }
 
