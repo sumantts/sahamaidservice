@@ -741,7 +741,35 @@
                         $personal_chat = false;
                         $context_data->proceed_to_pay = $message_text;
                     }
-                }else if($context_data->transaction_reference != '' && $context_data->clint_strt_otp == ''){ 
+                }else if($context_data->transaction_reference != '' && $context_data->clint_strt_otp == ''){
+                    if($message_text == "Cancel"){
+                        $personal_chat = false;
+                        $context_data->clint_strt_otp = $message_text;
+                        $context_data_json = json_encode($context_data);
+                        $update_sql_002 = "UPDATE whatsapp_context SET context_data = '" . $context_data_json . "', read_unread = '0' WHERE id = '" . $id . "'";
+                        mysqli_query($con, $update_sql_002);
+
+                        # WhatsApp
+                        $template_name = 'thank_you_for_contacting_us';
+                        $parameters = array();
+                        $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+                        
+                        # Save Quote Request in Database
+                        $quote_details = new stdClass();
+                        $quote_details->name = $context_data->full_name;
+                        $quote_details->phone_number = $context_data->phone_number;
+                        $quote_details->email = $context_data->email_id;
+                        $quote_details->address = '';
+                        $quote_details->required_skills = 'Quick Service Booking Support';
+                        $quote_details->required_hourse = '';
+                        $quote_details->message = 'Customer Support Request from WhatsApp Chatbot. After Payment Cancelled by customer.';
+                        $quote_details_en = json_encode($quote_details);
+
+                        $sql = "INSERT INTO quote_request (quote_details) VALUES ('" .$quote_details_en. "')";                            
+                        $result2 = mysqli_query($con, $sql); 
+                        exit();
+                    }
+
                     $wrkr_strt_otp = $context_data->wrkr_strt_otp;
                     if(strtolower($message_text) == strtolower($wrkr_strt_otp)){
                         $personal_chat = false;
@@ -778,7 +806,7 @@
                         $result = $con->query($sql12);
 
                     }
-                }else if($context_data->work_done_requested != '' && $context_data->work_done_approved == ''){ 
+                }else if($context_data->transaction_reference != '' && $context_data->clint_strt_otp != 'Cancel' && $context_data->work_done_requested != '' && $context_data->work_done_approved == ''){ 
                     # it will be finalize by button click response.
                     if($message_text == 'Completed'){
                         $personal_chat = false;
@@ -1214,7 +1242,7 @@
                     // $param1 = (string) $total_amount_with_tax; 
                     // array_push($parameters, $param1); 
                     $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
-                }else if($context_data->work_done_requested != '' && $context_data->work_done_approved == ''){ 
+                }else if($context_data->transaction_reference != '' && $context_data->clint_strt_otp != 'Cancel' && $context_data->work_done_requested != '' && $context_data->work_done_approved == ''){ 
                     $response_msg .= "If you have successfully received the service, kindly click the \'Service Received\' button to confirm.";
                     # WhatsApp
                     $template_name = 'press_service_received_button';
