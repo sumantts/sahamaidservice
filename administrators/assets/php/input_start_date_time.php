@@ -258,6 +258,29 @@
             <input type="hidden" name="reference" value="<?= htmlspecialchars($reference) ?>">
             <button type="submit" name="submit">Submit</button>
         </form>
+        <script>
+            const startTimeForm = document.querySelector('.start-time-form');
+            const startDatetimeInput = document.getElementById('start_datetime');
+
+            function updateMinimumDateTime() {
+                const minimum = new Date();
+                minimum.setMinutes(minimum.getMinutes() + 1, 0, 0);
+
+                const pad = value => String(value).padStart(2, '0');
+                startDatetimeInput.min =
+                    `${minimum.getFullYear()}-${pad(minimum.getMonth() + 1)}-${pad(minimum.getDate())}` +
+                    `T${pad(minimum.getHours())}:${pad(minimum.getMinutes())}`;
+            }
+
+            updateMinimumDateTime();
+            startDatetimeInput.addEventListener('focus', updateMinimumDateTime);
+            startTimeForm.addEventListener('submit', function (event) {
+                updateMinimumDateTime();
+                if (!startTimeForm.reportValidity()) {
+                    event.preventDefault();
+                }
+            });
+        </script>
     </main>
     <?php } ?>
 </body>
