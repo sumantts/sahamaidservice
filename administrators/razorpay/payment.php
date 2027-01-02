@@ -64,10 +64,14 @@ document.getElementById('payButton').onclick = async function () {
 
     const order = await response.json();
 
-    alert(JSON.stringify(order));
+    //alert(JSON.stringify(order));
 
     if (!order.order_id) {
-        alert("Unable to create payment order");
+        if(order.error) {
+            alert(order.error);
+        } else {
+            alert("Unable to create payment order");
+        }
         return;
     }
 
