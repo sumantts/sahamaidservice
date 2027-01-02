@@ -368,13 +368,13 @@
                             $quote_details->address = '';
                             $quote_details->required_skills = 'Quick Service Booking Support';
                             $quote_details->required_hourse = '';
-                            $quote_details->message = 'Customer Support Request from WhatsApp Chatbot. Please contact the customer for assistance.';
+                            $quote_details->message = 'Customer Support Request from WhatsApp Chatbot. Please contact the customer for assistance. Location Not Found';
                             $quote_details_en = json_encode($quote_details);
-                            
+
                             $sql = "INSERT INTO quote_request (quote_details) VALUES ('" .$quote_details_en. "')";                            
                             $result2 = mysqli_query($con, $sql); 
                             exit();
-                        }
+                        }//end if
                     }else{
                         $personal_chat = false;
                         $selected_area_location = '';
@@ -399,12 +399,38 @@
                     }//end if 
                 }else if($context_data->building_id == ''){
                     if(!is_numeric($message_text)){
+                        # View More Building Option
                         if($message_text == 'more'){
                             $personal_chat = false;
                             $context_data->building_id = '';
                             $context_data->building_name = '';
                             $response_msg .= 'View More Building';
                         }
+
+                        # Customer Support Option
+                        if($message_text == 'support'){
+                            $personal_chat = false;                            
+
+                            # WhatsApp
+                            $template_name = 'thank_you_for_contacting_us';
+                            $parameters = array();
+                            $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+                            
+                            # Save Quote Request in Database
+                            $quote_details = new stdClass();
+                            $quote_details->name = $context_data->full_name;
+                            $quote_details->phone_number = $context_data->phone_number;
+                            $quote_details->email = $context_data->email_id;
+                            $quote_details->address = '';
+                            $quote_details->required_skills = 'Quick Service Booking Support';
+                            $quote_details->required_hourse = '';
+                            $quote_details->message = 'Customer Support Request from WhatsApp Chatbot. Please contact the customer for assistance. Building Not Found.';
+                            $quote_details_en = json_encode($quote_details);
+
+                            $sql = "INSERT INTO quote_request (quote_details) VALUES ('" .$quote_details_en. "')";                            
+                            $result2 = mysqli_query($con, $sql); 
+                            exit();
+                        }//end if
                     }else{
                         $personal_chat = false;
 
@@ -896,8 +922,16 @@
                             # 2nd part is for postman testing
                             $response_msg .= $sl_array[$sl] . ' ' . $building_name . ''. "\n";
                             $sl++; 
-                        }//end while                    
+                        }//end while                                  
 
+                        # Customer Support Option                              
+                        $section_row = new stdClass();
+                        $section_row->id = 'support';
+                        $section_row->title = 'Customer Support.';
+                        $section_row->description = 'If your building not listed, select Customer Support. Team will call U';
+                        array_push($section_rows, $section_row);          
+
+                        # View More Option
                         if($building_current_page < $building_total_page){                                
                             $section_row = new stdClass();
                             $section_row->id = 'more';
