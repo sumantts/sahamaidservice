@@ -343,11 +343,37 @@
                     }
                 }else if($context_data->area_location_id == ''){
                     if(!is_numeric($message_text)){
+                        # View More Location Option
                         if($message_text == 'more'){
                             $personal_chat = false;
                             $context_data->area_location_id = '';
                             $context_data->area_location_name = '';
                             $response_msg .= 'View more location';
+                        }
+
+                        # Customer Support Option
+                        if($message_text == 'support'){
+                            $personal_chat = false;                            
+
+                            # WhatsApp
+                            $template_name = 'thank_you_for_contacting_us';
+                            $parameters = array();
+                            $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+                            
+                            # Save Quote Request in Database
+                            $quote_details = new stdClass();
+                            $quote_details->name = $context_data->full_name;
+                            $quote_details->phone_number = $context_data->phone_number;
+                            $quote_details->email = $context_data->email_id;
+                            $quote_details->address = '';
+                            $quote_details->required_skills = 'Quick Service Booking Support';
+                            $quote_details->required_hourse = '';
+                            $quote_details->message = 'Customer Support Request from WhatsApp Chatbot. Please contact the customer for assistance.';
+                            $quote_details_en = json_encode($quote_details);
+                            
+                            $sql = "INSERT INTO quote_request (quote_details) VALUES ('" .$quote_details_en. "')";                            
+                            $result2 = mysqli_query($con, $sql); 
+                            exit();
                         }
                     }else{
                         $personal_chat = false;
@@ -760,7 +786,7 @@
                     $section_title = 'Service Locations:';
                     $section_rows = array(); 
                     $area_loc_current_page = $context_data->area_loc_current_page;
-                    $limit = 9;
+                    $limit = 8;
                     $total_records = 0;
                     $area_loc_total_page = 0;
                     $offset = ($area_loc_current_page - 1) * $limit;
@@ -800,11 +826,20 @@
                             $sl++;
                         }//end while
 
+                        # Customer Support Option                              
+                        $section_row = new stdClass();
+                        $section_row->id = 'support';
+                        $section_row->title = 'Customer Support.';
+                        $section_row->description = 'If your location not listed, select Customer Support. Team will call U';
+                        array_push($section_rows, $section_row);
+
+
+                        # Add View more option
                         if($area_loc_current_page < $area_loc_total_page){                                
                             $section_row = new stdClass();
                             $section_row->id = 'more';
                             $section_row->title = 'View More Location';
-                            $section_row->description = '';
+                            $section_row->description = 'You can check more locations by clicking this option.';
                             array_push($section_rows, $section_row);
 
                             # increase current page number
@@ -867,6 +902,7 @@
                             $section_row = new stdClass();
                             $section_row->id = 'more';
                             $section_row->title = 'View More Building';
+                            $section_row->description = 'You can check more buildings by clicking this option.';
                             array_push($section_rows, $section_row);
 
                             # increase current page number
@@ -933,6 +969,7 @@
                             $section_row = new stdClass();
                             $section_row->id = 'more';
                             $section_row->title = 'View More Service';
+                            $section_row->description = 'You can check more services by clicking this option.';
                             array_push($section_rows, $section_row);
 
                             # increase current page number

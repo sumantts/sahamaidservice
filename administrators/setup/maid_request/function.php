@@ -69,9 +69,13 @@
 
 				if(isset($quote_details1->required_skills)){
 					$required_skills = $quote_details1->required_skills;
-					$required_skills1 = implode(",", $required_skills);
-					$required_hourse = $quote_details1->required_hourse;
-					$required_hourse1 = implode(",", $required_hourse);
+					if($required_skills != "Quick Service Booking Support"){
+						$required_skills1 = implode(",", $required_skills);
+						$required_hourse = $quote_details1->required_hourse;
+						$required_hourse1 = implode(",", $required_hourse);
+					}else{
+						$required_hourse1 = $quote_details1->required_skills;
+					}
 				}
 				
 				$read_unread_stat = '';
