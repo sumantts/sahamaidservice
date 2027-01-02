@@ -711,7 +711,10 @@
                 }else if($context_data->proceed_to_pay == ''){
                     if($message_text == "Cancel"){
                         $personal_chat = false;
-                        $context_data->proceed_to_pay = $message_text;                                                 
+                        $context_data->proceed_to_pay = $message_text;
+                        
+                        $update_sql_002 = "UPDATE whatsapp_context SET context_data = '" . $context_data_json . "', read_unread = '0' WHERE id = '" . $id . "'";
+                        mysqli_query($con, $update_sql_002);
 
                         # WhatsApp
                         $template_name = 'thank_you_for_contacting_us';
