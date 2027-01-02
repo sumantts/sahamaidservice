@@ -34,15 +34,6 @@ if (hash_equals($generated_signature, $signature)) {
     $sql1 = "UPDATE payments SET payment_id = '" .$payment_id. "', status = '" .$status. "' WHERE order_id = '" .$order_id. "' ";
     $result1 = $con->query($sql1);
 
-    /*$stmt = $conn->prepare(
-        "UPDATE payments
-         SET payment_id = ?, status = 'paid'
-         WHERE order_id = ? AND status = 'created'"
-    );
-
-    $stmt->bind_param("ss", $payment_id, $order_id);
-    $stmt->execute();*/
-
     if ($result1) {
         echo json_encode(["success" => true]);
     } else {

@@ -712,7 +712,7 @@
                     if($message_text == "Cancel"){
                         $personal_chat = false;
                         $context_data->proceed_to_pay = $message_text;
-                        
+                        $context_data_json = json_encode($context_data);
                         $update_sql_002 = "UPDATE whatsapp_context SET context_data = '" . $context_data_json . "', read_unread = '0' WHERE id = '" . $id . "'";
                         mysqli_query($con, $update_sql_002);
 

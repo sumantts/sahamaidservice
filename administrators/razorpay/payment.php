@@ -3,35 +3,7 @@ $transaction_reference = $_GET['transaction_reference'] ?? '';
 if (!is_string($transaction_reference) || !preg_match('/\A[0-9]+[A-Za-z0-9]{8}\z/', $transaction_reference)) {
     $transaction_reference = '';
 } else {
-    $transaction_reference = strtoupper($transaction_reference);
-
-    # Verify if the transaction reference exists in the database
-    include('../assets/php/sql_conn.php');
-    $find_sql2 = "SELECT * FROM whatsapp_context WHERE transaction_reference = '" . $transaction_reference . "'";
-    $result2 = mysqli_query($con, $find_sql2);
-
-    $context_data = '';
-    $to = '';        
-    $customer_phone_number = '';
-    $proceed_to_pay = '';
-
-    if(mysqli_num_rows($result2) > 0){
-        // Number exists, update context
-        $row2 = mysqli_fetch_array($result2);
-        $id = $row2['id'];
-        $user_id = $row2['user_id'];
-        $full_name = $row2['full_name'];
-        $temp_data = $row2['temp_data'];
-        if($row2['context_data'] != ''){
-            $context_data = json_decode($row2['context_data']);
-            $proceed_to_pay = $context_data->proceed_to_pay;
-        }
-        $phone_number = $row2['phone_number'];
-        
-        $to = '+'.$phone_number;
-    }  
-
-    
+    $transaction_reference = strtoupper($transaction_reference);    
 }
 ?>
 <!DOCTYPE html>
@@ -54,14 +26,6 @@ if (!is_string($transaction_reference) || !preg_match('/\A[0-9]+[A-Za-z0-9]{8}\z
     </style>
 </head>
 <body>
-
-<?php
-if($proceed_to_pay == "Cancel"){
-    
-    echo "<h2>Payment Cancelled</h2>";
-    echo "<p>Your payment process has been cancelled. If you wish to proceed with the payment, please initiate the process again.</p>";        
-}else{
-?>
 <h2>Saha Enterprise - RazorPay Payment</h2>
 
 <div class="payment-instruction" role="alert">
@@ -99,6 +63,8 @@ document.getElementById('payButton').onclick = async function () {
     );
 
     const order = await response.json();
+
+    alert(JSON.stringify(order));
 
     if (!order.order_id) {
         alert("Unable to create payment order");
@@ -157,7 +123,6 @@ window.addEventListener('load', function () {
     }
 });
 </script>
-<?php } ?>
 
 </body>
 </html>

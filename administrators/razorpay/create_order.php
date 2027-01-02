@@ -16,19 +16,6 @@ if (
     exit;
 }
 
-
-/*function generateTransactionReference($length = 8){
-    $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    $reference = '';
-
-    for($i = 0; $i < $length; $i++){
-        $reference .= $characters[random_int(0, strlen($characters) - 1)];
-    }
-
-    return $reference;
-}*/
-
-
 $user_id = rtrim(substr($transactionReference, 0, -8), '_');
 $transaction_reference = generateTransactionReference(8);
 
@@ -47,10 +34,23 @@ if (!$result2) {
 }
 
 $payAmount = 0;
+$proceed_to_pay = '';
 if(mysqli_num_rows($result2) > 0){
     // Number exists, update context
     $row2 = mysqli_fetch_array($result2);
     $payAmount = $row2['total_amount_with_tax'];
+
+    if($row2['context_data'] != ''){
+        $context_data = json_decode($row2['context_data']);
+        $proceed_to_pay = $context_data->proceed_to_pay;
+    }
+}
+
+
+if ($proceed_to_pay == "Cancel") {
+    http_response_code(400);
+    echo json_encode(["error" => "Payment Link Expired. User has cancelled the Booking."]);
+    exit;
 }
 
 $amount = (int) round((float) $payAmount * 100);
