@@ -85,7 +85,8 @@ function populateDataTable(){
     $('#example').dataTable().fnDestroy();
 
     $('#example').DataTable({ 
-        responsive: true,
+        responsive: false,
+        scrollX: true,
         serverMethod: 'GET',
         ajax: {'url': 'setup/maid_request/function.php?fn=getQuoteRequest' },
         dom: 'Bfrtip',
@@ -117,6 +118,9 @@ function populateDataTable(){
             },
         ],
         order: [[0, 'desc']],
+        columnDefs: [
+            { targets: 5, className: 'maid-request-message', width: '280px' }
+        ],
 
     });
 }//end fun

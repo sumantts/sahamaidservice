@@ -8,10 +8,16 @@ include('common/head.php'); ?>
 
 </script>
 <style>
-    table td {
-        word-break: break-word;
+    #example td {
         vertical-align: top;
         white-space: normal !important;
+    }
+
+    #example .maid-request-message {
+        width: 280px;
+        min-width: 280px;
+        max-width: 280px;
+        overflow-wrap: anywhere;
     }
 </style>
 
