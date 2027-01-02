@@ -183,6 +183,7 @@ if ( isset($webhookData['event']) && $webhookData['event'] == 'payment.captured'
             $clint_strt_otp = ''; 
             $context_data->wrkr_strt_otp = $wrkr_strt_otp;
             $context_data->clint_strt_otp = $clint_strt_otp;
+            $context_data->proceed_to_pay = '1';
 
             # Update context data         
             $context_data_json = json_encode($context_data);   

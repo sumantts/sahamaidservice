@@ -709,6 +709,31 @@
                         $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);  
                     }
                 }else if($context_data->proceed_to_pay == ''){
+                    if($message_text == "Cancel"){
+                        $personal_chat = false;
+                        $context_data->proceed_to_pay = $message_text;                                                 
+
+                        # WhatsApp
+                        $template_name = 'thank_you_for_contacting_us';
+                        $parameters = array();
+                        $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+                        
+                        # Save Quote Request in Database
+                        $quote_details = new stdClass();
+                        $quote_details->name = $context_data->full_name;
+                        $quote_details->phone_number = $context_data->phone_number;
+                        $quote_details->email = $context_data->email_id;
+                        $quote_details->address = '';
+                        $quote_details->required_skills = 'Quick Service Booking Support';
+                        $quote_details->required_hourse = '';
+                        $quote_details->message = 'Customer Support Request from WhatsApp Chatbot. Before Payment Cancelled by customer.';
+                        $quote_details_en = json_encode($quote_details);
+
+                        $sql = "INSERT INTO quote_request (quote_details) VALUES ('" .$quote_details_en. "')";                            
+                        $result2 = mysqli_query($con, $sql); 
+                        exit();
+                    }
+
                     if($message_text == '1'){
                         $personal_chat = false;
                         $context_data->proceed_to_pay = $message_text;
@@ -1135,11 +1160,11 @@
                     array_push($parameters, $param4);
                     $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
                 }else if($context_data->proceed_to_pay == ''){
-                    $context_data->proceed_to_pay = '1';
+                    // $context_data->proceed_to_pay = '1';
                     $response_msg .= 'Payment is required to confirm your booking. Enter 1 to proceed with the payment, or type **Exit** to cancel the booking.';
                         
                     # WhatsApp
-                    $template_name = 'proceed_to_pay_new';
+                    $template_name = 'proceed_or_cancel_payment';// 'proceed_to_pay_new';
                     $parameters = array();
                     $param1 = $context_data->area_location_name; // Service Location
                     $param2 = $context_data->building_name; // Building Name
