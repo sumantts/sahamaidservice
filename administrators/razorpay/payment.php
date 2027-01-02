@@ -103,7 +103,10 @@ document.getElementById('payButton').onclick = async function () {
             if (result.success) {
                 window.location.href = "success.php";
             } else {
-                alert("Payment verification failed");
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Payment verification failed'
+                });
             }
         },
 
@@ -115,7 +118,11 @@ document.getElementById('payButton').onclick = async function () {
     const razorpay = new Razorpay(options);
 
     razorpay.on('payment.failed', function (response) {
-        alert(response.error.description);
+        Swal.fire({
+            icon: 'error',
+            title: 'Payment failed',
+            text: response.error.description
+        });
     });
 
     razorpay.open();
