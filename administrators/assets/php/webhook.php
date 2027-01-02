@@ -1164,7 +1164,7 @@
                     $response_msg .= 'Payment is required to confirm your booking. Enter 1 to proceed with the payment, or type **Exit** to cancel the booking.';
                         
                     # WhatsApp
-                    $template_name = 'proceed_or_cancel_payment';// 'proceed_to_pay_new';
+                    $template_name = 'confirm_or_cancel_payment';// 'proceed_or_cancel_payment';// 'proceed_to_pay_new';
                     $parameters = array();
                     $param1 = $context_data->area_location_name; // Service Location
                     $param2 = $context_data->building_name; // Building Name
@@ -1187,16 +1187,17 @@
                     array_push($parameters, $param8);
                     array_push($parameters, $param9);
                     //array_push($parameters, $param10);
-
-                    $whatsapp_response = sendWhatsAppMessage($to, $template_name, $parameters);
+                    
+                    $cta_parameter = $user_id .''. generateTransactionReference(8);
+                    $whatsapp_response = sendTextCtaButtonMessage($to, $template_name, $parameters, $cta_parameter);
 
                     $total_amount_with_tax = $context_data->total_amount_with_tax;
                     $response_msg .= 'Please complete your payment of ₹' . $total_amount_with_tax . ' securely by Clicking on the RazorPay button. Once the payment is successful, you will receive a payment confirmation. Thank you for choosing our service!';
                     
                     # Display payment button with a random transaction reference
-                    $template_name = 'proceed_with_razorpay_button';//'proceed_to_pay_button_new';  
+                    /*$template_name = 'proceed_with_razorpay_button';//'proceed_to_pay_button_new';  
                     $transaction_reference = $user_id .''. generateTransactionReference(8);
-                    $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);
+                    $whatsapp_response = sendWhatsAppButtonParameter($to, $template_name, $transaction_reference);*/
 
                     $update_sql3 = "UPDATE whatsapp_context SET total_amount_with_tax = '" . $total_amount_with_tax . "', transaction_reference = '" . $transaction_reference . "' WHERE id = '" . $id . "'";
                     mysqli_query($con, $update_sql3);

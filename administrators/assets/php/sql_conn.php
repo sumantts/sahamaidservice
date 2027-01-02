@@ -36,7 +36,80 @@
 	// Set the default timezone to Asia/Kolkata
 	date_default_timezone_set('Asia/Kolkata');
 
+	# Dynamic Text plus URL button with parameter 
+    function sendTextCtaButtonMessage($to, $template_name, $parameters, $cta_parameter){
+        $api_username = '1350182688181368';
+        $apikey = '20fb1863-c6e8-11f1-afb3-02c8a5e042bd';
 
+        $params = array();
+        if(sizeof($parameters) > 0){
+            for($i = 0; $i < sizeof($parameters); $i++){
+                $text = (string) $parameters[$i];
+                //echo 'text: '. $text;
+
+                $param_obj = new stdClass();
+                $param_obj->type = 'text';
+                $param_obj->text = $text;
+
+                array_push($params, $param_obj);
+            }
+        }//end if
+        $params_en = json_encode($params);
+
+        $post_fields = '{
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "to": "'.$to.'",
+            "type": "template",
+            "template": {
+                "language": {
+                    "code": "en"
+                },
+                "name": "'.$template_name.'",
+                "components": [
+                    {
+                        "type": "body",
+                        "parameters": '.$params_en.'
+                    },{
+						"type": "button",
+						"sub_type": "url",
+						"index": "0",
+						"parameters": [
+							{
+								"type": "text",
+								"text": "'.$cta_parameter.'"
+							}
+						]
+					}
+                ]
+            }
+        }';
+
+        //echo 'post_fields: '.$post_fields;
+        $curl = curl_init();
+    
+        curl_setopt_array($curl, array(
+        CURLOPT_URL => 'https://partnersv1.pinbot.ai/v3/'.$api_username.'/messages',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_ENCODING => '',
+        CURLOPT_MAXREDIRS => 10,
+        CURLOPT_TIMEOUT => 0,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        CURLOPT_CUSTOMREQUEST => 'POST',
+        CURLOPT_POSTFIELDS => $post_fields,
+        CURLOPT_HTTPHEADER => array(
+            'apikey: '.$apikey,
+            'Content-Type: application/json'
+        ),
+        ));
+        
+        $response = curl_exec($curl);
+        
+        curl_close($curl);
+        return $response;
+        // return true; // For testing purposes, return true to indicate success
+    }//end if
 	
     
     # Send Text Message	 
