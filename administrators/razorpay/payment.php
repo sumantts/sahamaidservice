@@ -39,6 +39,7 @@ if (!is_string($transaction_reference) || !preg_match('/\A[0-9]+[A-Za-z0-9]{8}\z
 <button id="payButton">Pay Now</button>
 
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
 document.getElementById('transaction_reference').addEventListener('input', function () {
@@ -67,11 +68,11 @@ document.getElementById('payButton').onclick = async function () {
     //alert(JSON.stringify(order));
 
     if (!order.order_id) {
-        if(order.error) {
-            alert(order.error);
-        } else {
-            alert("Unable to create payment order");
-        }
+        await Swal.fire({
+            icon: 'error',
+            title: 'Booking Cancelled',
+            text: order.error || 'Unable to create payment order'
+        });
         return;
     }
 

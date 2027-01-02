@@ -49,7 +49,7 @@ if(mysqli_num_rows($result2) > 0){
 
 if ($proceed_to_pay == "Cancel") {
     http_response_code(400);
-    echo json_encode(["error" => "Payment Link Expired. User has cancelled the Booking."]);
+    echo json_encode(["error" => "Your payment link has expired, and your booking has been cancelled successfully. If you wish to proceed, please create a new booking. Thank you!"]);
     exit;
 }
 
